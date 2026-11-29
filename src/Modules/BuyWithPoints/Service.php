@@ -66,6 +66,11 @@ final class Service {
 		$result = UserLock::with(
 			$user_id,
 			static function () use ( $user_id, $product_id, $cost ) {
+				// Checked inside the lock, right before the spend, so stock that ran out meanwhile is seen.
+				$available = \Moksafopoi\Support\ProductAvailability::check( $product_id, true );
+				if ( is_wp_error( $available ) ) {
+					return $available;
+				}
 				if ( ! Api::can_afford( $user_id, $cost ) ) {
 					return new WP_Error( 'moksafopoi_bwp_insufficient', __( 'Insufficient points.', 'moksa-points-for-woocommerce' ) );
 				}

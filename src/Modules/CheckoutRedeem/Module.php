@@ -7,6 +7,7 @@ namespace Moksafopoi\Modules\CheckoutRedeem;
 use Moksafopoi\Api;
 use Moksafopoi\Modules\AbstractModule;
 use Moksafopoi\Modules\Ledger\Ledger;
+use Moksafopoi\Support\CheckoutGuard;
 use Moksafopoi\Support\LedgerStore;
 use Moksafopoi\Support\ProductPoints;
 use Moksafopoi\Support\UserLock;
@@ -32,6 +33,13 @@ final class Module extends AbstractModule {
 	/** Cumulative points given back so far (partial refunds). */
 	private const RESTORED_META = '_moksafopoi_redeem_restored';
 	public const NONCE        = 'moksafopoi_checkout_redeem';
+
+	/**
+	 * Points behind the discount line the last cart calculation in this request added (-1: none ran).
+	 * Checkout recalculates the cart just before it builds the order, so this is exactly what the order's
+	 * discount line was computed from; the stamp uses it so the debit always matches the discount.
+	 */
+	private static int $fee_points = -1;
 
 	public function slug(): string {
 		return 'checkoutredeem';
@@ -215,6 +223,9 @@ final class Module extends AbstractModule {
 		if ( $requested <= 0 || $balance <= 0 ) {
 			return 0;
 		}
+		if ( \Moksafopoi\Support\Migration\LegacyJob::frozen() ) {
+			return 0; // Paused while points are being imported.
+		}
 		$points = min( $requested, $balance );
 
 		$step = self::step();
@@ -277,11 +288,9 @@ final class Module extends AbstractModule {
 		if ( is_admin() && ! wp_doing_ajax() ) {
 			return;
 		}
-		$points = self::chosen_points();
-		if ( $points <= 0 ) {
-			return;
-		}
-		$discount = self::discount_for( $points );
+		$points           = self::chosen_points();
+		$discount         = self::discount_for( $points );
+		self::$fee_points = $discount > 0 ? $points : 0;
 		if ( $discount <= 0 ) {
 			return;
 		}
@@ -468,7 +477,11 @@ final class Module extends AbstractModule {
 		if ( $user_id <= 0 || ! WC()->session ) {
 			return;
 		}
-		$points = self::clamp_points( (int) WC()->session->get( self::SESSION_KEY, 0 ), Api::get_points( $user_id ) );
+		// The points the discount line was computed from; without a cart calculation in this request,
+		// re-clamp the session choice the same way the discount line does.
+		$points = self::$fee_points >= 0
+			? self::$fee_points
+			: self::clamp_points( (int) WC()->session->get( self::SESSION_KEY, 0 ), Api::get_points( $user_id ) );
 		if ( $points > 0 ) {
 			$order->update_meta_data( self::PENDING_META, (string) $points );
 		}
@@ -504,17 +517,19 @@ final class Module extends AbstractModule {
 		if ( WC()->session ) {
 			WC()->session->set( self::SESSION_KEY, 0 );
 		}
-		// Serialise the balance read + debit per user (GET_LOCK) so two concurrent orders for the same
-		// customer cannot each spend the same points (double-spend → negative ledger). The per-order
-		// ORDER_META guard above is idempotency for ONE order only.
-		UserLock::with(
+		if ( $points <= 0 ) {
+			return;
+		}
+		// Serialise the balance read + debit per user so two orders for the same customer cannot spend the
+		// same points. All or nothing: the order already carries the discount for $points, so a balance
+		// that no longer covers it (another order spent it meanwhile) stops this checkout instead of
+		// letting the discount through unpaid. Do NOT re-run the cart-based clamp (the cart may already be
+		// emptied here). The per-order ORDER_META guard above is idempotency for ONE order only.
+		$result = UserLock::with(
 			$user_id,
-			static function () use ( $order, $order_id, $user_id, $points ) {
-				// Never debit more than the live balance; do NOT re-run the cart-based clamp (the cart may
-				// already be emptied at this point — the value was clamped against caps at stamp time).
-				$points = min( $points, Api::get_points( $user_id ) );
-				if ( $points <= 0 ) {
-					return;
+			static function () use ( $order, $order_id, $user_id, $points ): string {
+				if ( Api::get_points( $user_id ) < $points ) {
+					return 'insufficient';
 				}
 
 				$ref = 'checkout:' . $order_id;
@@ -530,13 +545,44 @@ final class Module extends AbstractModule {
 						'meta'     => array( 'discount' => self::discount_for( $points ) ),
 					)
 				);
-				if ( $ok ) {
-					$order->update_meta_data( self::ORDER_META, (string) $points );
-					$order->update_meta_data( self::LEDGER_META, $ref );
-					$order->delete_meta_data( self::PENDING_META );
-					$order->save();
+				// record_once() is false both for "already written" and for a failed write; only the
+				// first one means the points were spent.
+				if ( ! $ok && null === LedgerStore::row_for_ref( $user_id, 'checkout_redeem', $ref ) ) {
+					return 'failed';
 				}
+				$order->update_meta_data( self::ORDER_META, (string) $points );
+				$order->update_meta_data( self::LEDGER_META, $ref );
+				$order->delete_meta_data( self::PENDING_META );
+				$order->save();
+				return 'applied';
 			}
+		);
+
+		if ( 'applied' === $result ) {
+			return;
+		}
+		if ( 'insufficient' === $result ) {
+			CheckoutGuard::reject(
+				$order,
+				'moksafopoi_points_insufficient',
+				__( 'Your points balance has changed and no longer covers the points discount. Please check your points and place the order again.', 'moksa-points-for-woocommerce' ),
+				sprintf(
+					/* translators: %d: points the order's discount needed. */
+					__( 'Cancelled at checkout: the points balance no longer covered the %d point(s) used for the discount (another order spent them first).', 'moksa-points-for-woocommerce' ),
+					$points
+				)
+			);
+		}
+		// Lock busy (WP_Error) or the ledger write failed.
+		CheckoutGuard::reject(
+			$order,
+			'moksafopoi_points_unavailable',
+			__( 'Your points could not be used just now. Please try placing the order again.', 'moksa-points-for-woocommerce' ),
+			sprintf(
+				/* translators: %d: points the order's discount needed. */
+				__( 'Cancelled at checkout: the %d point(s) for the discount could not be deducted (system busy or ledger write failed).', 'moksa-points-for-woocommerce' ),
+				$points
+			)
 		);
 	}
 
@@ -588,7 +634,7 @@ final class Module extends AbstractModule {
 		if ( $points <= 0 || $user_id <= 0 || ! \Moksafopoi\Support\ExternalOrders::restores_spent( $order ) ) {
 			return;
 		}
-		// Orders refunded before 1.0.6 got everything back under the old single ref.
+		// An order already given everything back under the single, order-wide ref is finished.
 		if ( LedgerStore::count_ref( $user_id, 'checkout_redeem_refund', 'checkout_refund:' . $order_id ) > 0 ) {
 			return;
 		}
@@ -629,7 +675,7 @@ final class Module extends AbstractModule {
 			}
 		};
 
-		// If the lock is busy, still give the points back (as before 1.0.6) rather than skip the refund;
+		// If the lock is busy, still give the points back rather than skip the refund;
 		// the ref advancing with the cumulative target keeps a replay from booking twice.
 		if ( UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
 			$work();

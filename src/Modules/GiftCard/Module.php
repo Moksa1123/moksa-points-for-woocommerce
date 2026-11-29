@@ -6,6 +6,8 @@ namespace Moksafopoi\Modules\GiftCard;
 
 use Moksafopoi\Modules\AbstractModule;
 use Moksafopoi\Modules\Ledger\Ledger;
+use Moksafopoi\Support\LedgerStore;
+use Moksafopoi\Support\UserLock;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -72,10 +74,11 @@ final class Module extends AbstractModule {
 			add_action( 'woocommerce_process_product_meta', array( self::class, 'save_product_fields' ) );
 		}
 
-		// Top up on payment. `completed` is the safe grant point for a stored-value product; `processing`
-		// is also honoured so virtual gift cards (auto-complete off) still credit on payment.
+		// Top up once the money is in. `completed` always credits; `processing` credits only when the
+		// payment method collects before processing (cash on delivery, bank transfer and cheque orders
+		// are processing / on-hold before anything is paid, so they wait for `completed`).
 		add_action( 'woocommerce_order_status_completed', array( self::class, 'credit_order' ) );
-		add_action( 'woocommerce_order_status_processing', array( self::class, 'credit_order' ) );
+		add_action( 'woocommerce_order_status_processing', array( self::class, 'credit_order_if_paid' ) );
 
 		// Reverse the top-up if the order is later cancelled / refunded (idempotent).
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'reverse_order' ) );
@@ -165,14 +168,58 @@ final class Module extends AbstractModule {
 		return min( self::MAX_PACK_POINTS, max( 0, (int) get_post_meta( $product_id, self::PACK_POINTS, true ) ) );
 	}
 
-	/** The per-unit face value of a gift-card line: the fixed 面額, or the line's unit price. */
-	private static function unit_value( int $product_id, \WC_Order_Item_Product $item ): float {
-		$fixed = (float) get_post_meta( $product_id, self::PRODUCT_AMOUNT, true );
+	/**
+	 * The per-unit face value of a gift-card line: the fixed 面額, or the line's unit price.
+	 *
+	 * The part of the order paid with points or store credit (negative fee lines) is taken off in the
+	 * same proportion as for earning, so points or credit cannot be turned into a larger amount of
+	 * store credit through a fixed face value. Coupon discounts stay with the shop's own pricing.
+	 */
+	private static function unit_value( int $product_id, \WC_Order_Item_Product $item, \WC_Order $order ): float {
+		$factor = class_exists( \Moksafopoi\Modules\SpendRules\Module::class )
+			? \Moksafopoi\Modules\SpendRules\Module::net_of_fees_factor( $order )
+			: 1.0;
+		$factor = max( 0.0, min( 1.0, $factor ) );
+		$fixed  = (float) get_post_meta( $product_id, self::PRODUCT_AMOUNT, true );
 		if ( $fixed > 0 ) {
-			return $fixed;
+			return round( $fixed * $factor, 2 );
 		}
 		$qty = max( 1, (int) $item->get_quantity() );
-		return max( 0.0, (float) $item->get_total() / $qty ); // ex-tax line price / qty.
+		return max( 0.0, round( (float) $item->get_total() * $factor / $qty, 2 ) ); // ex-tax line price / qty.
+	}
+
+	/**
+	 * Payment methods whose orders reach processing / on-hold before any money is collected.
+	 *
+	 * @return array<int,string>
+	 */
+	public static function deferred_payment_methods(): array {
+		/**
+		 * Payment methods for which a gift card or points pack is only credited once the order is
+		 * completed, because the order is processing before the shop has been paid.
+		 *
+		 * @param array<int,string> $methods Default cod, bacs, cheque.
+		 */
+		return array_map( 'strval', (array) apply_filters( 'moksafopoi_giftcard_deferred_payment_methods', array( 'cod', 'bacs', 'cheque' ) ) );
+	}
+
+	/**
+	 * Processing hook: credit only when the order has really been paid by a method that collects up front.
+	 *
+	 * @param int $order_id
+	 */
+	public static function credit_order_if_paid( int $order_id ): void {
+		$order = wc_get_order( $order_id );
+		if ( ! $order instanceof \WC_Order ) {
+			return;
+		}
+		if ( in_array( (string) $order->get_payment_method(), self::deferred_payment_methods(), true ) ) {
+			return; // Credited on completed instead.
+		}
+		if ( null === $order->get_date_paid() ) {
+			return; // Not paid yet.
+		}
+		self::credit_order( $order_id );
 	}
 
 	/**
@@ -199,7 +246,7 @@ final class Module extends AbstractModule {
 			$quantity   = max( 1, (int) $item->get_quantity() );
 
 			if ( self::is_gift_card( $product_id ) ) {
-				$value = self::unit_value( $product_id, $item ) * $quantity;
+				$value = self::unit_value( $product_id, $item, $order ) * $quantity;
 				if ( $value > 0 ) {
 					$ok = Ledger::record_once(
 						$user_id,
@@ -270,37 +317,76 @@ final class Module extends AbstractModule {
 			$quantity   = max( 1, (int) $item->get_quantity() );
 
 			if ( self::is_gift_card( $product_id ) ) {
-				$value = self::unit_value( $product_id, $item ) * $quantity;
-				if ( $value > 0 ) {
+				self::reverse_line( $user_id, $order_id, (int) $item_id, 'giftcard' );
+			}
+			if ( self::is_points_pack( $product_id ) ) {
+				self::reverse_line( $user_id, $order_id, (int) $item_id, 'pointspack' );
+			}
+		}
+	}
+
+	/**
+	 * Take back what one line actually credited, never more than the member still holds.
+	 *
+	 * The amount comes from the ledger row the credit wrote (not recomputed from today's product
+	 * settings), and the balance is read under the member's lock, so a top-up that has already been
+	 * spent is taken back only as far as the balance allows instead of going negative. The shortfall is
+	 * kept on the reversal row so the shop can see it.
+	 */
+	private static function reverse_line( int $user_id, int $order_id, int $item_id, string $kind ): void {
+		$is_card = 'giftcard' === $kind;
+		$source  = $is_card ? 'giftcard' : 'pointspack';
+		$ref     = $source . ':' . $order_id . ':' . $item_id;
+
+		UserLock::with(
+			$user_id,
+			static function () use ( $user_id, $order_id, $item_id, $is_card, $source, $ref ): void {
+				$row = LedgerStore::row_for_ref( $user_id, $source, $ref );
+				if ( null === $row ) {
+					return; // This line was never credited.
+				}
+				$granted = $is_card ? (float) $row['amount_delta'] : (float) $row['points_delta'];
+				if ( $granted <= 0 ) {
+					return;
+				}
+				$held  = $is_card ? Ledger::credit( $user_id ) : (float) Ledger::points( $user_id );
+				$taken = min( $granted, max( 0.0, $held ) );
+				$meta  = array(
+					'granted'   => $granted,
+					'shortfall' => round( $granted - $taken, 2 ),
+				);
+				if ( $taken <= 0 ) {
+					return;
+				}
+				if ( $is_card ) {
 					Ledger::record_once(
 						$user_id,
 						0,
 						'giftcard_reverse',
 						'giftcard_refund',
-						'giftcard_refund:' . $order_id . ':' . (int) $item_id,
+						'giftcard_refund:' . $order_id . ':' . $item_id,
 						array(
-							'amount_delta' => -$value,
+							'amount_delta' => -round( $taken, 2 ),
 							'order_id'     => $order_id,
 							'note'         => __( 'Gift card top-up reversal', 'moksa-points-for-woocommerce' ),
+							'meta'         => $meta,
 						)
 					);
+					return;
 				}
-			}
-
-			$points = self::unit_points( $product_id ) * $quantity;
-			if ( $points > 0 ) {
 				Ledger::record_once(
 					$user_id,
-					-$points,
+					- (int) $taken,
 					'topup_reverse',
 					'pointspack_refund',
-					'pointspack_refund:' . $order_id . ':' . (int) $item_id,
+					'pointspack_refund:' . $order_id . ':' . $item_id,
 					array(
 						'order_id' => $order_id,
 						'note'     => __( 'Points pack purchase reversal', 'moksa-points-for-woocommerce' ),
+						'meta'     => $meta,
 					)
 				);
 			}
-		}
+		);
 	}
 }

@@ -87,8 +87,8 @@ final class Module extends AbstractModule {
 	 * All three surfaces' CSS/JS, registered here on `wp_enqueue_scripts`.
 	 *
 	 * It MUST happen here rather than inside the renderers: a wp_add_inline_style() call made while
-	 * the page body is being rendered arrives after <head> is printed and is silently dropped (the
-	 * bug that left the share card unstyled and its copy button dead).
+	 * the page body is being rendered arrives after <head> is printed and is silently dropped, which
+	 * would leave the share card unstyled and its copy button inert.
 	 */
 	public static function enqueue(): void {
 		wp_register_style( self::HANDLE, false, array(), MOKSAFOPOI_VERSION );

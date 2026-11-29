@@ -10,7 +10,6 @@ use Moksafopoi\Support\Input;
 use Moksafopoi\Modules\AbstractModule;
 use Moksafopoi\Modules\Ledger\Ledger;
 use Moksafopoi\Support\EarnThrottle;
-use Moksafopoi\Support\LegacyStorage;
 use Moksafopoi\Support\RefCodeIndex;
 use Moksafopoi\Support\Schema;
 
@@ -59,7 +58,7 @@ final class Module extends AbstractModule {
 		add_action( 'user_register', array( self::class, 'on_register' ), 20, 1 );
 		add_action( 'woocommerce_order_status_processing', array( self::class, 'on_order_paid' ) );
 		add_action( 'woocommerce_order_status_completed', array( self::class, 'on_order_paid' ) );
-		// Claw back the REFERRER reward when the qualifying order is cancelled/refunded (F6). The
+		// Claw back the REFERRER reward when the qualifying order is cancelled/refunded. The
 		// friend-side reward carries order_id + the order's customer, so the Refund module claws it;
 		// the referrer is a different user and is reversed here.
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'reverse_referrer' ) );
@@ -135,16 +134,7 @@ final class Module extends AbstractModule {
 		if ( '' === $code ) {
 			return null;
 		}
-		$owner = RefCodeIndex::lookup( $code );
-		if ( null !== $owner || RefCodeIndex::ready() ) {
-			return $owner;
-		}
-		// Index still being back-filled: fall back to the user-meta lookup and index what it finds.
-		$owner = LegacyStorage::user_by_ref_code_meta( self::META_CODE, $code );
-		if ( null !== $owner ) {
-			RefCodeIndex::index( $owner, $code );
-		}
-		return $owner;
+		return RefCodeIndex::lookup( $code );
 	}
 
 	/** The full referral URL for a member. */
@@ -232,7 +222,7 @@ final class Module extends AbstractModule {
 		}
 
 		// Qualifying order threshold — on the amount actually paid (post-discount), so a large coupon
-		// cannot make a near-zero order "qualify" (F6).
+		// cannot make a near-zero order "qualify".
 		$min = (float) get_option( 'moksafopoi_referral_min_order', 0 );
 		if ( $min > 0 && (float) $order->get_total() < $min ) {
 			return;

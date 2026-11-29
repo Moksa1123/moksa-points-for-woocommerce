@@ -53,6 +53,32 @@ final class Module extends AbstractModule {
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue_checkin_script' ) );
 		add_action( 'moksafopoi_daily', array( self::class, 'on_daily_birthday' ) );
 		add_action( 'moksafopoi_daily', array( self::class, 'on_daily_anniversary' ) );
+
+		// Moksa for LINE 1.2.0+ announces a new LINE binding; older versions simply never fire it.
+		add_action( 'mofoline_user_linked', array( self::class, 'on_line_linked' ), 10, 2 );
+	}
+
+	/**
+	 * 綁定 LINE 送點 — once per member, ever: changing the linked LINE account or unlinking and linking
+	 * again pays nothing more, and unlinking takes nothing back.
+	 *
+	 * @param int    $user_id
+	 * @param string $line_user_id
+	 */
+	public static function on_line_linked( $user_id, $line_user_id = '' ): void {
+		$user_id = (int) $user_id;
+		$bonus   = (int) get_option( 'moksafopoi_line_link_bonus', 0 );
+		if ( $user_id <= 0 || $bonus <= 0 || 1 !== preg_match( '/^U[0-9a-f]{32}$/', (string) $line_user_id ) ) {
+			return;
+		}
+		Ledger::record_once(
+			$user_id,
+			$bonus,
+			'earn',
+			'line_link',
+			'line_link:' . $user_id,
+			array( 'note' => __( 'Thanks for linking LINE', 'moksa-points-for-woocommerce' ) )
+		);
 	}
 
 	/** 註冊禮 — once per user. */
@@ -245,24 +271,53 @@ final class Module extends AbstractModule {
 	 */
 	public static function on_daily_birthday(): void {
 		$bonus = (int) get_option( 'moksafopoi_birthday_bonus', 0 );
-		if ( $bonus <= 0 || ! function_exists( 'moformember_birthdays_today' ) ) {
+		if ( $bonus <= 0 ) {
 			return;
 		}
-		$ids = (array) moformember_birthdays_today();
+		$year = (int) wp_date( 'Y' );
+		$ids  = self::birthday_members_today( $year );
 		foreach ( $ids as $user_id ) {
 			$user_id = (int) $user_id;
 			if ( $user_id <= 0 || ! EarnThrottle::allow( $user_id, 'birthday', 1, 'year' ) ) {
 				continue;
 			}
+			// The "given this year" record and the points are one write (unique ref per member and year),
+			// so two daily runs at the same moment still pay once.
 			Ledger::record_once(
 				$user_id,
 				$bonus,
 				'earn',
 				'birthday',
-				'birthday_' . $user_id . '_' . gmdate( 'Y' ),
+				self::birthday_ref( $user_id, $year ),
 				array( 'note' => __( 'Birthday gift', 'moksa-points-for-woocommerce' ) )
 			);
 		}
+	}
+
+	/** The once-a-year ref for a member's birthday gift (local calendar year). */
+	public static function birthday_ref( int $user_id, int $year ): string {
+		return 'birthday_' . $user_id . '_' . $year;
+	}
+
+	/**
+	 * Who gets the birthday gift today: from the shop's birthday meta key when one is set (on the
+	 * birthday itself, or for the whole month on its first day), otherwise from the membership plugin.
+	 *
+	 * @return array<int,int>
+	 */
+	private static function birthday_members_today( int $year ): array {
+		if ( '' !== \Moksafopoi\Support\BirthdayIndex::meta_key() ) {
+			$month = (int) wp_date( 'n' );
+			$day   = (int) wp_date( 'j' );
+			if ( 'month' === get_option( 'moksafopoi_birthday_award_on', 'day' ) ) {
+				return 1 === $day ? \Moksafopoi\Support\BirthdayIndex::members_in_month( $month ) : array();
+			}
+			return \Moksafopoi\Support\BirthdayIndex::members_on( $month, $day, $year );
+		}
+		if ( function_exists( 'moformember_birthdays_today' ) ) {
+			return array_map( 'intval', (array) moformember_birthdays_today() );
+		}
+		return array();
 	}
 
 	/**

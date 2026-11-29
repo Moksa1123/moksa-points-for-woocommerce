@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class StoreApi {
 
-	private const NAMESPACE = 'moksafopoi-wallet';
+	private const EXTENSION_NAMESPACE = 'moksafopoi-wallet';
 
 	public static function register(): void {
 		if ( did_action( 'woocommerce_blocks_loaded' ) ) {
@@ -38,7 +38,7 @@ final class StoreApi {
 			woocommerce_store_api_register_endpoint_data(
 				array(
 					'endpoint'        => \Automattic\WooCommerce\StoreApi\Schemas\V1\CartSchema::IDENTIFIER,
-					'namespace'       => self::NAMESPACE,
+					'namespace'       => self::EXTENSION_NAMESPACE,
 					'data_callback'   => array( self::class, 'cart_data' ),
 					'schema_callback' => array( self::class, 'cart_schema' ),
 					'schema_type'     => ARRAY_A,
@@ -49,7 +49,7 @@ final class StoreApi {
 		if ( function_exists( 'woocommerce_store_api_register_update_callback' ) ) {
 			woocommerce_store_api_register_update_callback(
 				array(
-					'namespace' => self::NAMESPACE,
+					'namespace' => self::EXTENSION_NAMESPACE,
 					'callback'  => array( self::class, 'update' ),
 				)
 			);

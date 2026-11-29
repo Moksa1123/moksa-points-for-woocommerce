@@ -7,16 +7,15 @@ namespace Moksafopoi\Support;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Referral-code → member lookup through a private taxonomy on users (owner/總機-approved 2026-11-15,
- * docs/批2-資料庫改寫設計.md §2.G), same idea as Moksa Coupons' CouponIndex.
+ * Referral-code → member lookup through a private taxonomy on users, same idea as Moksa Coupons'
+ * CouponIndex.
  *
  * Each member's referral code is a term (slug = the code, which is public anyway: it is printed in the
  * member's share link), related to the user ID. get_term_by( slug ) + get_objects_in_term() are both
  * indexed lookups, unlike a meta_value match on wp_usermeta. Nothing else about the member is stored.
  *
  * Sites that already have codes are back-filled in batches through Action Scheduler (read every user's
- * meta, write the term). Until that finishes, a code missing from the index is looked up the old way
- * (LegacyStorage) and indexed on the spot.
+ * meta, write the term); a code is found once its batch has run.
  */
 final class RefCodeIndex {
 

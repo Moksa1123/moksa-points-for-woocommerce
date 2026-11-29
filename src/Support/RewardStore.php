@@ -7,8 +7,7 @@ namespace Moksafopoi\Support;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The redemption catalog, stored as a private custom post type (owner-approved 2026-11-15,
- * docs/批2-資料庫改寫設計.md §2.C). Replaces the old `{prefix}moksafopoi_rewards` table; rows keep the
+ * The redemption catalog, stored as a private custom post type. Replaces the old `{prefix}moksafopoi_rewards` table; rows keep the
  * same array shape the rest of the plugin already uses:
  *   id (post ID), label, kind, cost_points, payload (JSON string), active (1|0), stock (-1 = unlimited),
  *   plus ref_key — the id used inside ledger refs (see ref_key()).
@@ -85,7 +84,7 @@ final class RewardStore {
 		}
 		// By post ID only. Every form and API that passes a reward id takes it from the current list, so
 		// an old-table id can only come from a stale link — and it may equal the post ID of a DIFFERENT
-		// reward, so falling back to the legacy id would redeem the wrong one. A stale id now simply
+		// reward, so falling back to the legacy id would redeem the wrong one. A stale id simply
 		// finds nothing. Migration uses find_by_legacy_id() explicitly.
 		return self::find_own( $id );
 	}

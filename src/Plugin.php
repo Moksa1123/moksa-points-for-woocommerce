@@ -60,7 +60,6 @@ final class Plugin {
 		// Always-on storage: the redemption catalog CPT (+ one-time move from the old table) and the
 		// referral-code index. Registered on init like any post type / taxonomy.
 		add_action( 'init', array( Support\RewardStore::class, 'register' ), 5 );
-		Support\RewardMigration::boot();
 		Support\RefCodeIndex::boot();
 
 		add_action( 'woocommerce_init', array( $this, 'on_woocommerce_init' ) );
@@ -89,6 +88,20 @@ final class Plugin {
 		// Always-on: sibling store-credit intake(分潤佣金以儲值金撥付等)。事件不來就是 no-op;
 		// 入帳走帳本 UNIQUE 冪等鍵,sibling 重放事件不會重複入帳。
 		Support\SiblingCredits::register();
+
+		// Always-on: one-off tier bonuses. Nothing is paid unless a tier on the ladder has a bonus set.
+		Support\TierRewards::register();
+
+		// Always-on: birthday index for a shop-chosen birthday meta key. Idle until a key is set.
+		Support\BirthdayIndex::register();
+
+		// Always-on: importing from a previous points plugin (admin tool + its background steps).
+		Support\Migration\LegacyJob::register();
+		Support\Migration\ImportScreen::register();
+		Support\Migration\LegacyOrders::register();
+
+		// Always-on: the dedicated "Points API" role for store systems.
+		Support\ApiRole::register();
 
 		// Always-on: 顯示型短碼([moksafopoi_balance] / [moksafopoi_show_if])。純唯讀,
 		// 不出現在內容中就零成本。

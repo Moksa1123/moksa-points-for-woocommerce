@@ -2,11 +2,11 @@
 Contributors: moksa0923
 Tags: points, rewards, loyalty, store credit, woocommerce
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.0.6
+Stable tag: 1.1.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -56,9 +56,9 @@ Points is modular — enable only what you need from the plugin's own "Moksa Poi
 
 = Abilities, AI and MCP (optional) =
 
-Every read and value action is registered as a capability-checked WordPress Ability, reachable from the WordPress Abilities API, an in-dashboard AI assistant (WordPress 7.0 AI Client) and an optional self-built MCP server.
+Every read and value action is registered as a capability-checked WordPress Ability, reachable from the WordPress Abilities API, an in-dashboard AI assistant (WordPress 7.0 AI Client) and the optional Moksa MCP endpoint shared by every Moksa plugin (`/wp-json/moksa/v1/mcp`; the older `/wp-json/moksafopoi/v1/mcp` still works and lists points tools only).
 
-Ability registration is **on** out of the box, so an agent working inside your dashboard can read and act on the programme; every ability and REST route checks the current user's `manage_woocommerce` capability, so it can never do more than the logged-in user could do by hand. The AI assistant stays inert until you configure a provider, and the **MCP server is off entirely**. Destructive abilities are never exposed to external MCP unless you separately opt in — and when they are, they additionally require an administrator-level capability, an hourly rate limit and an audit log of every call.
+Ability registration is **on** out of the box, so an agent working inside your dashboard can read and act on the programme; every ability and REST route checks the current user's `manage_woocommerce` capability, so it can never do more than the logged-in user could do by hand. The AI assistant stays inert until you configure a provider, and the **MCP server is off entirely**. Over MCP, a change-making tool (add / deduct points, redeem, expire …) is offered only after you tick that tool in the settings; none are ticked by default, and changing settings is never offered. A ticked tool runs in two steps: the call returns a summary and a one-time token, and the change is carried out only when the AI tool sends that token back (valid for 10 minutes, usable once). Each step re-checks an administrator-level capability, changes are capped per account per hour, and every call is logged with a fingerprint of its arguments, never their content. Create the application password for AI tools on a dedicated account, and note that an AI tool set to approve tool calls automatically can confirm a ticked change by itself.
 
 == External services ==
 
@@ -90,6 +90,14 @@ No. Every ledger entry is written once, keyed by a stable reference, so a retrie
 
 Refunds and cancellations proportionally reverse the points and store credit the order originally granted, and give back the same share of the points spent on it at checkout.
 
+= I updated from a version older than 1.0.5 and my redemption rewards are missing. =
+
+Versions 1.0.5 and 1.0.6 moved the redemption catalog out of an old database table into WordPress's own storage. From 1.1.0 that one-time move is no longer included. If you update straight from 1.0.4 or older, install 1.0.6 first (from the plugin's "Advanced View" page on WordPress.org), open any admin page once so the catalog is moved, then update to the latest version. The old table itself is never deleted, so nothing is lost.
+
+= Can I remove the old database tables? =
+
+Versions before 1.0.5 created the tables `{prefix}moksafopoi_rewards` and `{prefix}moksafopoi_rules`. They are no longer used and are not removed automatically, not even on uninstall. Once your redemption catalog shows correctly, you can delete both tables with your database tool (for example phpMyAdmin). Take a backup first.
+
 = Did older versions award too many points on orders paid partly with points? =
 
 Yes, up to 1.0.5. When a customer used points or store credit at checkout, the purchase points were calculated on the amount before that discount. 1.0.6 fixes this for new orders and does not change past balances automatically, because customers may already have spent those points. To review past orders, look for orders with a "Points redemption" or "Store credit redemption" line: the extra points on each are roughly that line's amount times your earning rate. You can correct individual balances with the bulk or single-member adjustment in the admin.
@@ -99,6 +107,26 @@ Yes, up to 1.0.5. When a customer used points or store credit at checkout, the p
 Yes. All points, wallet and reward features work on a standard WooCommerce store with no AI configuration. Abilities are registered out of the box (each one capability-checked) so an agent *can* read the programme, but nothing reaches an AI service until you configure a provider in WordPress's AI Client, and the external MCP server is off entirely.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: import from YITH Points and Rewards (WooCommerce → Import points). Preview, import in the background, reconcile every member, undo. Balances come over with their own expiry dates, tier totals and history are kept, and bonuses already paid there (tier, this year's birthday, registration) and store-system references already booked are never paid or booked again. YITH itself is only read.
+* New: orders placed before the switch: one the previous plugin already paid earns nothing again; refunds take back what it paid and give back what was spent there.
+* New: tiers can pay a one-off bonus the first time a member reaches them (up to 10 tiers). Tier totals count earned points and, by default, manual additions; points given back on a refund no longer count.
+* New: birthdays can be read from any user meta key (several date formats), with the gift on the day or on the first of the month.
+* New: choose whether orders earn points when processing or only when completed.
+* New: store system API: look up a member by e-mail or LINE id, sync every entry since a given id, history including imported entries, the Idempotency-Key header, a schema endpoint, a dedicated "Points API" role, an optional address allow-list and rate limits.
+* New: webhooks carry an event id and a signature over the time and body, are retried after 1, 5 and 30 minutes, and can announce every balance change and tier change. A signing secret is now required.
+* New: LINE notifications read the Moksa for LINE binding by default; optional points for linking LINE (Moksa for LINE 1.2.0+).
+* New hooks: moksafopoi_ledger_entry_created, moksafopoi_tier_changed, moksafopoi_member_points_data, moksafopoi_resolve_member.
+* Change: checkout redemption and store credit are taken in full when the order is placed, or the order is not placed.
+* Change: gift cards bought with cash on delivery, bank transfer or cheque are credited when the order is completed; a fixed face value is reduced by the share paid with points or store credit; taking a gift card or points pack back never goes below zero.
+* Change: points-for-products checks that the product is published and in stock.
+* Change: the daily transfer limit and a redeem code's earn-cap check now run under the member's lock; a code the cap would only partly credit stays unused.
+* Removed: the one-time move of the redemption catalog from versions before 1.0.5 (see the FAQ if you update from 1.0.4 or older); uninstall no longer drops those old tables.
+* MCP: points joins the Moksa MCP endpoint shared by every Moksa plugin (`/wp-json/moksa/v1/mcp`); the older `/wp-json/moksafopoi/v1/mcp` keeps working and lists points tools only.
+* MCP: change-making tools are ticked one by one (none by default) and run in two steps, a proposal with a summary and a one-time token, then the change. The old single "allow external MCP to execute changes" switch is replaced; nothing is ticked on your behalf, so re-tick the tools you want after updating.
+* MCP: the call log now keeps a fingerprint of the arguments instead of their content. Earlier entries stay visible on the Tools page.
+* Third-party MCP adapters are no longer offered change-making points tools.
 
 = 1.0.6 =
 * Fix: points earned on a purchase now follow the amount actually paid. Up to 1.0.5, points or store credit used at checkout were not taken off the earning base, so an order of 1000 paid 800 + 200 in points earned on 1000. Past orders are not changed; see the FAQ to find them. A new setting, on by default, controls this.
@@ -153,6 +181,9 @@ Yes. All points, wallet and reward features work on a standard WooCommerce store
 * Fully internationalised; translations are served from translate.wordpress.org.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Import from YITH Points and Rewards, one-off tier bonuses, and a fuller store system API. Webhooks now need a signing secret and MCP change tools must be ticked again. If you update from 1.0.4 or older, read the FAQ first.
 
 = 1.0.6 =
 Purchase points now follow the amount actually paid (points or store credit used at checkout are no longer counted), and deductions can no longer take a balance below zero. Past orders are not changed; see the FAQ.

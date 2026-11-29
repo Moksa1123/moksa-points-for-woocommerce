@@ -91,7 +91,7 @@ final class BalanceImporter {
 			return $out;
 		}
 
-		// 逐行讀上傳的暫存 CSV（WP_Filesystem 沒有逐行 CSV 讀取）；SplFileObject 的 fgetcsv 與原本 fgetcsv 行為相同。
+		// 逐行讀上傳的暫存 CSV（WP_Filesystem 沒有逐行 CSV 讀取）；SplFileObject 的 fgetcsv 與 PHP 的 fgetcsv 行為相同。
 		try {
 			$file = new \SplFileObject( $path, 'r' );
 		} catch ( \RuntimeException $e ) {

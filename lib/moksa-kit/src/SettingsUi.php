@@ -11,9 +11,9 @@ defined( 'ABSPATH' ) || exit;
  * screen is built on, aligned with mo-ectools' settings-shell / settings-polish visual language
  * (orange accent headings, iOS-style module toggles, collapsible section cards).
  *
- * This file used to exist five times over, byte-identical apart from its namespace; it now lives here
- * once, so a tweak to the design system reaches every plugin on the next kit sync instead of being
- * hand-carried four times. Enqueued inline, so there is no asset file and no packaging whitelist.
+ * It lives here once, so a tweak to the design system reaches every plugin on the next kit sync
+ * instead of being hand-carried into each one. Enqueued inline, so there is no asset file and no
+ * packaging whitelist.
  *
  * Context-free by design: no options, no textdomain, no plugin identity — just the two strings.
  */

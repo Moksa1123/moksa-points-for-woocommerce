@@ -20,8 +20,8 @@ defined( 'ABSPATH' ) || exit;
  *     never delay checkout — the single worst way to ship webhooks.
  *   • **Signed.** Each delivery carries `X-Moksafopoi-Signature: sha256=<hmac>` over the exact body,
  *     so the receiver can verify it really came from this site.
- *   • **SSRF-safe.** Delivery uses `wp_safe_remote_post()`, so an endpoint pointed (by mistake or by
- *     an attacker who got into the settings) at an internal address is refused by WordPress itself.
+ *   • **Internal hosts refused.** Delivery uses `wp_safe_remote_post()`, so an endpoint that points at
+ *     an internal address is refused by WordPress itself.
  *   • **PDPA-aware.** The payload is keyed by `user_id`; the member's e-mail is included ONLY when
  *     the operator explicitly ticks it, because most ESPs need it but no law requires us to leak it.
  *
@@ -49,8 +49,13 @@ final class Module extends AbstractModule {
 			'points_redeemed' => __( 'Points redeemed', 'moksa-points-for-woocommerce' ),
 			'points_expiring' => __( 'Points expiring soon', 'moksa-points-for-woocommerce' ),
 			'quest_completed' => __( 'Quest completed', 'moksa-points-for-woocommerce' ),
+			'balance_changed' => __( 'Balance changed (any reason)', 'moksa-points-for-woocommerce' ),
+			'tier_changed'    => __( 'Tier changed', 'moksa-points-for-woocommerce' ),
 		);
 	}
+
+	/** Seconds to wait before each retry of a failed delivery. */
+	private const RETRY_DELAYS = array( 60, 300, 1800 );
 
 	public function slug(): string {
 		return 'webhooks';
@@ -74,7 +79,7 @@ final class Module extends AbstractModule {
 	}
 
 	public function boot(): void {
-		add_action( self::CRON_HOOK, array( self::class, 'deliver' ), 10, 2 );
+		add_action( self::CRON_HOOK, array( self::class, 'deliver' ), 10, 3 );
 
 		if ( '' === self::endpoint() ) {
 			return; // Nothing configured → listen to nothing.
@@ -84,6 +89,41 @@ final class Module extends AbstractModule {
 		add_action( 'moksafopoi_points_redeemed', array( self::class, 'on_redeemed' ), 20, 4 );
 		add_action( 'moksafopoi_points_expiring_soon', array( self::class, 'on_expiring' ), 20, 2 );
 		add_action( 'moksafopoi_quest_completed', array( self::class, 'on_quest' ), 20, 3 );
+		add_action( 'moksafopoi_ledger_entry_created', array( self::class, 'on_entry' ), 20, 1 );
+		add_action( 'moksafopoi_tier_changed', array( self::class, 'on_tier' ), 20, 3 );
+	}
+
+	/**
+	 * Any ledger write: the entry in the store-system API shape.
+	 *
+	 * @param array<string,mixed> $entry
+	 */
+	public static function on_entry( $entry ): void {
+		if ( is_array( $entry ) ) {
+			self::queue( 'balance_changed', (int) ( $entry['user_id'] ?? 0 ), array( 'entry' => $entry ) );
+		}
+	}
+
+	/**
+	 * @param int        $user_id
+	 * @param array|null $from
+	 * @param array|null $to
+	 */
+	public static function on_tier( $user_id, $from = null, $to = null ): void {
+		$pick = static function ( $tier ): ?array {
+			return is_array( $tier ) ? array(
+				'key'   => (string) ( $tier['key'] ?? '' ),
+				'label' => (string) ( $tier['label'] ?? '' ),
+			) : null;
+		};
+		self::queue(
+			'tier_changed',
+			(int) $user_id,
+			array(
+				'from' => $pick( $from ),
+				'to'   => $pick( $to ),
+			)
+		);
 	}
 
 	/* ---------------------------------------------------------------- listeners */
@@ -162,8 +202,10 @@ final class Module extends AbstractModule {
 		}
 
 		$payload = array(
-			'event'   => $event,
-			'site'    => home_url( '/' ),
+			'schema'   => 1,
+			'event_id' => wp_generate_uuid4(),
+			'event'    => $event,
+			'site'     => home_url( '/' ),
 			'user_id' => $user_id,
 			'balance' => Api::get_points( $user_id ),
 			'credit'  => Api::get_balance( $user_id ),
@@ -194,25 +236,37 @@ final class Module extends AbstractModule {
 	/**
 	 * Deliver one queued event. Runs on cron, never in a customer request.
 	 *
+	 * Signed with the shared secret; nothing is sent without one. Two signatures:
+	 *   X-Moksafopoi-Signature-V2: t=<unix time>,v1=<hex HMAC-SHA256 of "<t>.<body>">  — check that t is
+	 *     within a few minutes and keep event_id to drop repeats; this one cannot be replayed later.
+	 *   X-Moksafopoi-Signature: sha256=<hex HMAC-SHA256 of the body> — the original form, kept for
+	 *     receivers built against it.
+	 * A failed delivery (no answer, 429 or 5xx) is retried after 1, 5 and 30 minutes.
+	 *
 	 * @param string              $event
 	 * @param array<string,mixed> $payload
+	 * @param int                 $attempt 0 for the first try.
 	 */
-	public static function deliver( $event, $payload ): void {
+	public static function deliver( $event, $payload, $attempt = 0 ): void {
 		$url = self::endpoint();
 		if ( '' === $url || ! is_array( $payload ) ) {
 			return;
 		}
+		$secret = (string) get_option( 'moksafopoi_webhook_secret', '' );
+		if ( '' === $secret ) {
+			self::log( (string) $event, 0, __( 'Not sent: set a signing secret first.', 'moksa-points-for-woocommerce' ) );
+			return;
+		}
 
 		$body    = (string) wp_json_encode( $payload );
+		$time    = (string) time();
 		$headers = array(
-			'Content-Type'      => 'application/json; charset=utf-8',
-			'X-Moksafopoi-Event' => (string) $event,
+			'Content-Type'                => 'application/json; charset=utf-8',
+			'X-Moksafopoi-Event'          => (string) $event,
+			'X-Moksafopoi-Event-Id'       => (string) ( $payload['event_id'] ?? '' ),
+			'X-Moksafopoi-Signature'      => 'sha256=' . hash_hmac( 'sha256', $body, $secret ),
+			'X-Moksafopoi-Signature-V2'   => 't=' . $time . ',v1=' . hash_hmac( 'sha256', $time . '.' . $body, $secret ),
 		);
-
-		$secret = (string) get_option( 'moksafopoi_webhook_secret', '' );
-		if ( '' !== $secret ) {
-			$headers['X-Moksafopoi-Signature'] = 'sha256=' . hash_hmac( 'sha256', $body, $secret );
-		}
 
 		// wp_safe_remote_post refuses internal / loopback hosts, so a mistyped or malicious endpoint
 		// cannot be turned into a request against this server's own network.
@@ -230,6 +284,11 @@ final class Module extends AbstractModule {
 		$error = is_wp_error( $response ) ? $response->get_error_message() : '';
 
 		self::log( (string) $event, $code, $error );
+
+		$attempt = max( 0, (int) $attempt );
+		if ( ( 0 === $code || 429 === $code || $code >= 500 ) && isset( self::RETRY_DELAYS[ $attempt ] ) ) {
+			wp_schedule_single_event( time() + self::RETRY_DELAYS[ $attempt ], self::CRON_HOOK, array( $event, $payload, $attempt + 1 ) );
+		}
 	}
 
 	/* ---------------------------------------------------------------- config + log */

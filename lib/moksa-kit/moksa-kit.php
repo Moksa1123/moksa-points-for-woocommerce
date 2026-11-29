@@ -2,9 +2,9 @@
 /**
  * Moksa Kit — bundled loader (single-instance version election).
  *
- * The platform's five plugins had been carrying byte-identical copies of the same infrastructure:
- * the `mowp-` settings design system, the settings audit ring buffer, the settings export/import
- * porter. Each copy drifted on its own schedule, so a fix in one never reached the other four.
+ * Infrastructure every Moksa plugin needs: the `mowp-` settings design system, the settings audit
+ * ring buffer, the settings export/import porter. Keeping one master copy means a change reaches
+ * every plugin on the next sync instead of being hand-carried into each one.
  * This library is that shared layer, bundled exactly the way {@see moksa-ai.php} is bundled: every
  * plugin ships a full copy (wp.org plugins must stand alone), and at runtime the highest-version
  * copy wins one election and serves every consumer in the request.
@@ -25,10 +25,6 @@ defined( 'ABSPATH' ) || exit;
 
 // Bump this string when shipping a newer bundled kit. Highest version wins the election.
 $GLOBALS['moksa_kit_pool'][] = array(
-	// 1.0.0:SettingsUi(設計系統 CSS/JS)、SettingsAudit(設定變更環形記錄)、SettingsPorter(設定匯出 / 匯入)三項從五支外掛抽出.
-	// 1.0.1:後台版面 .mowp-shell 從 1000px 放寬到 1500px，欄位說明限 820px（09-04 副本改動回補母版）.
-	// 1.0.2:參數 $class／$new 改名 $class_name／$new_value（保留字）；各外掛都用位置參數呼叫，行為不變.
-	// 1.0.3:SettingsPorter 加排除鍵（ctx 'exclude' 與 filter moksa_kit_porter_excluded_keys），匯出不帶、匯入不寫金鑰；只加不改.
 	'version' => '1.0.3',
 	'dir'     => __DIR__,
 );

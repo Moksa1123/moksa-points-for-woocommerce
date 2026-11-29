@@ -10,7 +10,8 @@
  * - Meta: every post / user / term meta key is listed in Support\MetaKeys and deleted for all objects.
  * - Redemption catalog: every RewardStore post (wp_delete_post) — before the post meta sweep.
  * - Referral-code index: every term of the private taxonomy (wp_delete_term).
- * - Tables: the ledger (Support\LedgerStore) and the old reward / rule tables (Support\LegacyStorage).
+ * - Tables: the ledger (Support\LedgerStore). Tables left by versions before 1.0.5 are not touched (the
+ *   readme FAQ explains how to remove them by hand).
  * - Transients: the fixed-name caches are deleted; per-user ones expire on their own.
  *
  * MULTISITE: every site in the network gets the same sweep. WordPress calls this file ONCE for a
@@ -25,7 +26,7 @@ declare( strict_types=1 );
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 // uninstall.php runs without the plugin's autoloader: load the few classes used here directly.
-foreach ( array( 'OptionRegistry', 'MetaKeys', 'LedgerStore', 'LegacyStorage', 'RewardStore', 'RefCodeIndex' ) as $moksafopoi_class ) {
+foreach ( array( 'OptionRegistry', 'MetaKeys', 'LedgerStore', 'RewardStore', 'RefCodeIndex', 'ApiRole' ) as $moksafopoi_class ) {
 	require_once __DIR__ . '/src/Support/' . $moksafopoi_class . '.php';
 }
 
@@ -47,6 +48,20 @@ function moksafopoi_uninstall_site(): void {
 		delete_option( $moksafopoi_name );
 	}
 	delete_option( \Moksafopoi\Support\OptionRegistry::OPTION );
+
+	// The shared MCP call log (lib/moksa-mcp) is site-wide: delete it only when no other plugin still
+	// bundles moksa-mcp (this one is the last going).
+	$moksafopoi_mcp_others = glob( WP_PLUGIN_DIR . '/*/lib/moksa-mcp/moksa-mcp.php' );
+	$moksafopoi_mcp_others = array_filter(
+		is_array( $moksafopoi_mcp_others ) ? $moksafopoi_mcp_others : array(),
+		static function ( $path ) {
+			return false === strpos( wp_normalize_path( (string) $path ), wp_normalize_path( __DIR__ ) . '/' );
+		}
+	);
+	if ( array() === $moksafopoi_mcp_others ) {
+		delete_option( 'moksa_mcp_audit' );
+		delete_option( 'moksa_mcp_audit_changes' );
+	}
 
 	// 2) Redemption catalog posts and the referral-code index terms (core APIs; types registered just
 	//    for this so the APIs accept them).
@@ -94,7 +109,9 @@ function moksafopoi_uninstall_site(): void {
 
 	// 5) Custom tables.
 	\Moksafopoi\Support\LedgerStore::drop_table();
-	\Moksafopoi\Support\LegacyStorage::drop_tables();
+
+	// 6) The "Points API" role.
+	\Moksafopoi\Support\ApiRole::uninstall();
 }
 
 if ( is_multisite() ) {

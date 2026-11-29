@@ -12,8 +12,7 @@ defined( 'ABSPATH' ) || exit;
  * Abilities module — registers all `points/*` WordPress Abilities (reads + propose-only
  * writes) on `wp_abilities_api_init`, behind a 6.9+ `function_exists` guard so older WP
  * just runs without them. Also wires the two MCP exposure-gate filters BEFORE the init
- * action fires, so destructive abilities are hidden from the MCP tool list unless
- * `moksafopoi_mcp_expose_destructive='yes'`. Mirrors moforcoupon's CouponCore wiring.
+ * action fires, so third-party MCP adapters are never offered a destructive ability.
  */
 final class Module extends AbstractModule {
 

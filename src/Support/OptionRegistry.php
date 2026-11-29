@@ -93,6 +93,7 @@ final class OptionRegistry {
 			'moksafopoi_walkthrough_dismissed',
 			'moksafopoi_migrated_storecredit',
 			'moksafopoi_mcp_audit',
+			'moksafopoi_mcp_destructive_tools',
 			'moksafopoi_webhook_log',
 			'moksafopoi_settings_audit_log',
 			'moksafopoi_rewards_storage',

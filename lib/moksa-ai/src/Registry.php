@@ -73,6 +73,97 @@ final class Registry {
 	}
 
 	/**
+	 * Ability 自己標了破壞性（meta.annotations.destructive）嗎？
+	 * 這種 ability 一律走確認流程；沒有處理函式就拒絕，不會被直接執行.
+	 *
+	 * @param string $name Ability 名稱。
+	 */
+	public static function marked_destructive( string $name ): bool {
+		if ( ! function_exists( 'wp_get_ability' ) ) {
+			return false;
+		}
+		$ability = wp_get_ability( $name );
+		if ( ! is_object( $ability ) || ! method_exists( $ability, 'get_meta' ) ) {
+			return false;
+		}
+		$meta = (array) $ability->get_meta();
+		return isset( $meta['annotations'] ) && is_array( $meta['annotations'] ) && ! empty( $meta['annotations']['destructive'] );
+	}
+
+	/**
+	 * 目前使用者能不能用這組參數執行這個 ability（重跑 ability 自己的權限檢查）.
+	 * 找不到 ability（例如模組已關）或權限檢查沒有明確回 true，都算不行.
+	 *
+	 * @param string              $name Ability 名稱。
+	 * @param array<string,mixed> $args 參數。
+	 */
+	public static function permitted( string $name, array $args ): bool {
+		return true === self::check( $name, $args );
+	}
+
+	/**
+	 * 跟 permitted() 同一個判斷，但不行的時候說明原因.
+	 *
+	 * 權限沒過時才用 validate_input() 看參數本身合不合格：依物件判斷的權限函式（例如看 id）
+	 * 收到錯的參數也會回 false，這時回「參數錯誤」比「沒有權限」準確。驗證只在失敗時跑，
+	 * 不會擋掉權限已經通過的呼叫（參數格式由各 ability 的處理函式自己把關）.
+	 *
+	 * @param string              $name Ability 名稱。
+	 * @param array<string,mixed> $args 參數。
+	 * @return true|\WP_Error 錯誤碼：moksa_ai_unsupported（找不到 ability）、
+	 *                        moksa_ai_invalid_input（參數不合格）、moksa_ai_forbidden（沒有權限）。
+	 */
+	public static function check( string $name, array $args ) {
+		$ability = function_exists( 'wp_get_ability' ) ? wp_get_ability( $name ) : null;
+		if ( ! is_object( $ability ) || ! method_exists( $ability, 'check_permissions' ) ) {
+			return new \WP_Error( 'moksa_ai_unsupported', self::string( 'unsupported' ) );
+		}
+		$input = self::prepared( $ability, $args );
+		try {
+			$permission = $ability->check_permissions( $input );
+		} catch ( \Throwable $e ) {
+			$permission = false;
+		}
+		if ( true === $permission ) {
+			return true;
+		}
+		if ( method_exists( $ability, 'validate_input' ) ) {
+			try {
+				$valid = $ability->validate_input( $args );
+			} catch ( \Throwable $e ) {
+				$valid = true;
+			}
+			if ( is_wp_error( $valid ) ) {
+				return new \WP_Error( 'moksa_ai_invalid_input', $valid->get_error_message() );
+			}
+		}
+		return new \WP_Error( 'moksa_ai_forbidden', self::string( 'noPermission' ) );
+	}
+
+	/**
+	 * 權限函式要收到的參數.
+	 *
+	 * 有 prepare_input()（WP 7.2+）時，execute() 會先用它整理輸入（補預設、依 schema 轉型）才檢查權限，
+	 * check_permissions() 本身不整理；這裡照做，權限函式看到的參數才會跟真正執行時一樣。
+	 * 整理失敗就用原本的參數：驗證不在這裡擋，交給 check() 權限沒過時的判斷.
+	 *
+	 * @param object              $ability WP_Ability。
+	 * @param array<string,mixed> $args    參數。
+	 * @return mixed
+	 */
+	private static function prepared( $ability, array $args ) {
+		if ( ! method_exists( $ability, 'prepare_input' ) ) {
+			return $args;
+		}
+		try {
+			$input = $ability->prepare_input( $args );
+		} catch ( \Throwable $e ) {
+			return $args;
+		}
+		return is_wp_error( $input ) ? $args : $input;
+	}
+
+	/**
 	 * 系統提示。各外掛用 filter 追加自己領域的規則；共用層只給一句通用的骨架。
 	 */
 	public static function system_instruction(): string {

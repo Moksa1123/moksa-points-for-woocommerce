@@ -9,8 +9,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * The ONLY place that reads or writes the value ledger table (`{prefix}moksafopoi_ledger`).
  *
- * Why the ledger stays a custom table (decided by the plugin owner on 2026-11-15, design doc
- * docs/批2-資料庫改寫設計.md §3 option c): every row carries an idempotency key guarded by a UNIQUE
+ * Why the ledger is a custom table: every row carries an idempotency key guarded by a UNIQUE
  * index, so a replayed hook / cron / order status flip can never credit twice; balances are SUMs over
  * indexed columns. A CPT/meta store cannot give that guarantee at the database level.
  *
@@ -86,8 +85,8 @@ final class LedgerStore {
 	/** Retention: delete one member's compacted rows (everything older than the cutoff except the new opening row). */
 	/**
 	 * Retention: the batch one member's compaction will replace — row count, sums and the highest id.
-	 * Redemption rows (type redeem, sources redeem_code / redeem_refund) are never compacted: their refs
-	 * carry per-member redemption limits and redeem-once codes.
+	 * Redemption rows (type redeem, sources redeem_code / redeem_refund), one-off tier bonuses and marker rows
+	 * are never compacted: their refs carry per-member limits and once-only awards.
 	 *
 	 * @return array{rows:int,p:int,c:float,max_id:int}
 	 */
@@ -99,7 +98,7 @@ final class LedgerStore {
 				FROM %i
 				WHERE user_id = %d AND created_at < %s
 					AND ( expires_at IS NULL OR expires_at < %s OR expires_at < '1971-01-01 00:00:00' )
-					AND type <> 'opening' AND type <> 'redeem' AND source NOT IN ('redeem_code', 'redeem_refund', 'checkout_redeem_refund')",
+					AND type NOT IN ('opening', 'redeem', 'marker') AND source NOT IN ('redeem_code', 'redeem_refund', 'checkout_redeem_refund', 'tier_reward')",
 				self::table(),
 				$user_id,
 				$cutoff,
@@ -126,7 +125,7 @@ final class LedgerStore {
 				"DELETE FROM %i
 				WHERE user_id = %d AND created_at < %s AND id <= %d
 					AND ( expires_at IS NULL OR expires_at < %s OR expires_at < '1971-01-01 00:00:00' )
-					AND type <> 'opening' AND type <> 'redeem' AND source NOT IN ('redeem_code', 'redeem_refund', 'checkout_redeem_refund')",
+					AND type NOT IN ('opening', 'redeem', 'marker') AND source NOT IN ('redeem_code', 'redeem_refund', 'checkout_redeem_refund', 'tier_reward')",
 				self::table(),
 				$user_id,
 				$cutoff,
@@ -134,6 +133,80 @@ final class LedgerStore {
 				$now
 			)
 		);
+	}
+
+	/**
+	 * Undo an import for one member: remove the rows the importer wrote (source legacy_import) and the
+	 * "already happened" markers it wrote (type marker with the importer's note). Nothing else is touched.
+	 */
+	public static function delete_legacy_import( int $user_id ): int {
+		global $wpdb;
+		return (int) $wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM %i WHERE user_id = %d AND ( source = 'legacy_import' OR ( type = 'marker' AND note = 'legacy_import' ) )",
+				self::table(),
+				$user_id
+			)
+		);
+	}
+
+	/**
+	 * Rows the importer wrote for one member: count and point total (markers count as rows).
+	 *
+	 * @return array{rows:int,points:int}
+	 */
+	public static function legacy_import_totals( int $user_id ): array {
+		global $wpdb;
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT COUNT(*) AS n, COALESCE(SUM(points_delta),0) AS p FROM %i WHERE user_id = %d AND ( source = 'legacy_import' OR ( type = 'marker' AND note = 'legacy_import' ) )",
+				self::table(),
+				$user_id
+			),
+			ARRAY_A
+		);
+		return array(
+			'rows'   => (int) ( $row['n'] ?? 0 ),
+			'points' => (int) ( $row['p'] ?? 0 ),
+		);
+	}
+
+	/** How many ledger rows a member has (markers excluded: they are not history). */
+	public static function count_for_user( int $user_id ): int {
+		global $wpdb;
+		return (int) $wpdb->get_var(
+			$wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE user_id = %d AND type <> 'marker'", self::table(), $user_id )
+		);
+	}
+
+	/**
+	 * Every member's rows after a given id, oldest first, for a store system that keeps its own copy.
+	 * Markers are left out (they move no points).
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function rows_since( int $since_id, int $limit, int $order_id ): array {
+		global $wpdb;
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT id, user_id, points_delta, amount_delta, balance_after, type, source, source_ref, order_id, note, created_at, expires_at, meta FROM %i
+				WHERE id > %d AND type <> 'marker' AND ( %d = 0 OR order_id = %d )
+				ORDER BY id ASC LIMIT %d",
+				self::table(),
+				$since_id,
+				$order_id,
+				$order_id,
+				$limit
+			),
+			ARRAY_A
+		);
+		return is_array( $rows ) ? $rows : array();
+	}
+
+	/** Id of the row the last successful insert on this connection wrote. */
+	public static function last_insert_id(): int {
+		global $wpdb;
+		return (int) $wpdb->insert_id;
 	}
 
 	/** Uninstall: drop the ledger table. */
@@ -166,7 +239,7 @@ final class LedgerStore {
 		global $wpdb;
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT id, points_delta, amount_delta, balance_after, type, source, source_ref, order_id, note, created_at FROM %i WHERE user_id = %d ORDER BY id DESC LIMIT %d OFFSET %d',
+				"SELECT id, points_delta, amount_delta, balance_after, type, source, source_ref, order_id, note, created_at, meta FROM %i WHERE user_id = %d AND type <> 'marker' ORDER BY id DESC LIMIT %d OFFSET %d",
 				self::table(),
 				$user_id,
 				$limit,
@@ -214,16 +287,30 @@ final class LedgerStore {
 		);
 	}
 
-	/** Lifetime positive points (tier basis). $include_topup = false leaves out type 'topup'. */
-	public static function earned_total( int $user_id, bool $include_topup ): int {
+	/**
+	 * Lifetime points that count towards tiers and badges.
+	 *
+	 * Counted: points the member earned (type earn, except points received from another member), less
+	 * earned points taken back on a refund (type earn_clawback). Optionally: positive manual / store
+	 * system / imported adjustments, and bought points (topup, less their reversals). Never counted:
+	 * points given back when an order is refunded or a redemption fails, spending, expiry.
+	 */
+	public static function tier_basis( int $user_id, bool $include_manual, bool $include_topup ): int {
 		global $wpdb;
-		if ( $include_topup ) {
-			return (int) $wpdb->get_var(
-				$wpdb->prepare( 'SELECT COALESCE(SUM(points_delta),0) FROM %i WHERE user_id = %d AND points_delta > 0', self::table(), $user_id )
-			);
-		}
 		return (int) $wpdb->get_var(
-			$wpdb->prepare( "SELECT COALESCE(SUM(points_delta),0) FROM %i WHERE user_id = %d AND points_delta > 0 AND type <> 'topup'", self::table(), $user_id )
+			$wpdb->prepare(
+				"SELECT COALESCE(SUM(points_delta),0) FROM %i
+				WHERE user_id = %d AND (
+					( type = 'earn' AND source <> 'transfer_in' )
+					OR type = 'earn_clawback'
+					OR ( %d = 1 AND type = 'adjust' AND points_delta > 0 AND source IN ('manual', 'manual_credit', 'import') )
+					OR ( %d = 1 AND type IN ('topup', 'topup_reverse') )
+				)",
+				self::table(),
+				$user_id,
+				$include_manual ? 1 : 0,
+				$include_topup ? 1 : 0
+			)
 		);
 	}
 
@@ -305,7 +392,7 @@ final class LedgerStore {
 		// is a hash of the exact text), so "INV-1" and "inv-1" are different: match exactly in PHP.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT id, points_delta, amount_delta, type, order_id, created_at, source_ref FROM %i WHERE user_id = %d AND source = %s AND source_ref = %s ORDER BY id ASC LIMIT 20',
+				'SELECT id, points_delta, amount_delta, type, order_id, created_at, source_ref, meta FROM %i WHERE user_id = %d AND source = %s AND source_ref = %s ORDER BY id ASC LIMIT 20',
 				self::table(),
 				$user_id,
 				$source,
@@ -636,7 +723,7 @@ final class LedgerStore {
 				FROM %i
 				WHERE created_at < %s
 					AND ( expires_at IS NULL OR expires_at < %s OR expires_at < '1971-01-01 00:00:00' )
-					AND type <> 'opening' AND type <> 'redeem' AND source NOT IN ('redeem_code', 'redeem_refund', 'checkout_redeem_refund')
+					AND type NOT IN ('opening', 'redeem', 'marker') AND source NOT IN ('redeem_code', 'redeem_refund', 'checkout_redeem_refund', 'tier_reward')
 				GROUP BY user_id
 				HAVING rows_count > 1
 				LIMIT %d",
@@ -733,9 +820,9 @@ final class LedgerStore {
 	/* ------------------------------------------------------------------ legacy store-credit import */
 
 	/**
-	 * One-time import of Moksa Coupons 0.x store credit (user meta `_moforcoupon_store_credit`). Kept
-	 * here, inside the approved exception file, on the owner's decision (2026-11-15): a site that ran a
-	 * private 0.x build and has not yet installed Points still needs it.
+	 * One-time import of store credit from early Moksa Coupons builds (user meta `_moforcoupon_store_credit`). Kept
+	 * here, inside the approved exception file, because a site that ran a
+	 * private early build and has not yet installed Points still needs it.
 	 *
 	 * @return array<int,array<string,mixed>> user_id + meta_value
 	 */

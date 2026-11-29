@@ -108,15 +108,16 @@ final class Service {
 			return new WP_Error( 'moksafopoi_transfer_max', sprintf( __( 'At most %d point(s) per transfer.', 'moksa-points-for-woocommerce' ), $max ) );
 		}
 		$cap = self::max_per_day();
-		if ( $cap > 0 && self::sent_today( $from ) >= $cap ) {
-			/* translators: %d: max transfers per day. */
-			return new WP_Error( 'moksafopoi_transfer_daycap', sprintf( __( 'You have reached today\'s transfer limit (%d times).', 'moksa-points-for-woocommerce' ), $cap ) );
-		}
 
-		// Critical section: affordability + debit + credit, serialised per SENDER against concurrent spends.
+		// Critical section: daily count + affordability + debit + credit, serialised per SENDER, so
+		// concurrent transfers can pass neither the balance nor the daily limit together.
 		$result = UserLock::with(
 			$from,
-			static function () use ( $from, $to, $points, $note ) {
+			static function () use ( $from, $to, $points, $note, $cap ) {
+				if ( $cap > 0 && self::sent_today( $from ) >= $cap ) {
+					/* translators: %d: max transfers per day. */
+					return new WP_Error( 'moksafopoi_transfer_daycap', sprintf( __( 'You have reached today\'s transfer limit (%d times).', 'moksa-points-for-woocommerce' ), $cap ) );
+				}
 				if ( ! Api::can_afford( $from, $points ) ) {
 					return new WP_Error( 'moksafopoi_transfer_insufficient', __( 'Insufficient points.', 'moksa-points-for-woocommerce' ) );
 				}

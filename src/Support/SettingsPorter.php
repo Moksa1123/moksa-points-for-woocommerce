@@ -40,7 +40,7 @@ final class SettingsPorter {
 	 * @return array<string,mixed>
 	 */
 	private static function context(): array {
-		// Secrets never leave the site in an export, and an import never writes them (moksa-kit 1.0.3).
+		// Secrets never leave the site in an export, and an import never writes them.
 		// Passed through the kit's filter rather than the context list, scoped to this plugin's format.
 		if ( false === has_filter( 'moksa_kit_porter_excluded_keys', array( self::class, 'exclude_secrets' ) ) ) {
 			add_filter( 'moksa_kit_porter_excluded_keys', array( self::class, 'exclude_secrets' ), 10, 2 );

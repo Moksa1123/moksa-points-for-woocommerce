@@ -63,6 +63,12 @@ final class Module extends AbstractModule {
 		if ( $user_id <= 0 ) {
 			return; // Guests do not accrue points (no account to hold them).
 		}
+		if ( 'completed' === get_option( 'moksafopoi_earn_on_status', 'processing' ) && 'completed' !== $order->get_status() ) {
+			return; // This shop pays purchase points only once the order is completed.
+		}
+		if ( \Moksafopoi\Support\Migration\LegacyOrders::earned_there( $order ) > 0 ) {
+			return; // The previous points plugin already paid this order; those points were imported.
+		}
 
 		// Currency-aware: a multi-currency shop hands us an order total in the CUSTOMER's currency,
 		// so the rate has to be the one for that currency, not the base one.

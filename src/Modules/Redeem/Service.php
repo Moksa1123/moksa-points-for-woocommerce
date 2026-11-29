@@ -256,6 +256,11 @@ final class Service {
 		if ( ! $product instanceof \WC_Product ) {
 			return new \WP_Error( 'moksafopoi_bad_product', __( 'The gift product used for redemption does not exist.', 'moksa-points-for-woocommerce' ) );
 		}
+		// The shop picked this gift, so a private / hidden gift is fine; it still has to be in stock.
+		$available = \Moksafopoi\Support\ProductAvailability::check( $product_id, false );
+		if ( is_wp_error( $available ) ) {
+			return $available;
+		}
 
 		$order = wc_create_order( array( 'customer_id' => $user_id ) );
 		if ( is_wp_error( $order ) ) {

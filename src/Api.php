@@ -61,7 +61,9 @@ final class Api {
 	 * A bucket is at most REF_MAX characters (the ledger column is 64; a longer one is refused as
 	 * invalid rather than silently cut, which would break duplicate detection).
 	 *
-	 * @param array<string,mixed> $args Optional: order_id, meta (stored on the ledger row).
+	 * @param array<string,mixed> $args Optional: order_id, meta (stored on the ledger row), is_refund (a
+	 *                                  positive amount that returns the member's own points; not counted
+	 *                                  towards tiers).
 	 * @return array{status:string,points:int,balance:int,row_id:int}
 	 */
 	public static function adjust_detailed( int $user_id, int $points, string $note, string $bucket = '', array $args = array() ): array {
@@ -84,17 +86,27 @@ final class Api {
 				if ( '' !== $bucket ) {
 					$prior = Support\LedgerStore::row_for_ref( $user_id, 'manual', $ref );
 					if ( null !== $prior ) {
-						$status = (int) $prior['points_delta'] === $points ? 'duplicate' : 'conflict';
-						return $result( $status, (int) $prior['points_delta'], (int) $prior['id'] );
+						$booked = (int) $prior['points_delta'];
+						if ( 'marker' === (string) $prior['type'] ) {
+							// Booked by a previous points system before the switch: the marker keeps
+							// the points it booked.
+							$meta   = json_decode( (string) ( $prior['meta'] ?? '' ), true );
+							$booked = is_array( $meta ) ? (int) ( $meta['points'] ?? 0 ) : 0;
+						}
+						$status = $booked === $points ? 'duplicate' : 'conflict';
+						return $result( $status, $booked, (int) $prior['id'] );
 					}
 				}
 				if ( $points < 0 && Ledger::points( $user_id ) < -$points ) {
 					return $result( 'insufficient' );
 				}
-				$ok = Ledger::record_once(
+				// A positive row marked as a refund gives the member their own points back: it is kept
+				// out of the tier basis, unlike a manual addition.
+				$type = $points >= 0 ? ( ! empty( $args['is_refund'] ) ? 'refund' : 'adjust' ) : 'debit';
+				$ok   = Ledger::record_once(
 					$user_id,
 					$points,
-					$points >= 0 ? 'adjust' : 'debit',
+					$type,
 					'manual',
 					$ref,
 					array(

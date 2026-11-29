@@ -151,7 +151,7 @@ final class SettingsPorter {
 	/**
 	 * Keys an export must leave out and an import must never write: the caller's 'exclude' list plus
 	 * the 'moksa_kit_porter_excluded_keys' filter (for example the option names a plugin keeps as
-	 * secrets). Added in kit 1.0.3; older callers that pass no list are unaffected.
+	 * secrets). Callers that pass no list are unaffected.
 	 *
 	 * @param array<string,mixed> $ctx Porter context.
 	 * @return array<string,true>

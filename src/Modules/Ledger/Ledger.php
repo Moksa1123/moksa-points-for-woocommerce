@@ -25,6 +25,43 @@ final class Ledger {
 	private const META_POINTS = '_moksafopoi_balance';
 	private const META_CREDIT = '_moksafopoi_credit_balance';
 
+	/** Source of rows brought over from a previous points system (see Support\Migration\YithImporter). */
+	public const SILENT_SOURCE = 'legacy_import';
+
+	/**
+	 * Write a zero-point row that only records "this already happened" (for example a tier bonus or a
+	 * birthday bonus a previous points system had already paid, or a store-system reference it had
+	 * already booked). It shares the idempotency key of the real write for the same source / ref / user,
+	 * so the real write is refused afterwards. Never fires events. True when the marker was written.
+	 *
+	 * @param array{note?:string,meta?:array<string,mixed>,bucket?:string} $args
+	 */
+	public static function mark_once( int $user_id, string $source, string $source_ref, array $args = array() ): bool {
+		if ( $user_id <= 0 || '' === $source || '' === $source_ref ) {
+			return false;
+		}
+		$bucket = (string) ( $args['bucket'] ?? '' );
+		$rows   = LedgerStore::insert_ignore(
+			array(
+				'user_id'         => $user_id,
+				'points_delta'    => 0,
+				'amount_delta'    => 0.0,
+				'balance_after'   => self::points( $user_id ),
+				'type'            => 'marker',
+				'source'          => $source,
+				'source_ref'      => $source_ref,
+				'idempotency_key' => sha1( $source . ':' . $source_ref . ':' . $user_id . ':' . $bucket ),
+				'order_id'        => 0,
+				'note'            => (string) ( $args['note'] ?? '' ),
+				'meta'            => isset( $args['meta'] ) ? (string) wp_json_encode( $args['meta'] ) : null,
+				'created_by'      => get_current_user_id(),
+				'created_at'      => gmdate( 'Y-m-d H:i:s' ),
+				'expires_at'      => null,
+			)
+		);
+		return 1 === $rows;
+	}
+
 	/**
 	 * Append one immutable ledger row, idempotently. A duplicate (source, source_ref,
 	 * user, bucket) is silently ignored (already recorded) and returns false.
@@ -43,7 +80,7 @@ final class Ledger {
 		// corrections (adjust), redemptions (redeem/debit) and the store-credit lane are exempt by
 		// construction. Off by default; excluded sources pass through untouched. Applied here so every
 		// current and future earn module is covered without editing each one.
-		if ( $points_delta > 0 && 'earn' === $type ) {
+		if ( $points_delta > 0 && 'earn' === $type && self::SILENT_SOURCE !== $source ) {
 			// 排除名單:被排除的角色 / 帳號(員工、批發、測試帳號)完全不賺點 — 在 EarnCap 之前
 			// 早退,同樣一次蓋掉所有賺點模組。花點 / 手動調整 / 儲值金不受影響。
 			if ( \Moksafopoi\Support\EarnExclusions::excluded( $user_id ) ) {
@@ -92,14 +129,48 @@ final class Ledger {
 		if ( 1 !== $rows ) {
 			return false; // Duplicate — already recorded.
 		}
+		$row_id = LedgerStore::last_insert_id();
 
 		self::recompute( $user_id );
 
+		// Rows brought over from a previous points system are history, not something that just
+		// happened: no "you earned" e-mail, LINE message, webhook or badge for them.
+		if ( ! empty( $args['silent'] ) && self::SILENT_SOURCE === $source ) {
+			return true;
+		}
+
+		/**
+		 * A ledger row was written. Same keys as a store-system API history entry (schema 1), plus
+		 * user_id; keys may be added, never renamed or removed.
+		 *
+		 * @param array<string,mixed> $entry
+		 */
+		do_action(
+			'moksafopoi_ledger_entry_created',
+			array(
+				'schema'        => 1,
+				'id'            => $row_id,
+				'user_id'       => $user_id,
+				'date'          => gmdate( 'Y-m-d H:i:s' ),
+				'points'        => $points_delta,
+				'credit'        => $amount_delta,
+				'type'          => $type,
+				'source'        => $source,
+				'reference'     => 0 === strpos( $source_ref, 'ext:' ) ? substr( $source_ref, 4 ) : $source_ref,
+				'order_id'      => (int) ( $args['order_id'] ?? 0 ),
+				'note'          => (string) ( $args['note'] ?? '' ),
+				'balance_after' => self::points( $user_id ),
+				'expires_at'    => isset( $args['expires_at'] ) ? (string) $args['expires_at'] : null,
+			)
+		);
+
+		$event_args                = $args;
+		$event_args['ledger_type'] = $type;
 		if ( 0 !== $points_delta ) {
 			if ( $points_delta > 0 ) {
-				do_action( 'moksafopoi_points_earned', $user_id, $points_delta, $source, $args );
+				do_action( 'moksafopoi_points_earned', $user_id, $points_delta, $source, $event_args );
 			} else {
-				do_action( 'moksafopoi_points_redeemed', $user_id, abs( $points_delta ), $source, $args );
+				do_action( 'moksafopoi_points_redeemed', $user_id, abs( $points_delta ), $source, $event_args );
 			}
 		}
 		do_action( 'moksafopoi_balance_changed', $user_id, self::points( $user_id ), self::credit( $user_id ) );

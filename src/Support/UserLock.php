@@ -16,8 +16,7 @@ defined( 'ABSPATH' ) || exit;
  * user-initiated spend path (transfer, buy-with-points, checkout redeem, wallet, ledger snapshot).
  *
  * Uses WordPress core's WP_Upgrader::create_lock() (an atomic INSERT IGNORE into the options table done
- * by core), so the plugin itself runs no direct SQL. Owner-approved 2026-11-15
- * (docs/批2-資料庫改寫設計.md §2.D). Differences from the former MySQL GET_LOCK:
+ * by core), so the plugin itself runs no direct SQL. Differences from MySQL GET_LOCK:
  * - create_lock() does not wait, so this class retries every 100 ms until $timeout seconds pass.
  * - A lock left behind by a crashed request is only taken over after LOCK_TTL seconds (GET_LOCK was
  *   freed when the connection closed). LOCK_TTL is generous because the critical section fires our

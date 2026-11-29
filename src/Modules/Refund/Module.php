@@ -52,8 +52,8 @@ final class Module extends AbstractModule {
 
 	public function boot(): void {
 		// Cancellation has no refund object → full clawback. Refunds (partial OR full) fire
-		// woocommerce_order_refunded → proportional clawback; this replaces the old status-only
-		// woocommerce_order_status_refunded hook, which never fired on a PARTIAL refund (F3).
+		// woocommerce_order_refunded → proportional clawback. The status-only
+		// woocommerce_order_status_refunded hook is not used because it does not fire on a PARTIAL refund.
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'clawback' ) );
 		add_action( 'woocommerce_order_refunded', array( self::class, 'on_refunded' ), 10, 2 );
 		\Moksafopoi\Support\ExternalOrders::init();
@@ -86,7 +86,7 @@ final class Module extends AbstractModule {
 	/**
 	 * Claw back earned points to match the refunded fraction, cumulatively and idempotently. Books the
 	 * FULL owed reversal even if it drives the balance negative (a recoverable debt) — points already
-	 * spent or transferred before the refund can no longer escape the clawback (F5). Successive partial
+	 * spent or transferred before the refund cannot escape the clawback. Successive partial
 	 * refunds each book only the newly-owed delta.
 	 */
 	private static function reverse_earned( int $order_id, float $fraction ): void {

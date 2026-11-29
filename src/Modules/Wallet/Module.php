@@ -7,6 +7,8 @@ namespace Moksafopoi\Modules\Wallet;
 use Moksafopoi\Api;
 use Moksafopoi\Modules\AbstractModule;
 use Moksafopoi\Modules\Ledger\Ledger;
+use Moksafopoi\Support\CheckoutGuard;
+use Moksafopoi\Support\LedgerStore;
 use Moksafopoi\Support\ProductPoints;
 use Moksafopoi\Support\UserLock;
 
@@ -31,6 +33,13 @@ final class Module extends AbstractModule {
 	private const ORDER_META   = '_moksafopoi_wallet_amount';
 	private const LEDGER_META  = '_moksafopoi_wallet_ledger_ref';
 	public const NONCE         = 'moksafopoi_wallet';
+
+	/**
+	 * Amount behind the discount line the last cart calculation in this request added (-1: none ran).
+	 * Checkout recalculates the cart just before it builds the order, so the stamp uses this and the
+	 * debit always matches the discount on the order.
+	 */
+	private static float $fee_amount = -1.0;
 
 	public function slug(): string {
 		return 'wallet';
@@ -155,7 +164,8 @@ final class Module extends AbstractModule {
 		if ( is_admin() && ! wp_doing_ajax() ) {
 			return;
 		}
-		$amount = self::chosen_amount();
+		$amount           = self::chosen_amount();
+		self::$fee_amount = max( 0.0, $amount );
 		if ( $amount <= 0 ) {
 			return;
 		}
@@ -332,7 +342,11 @@ final class Module extends AbstractModule {
 		if ( $user_id <= 0 || ! WC()->session ) {
 			return;
 		}
-		$amount = self::clamp_amount( (float) WC()->session->get( self::SESSION_KEY, 0 ), Api::get_balance( $user_id ) );
+		// The amount the discount line was computed from; without a cart calculation in this request,
+		// re-clamp the session choice the same way the discount line does.
+		$amount = self::$fee_amount >= 0
+			? self::$fee_amount
+			: self::clamp_amount( (float) WC()->session->get( self::SESSION_KEY, 0 ), Api::get_balance( $user_id ) );
 		if ( $amount > 0 ) {
 			$order->update_meta_data( self::PENDING_META, (string) $amount );
 		}
@@ -366,16 +380,19 @@ final class Module extends AbstractModule {
 		if ( WC()->session ) {
 			WC()->session->set( self::SESSION_KEY, 0 );
 		}
-		// Serialise the balance read + debit per user (GET_LOCK). Without this, two concurrent orders
-		// for the same customer each read the same balance and each debit their own order (double-spend
-		// → negative ledger). The per-order ORDER_META guard above is idempotency for ONE order only.
-		UserLock::with(
+		if ( $amount <= 0 ) {
+			return;
+		}
+		// Serialise the balance read + debit per user so two orders for the same customer cannot spend the
+		// same credit. All or nothing: the order already carries the discount for $amount, so a balance
+		// that no longer covers it (another order spent it meanwhile) stops this checkout instead of
+		// letting the discount through unpaid. Do NOT re-run the cart clamp (cart may be emptied now).
+		// The per-order ORDER_META guard above is idempotency for ONE order only.
+		$result = UserLock::with(
 			$user_id,
-			static function () use ( $order, $order_id, $user_id, $amount ) {
-				// Never debit more than the live balance; do NOT re-run the cart clamp (cart may be emptied now).
-				$amount = min( $amount, Api::get_balance( $user_id ) );
-				if ( $amount <= 0 ) {
-					return;
+			static function () use ( $order, $order_id, $user_id, $amount ): string {
+				if ( round( Api::get_balance( $user_id ), 2 ) < round( $amount, 2 ) ) {
+					return 'insufficient';
 				}
 
 				$ref = 'wallet:' . $order_id;
@@ -391,13 +408,45 @@ final class Module extends AbstractModule {
 						'note'         => __( 'Checkout store credit redemption', 'moksa-points-for-woocommerce' ),
 					)
 				);
-				if ( $ok ) {
-					$order->update_meta_data( self::ORDER_META, (string) $amount );
-					$order->update_meta_data( self::LEDGER_META, $ref );
-					$order->delete_meta_data( self::PENDING_META );
-					$order->save();
+				// record_once() is false both for "already written" and for a failed write; only the
+				// first one means the credit was spent.
+				if ( ! $ok && null === LedgerStore::row_for_ref( $user_id, 'wallet', $ref ) ) {
+					return 'failed';
 				}
+				$order->update_meta_data( self::ORDER_META, (string) $amount );
+				$order->update_meta_data( self::LEDGER_META, $ref );
+				$order->delete_meta_data( self::PENDING_META );
+				$order->save();
+				return 'applied';
 			}
+		);
+
+		if ( 'applied' === $result ) {
+			return;
+		}
+		$shown = wc_format_decimal( $amount, 2, true );
+		if ( 'insufficient' === $result ) {
+			CheckoutGuard::reject(
+				$order,
+				'moksafopoi_credit_insufficient',
+				__( 'Your store credit balance has changed and no longer covers the store credit discount. Please check your balance and place the order again.', 'moksa-points-for-woocommerce' ),
+				sprintf(
+					/* translators: %s: store credit amount the order's discount needed. */
+					__( 'Cancelled at checkout: the store credit balance no longer covered the %s used for the discount (another order spent it first).', 'moksa-points-for-woocommerce' ),
+					$shown
+				)
+			);
+		}
+		// Lock busy (WP_Error) or the ledger write failed.
+		CheckoutGuard::reject(
+			$order,
+			'moksafopoi_credit_unavailable',
+			__( 'Your store credit could not be used just now. Please try placing the order again.', 'moksa-points-for-woocommerce' ),
+			sprintf(
+				/* translators: %s: store credit amount the order's discount needed. */
+				__( 'Cancelled at checkout: the store credit of %s for the discount could not be deducted (system busy or ledger write failed).', 'moksa-points-for-woocommerce' ),
+				$shown
+			)
 		);
 	}
 

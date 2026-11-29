@@ -16,13 +16,15 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * WordPress Abilities API registration for moksafopoi (namespace `points/`). One
- * definition is consumed by the command palette, REST and the self-built MCP server.
+ * definition is consumed by the command palette, REST and the shared Moksa MCP endpoint.
  *
  * Read abilities run directly (cap: manage_woocommerce, or view_woocommerce_reports for
- * the report). Destructive abilities (adjust / redeem / expire) are registered ALWAYS but
- * carry the `destructive` annotation, so the MCP gate hides them from the tool list unless
- * `moksafopoi_mcp_expose_destructive='yes'`. Permission callbacks map to real WP caps —
- * never __return_true. Requires WordPress 6.9+ core Abilities API (function_exists guarded).
+ * the report). Destructive abilities (adjust / redeem / expire …) are registered ALWAYS but
+ * carry the `destructive` annotation and their own capability in meta.mcp.capability. The
+ * shared MCP endpoint offers one only when the shop ticked it, and then only as a two-step
+ * propose / apply; third-party MCP adapters are never offered them. Permission callbacks map
+ * to real WP caps — never __return_true. Requires WordPress 6.9+ core Abilities API
+ * (function_exists guarded).
  */
 final class Ability {
 
@@ -425,7 +427,10 @@ final class Ability {
 							'items' => array(
 								'type'       => 'object',
 								'properties' => array(
-									'id'         => array( 'type' => 'integer' ),
+									'id'         => array(
+										'type' => 'string',
+										'description' => __( 'Rule id: base, tier_<n> or campaign_<id>.', 'moksa-points-for-woocommerce' ),
+									),
 									'label'      => array( 'type' => 'string' ),
 									'kind'       => array( 'type' => 'string' ),
 									'rate'       => array(
@@ -439,8 +444,8 @@ final class Ability {
 										'type' => 'integer',
 										'description' => __( '1 = enabled, 0 = disabled.', 'moksa-points-for-woocommerce' ),
 									),
-									'starts_at'  => array( 'type' => 'string' ),
-									'ends_at'    => array( 'type' => 'string' ),
+									'starts_at'  => array( 'type' => array( 'string', 'null' ) ),
+									'ends_at'    => array( 'type' => array( 'string', 'null' ) ),
 								),
 							),
 						),
@@ -568,7 +573,10 @@ final class Ability {
 										'type' => 'string',
 										'description' => __( 'Value type hint: string / number / boolean.', 'moksa-points-for-woocommerce' ),
 									),
-									'value' => array( 'description' => __( 'Current value (type per the "type" field).', 'moksa-points-for-woocommerce' ) ),
+									'value' => array(
+										'type'        => array( 'string', 'number', 'boolean', 'null' ),
+										'description' => __( 'Current value (type per the "type" field).', 'moksa-points-for-woocommerce' ),
+									),
 								),
 							),
 						),
@@ -954,7 +962,7 @@ final class Ability {
 			);
 		}
 		// The rules that actually drive earning live in settings: the base rate, the spend-threshold
-		// multiplier tiers and the campaigns. (The old rules table was never written to.)
+		// multiplier tiers and the campaigns.
 		$active_only = is_array( $input ) && ! empty( $input['active_only'] );
 		$rows        = array(
 			array(
@@ -1497,10 +1505,10 @@ final class Ability {
 	// === Settings whitelist (central; shared by get-settings + update-setting) ===
 
 	/**
-	 * The ONE allow-list of store settings an AI / MCP client may read and (when destructive exposure
-	 * is opted-in) write. Only safe, customer-facing configuration is here. Security-sensitive options
+	 * The ONE allow-list of store settings an AI client may read and (through the in-dashboard chat's
+	 * confirm step) write. Only safe, customer-facing configuration is here. Security-sensitive options
 	 * are deliberately ABSENT and therefore unreadable + unwritable through these abilities:
-	 *   - moksafopoi_mcp_enabled / moksafopoi_mcp_server_enabled / moksafopoi_mcp_expose_destructive
+	 *   - moksafopoi_mcp_enabled / moksafopoi_mcp_server_enabled / moksafopoi_mcp_destructive_tools
 	 *   - moksafopoi_abilities_enabled and every moksafopoi_*_enabled module toggle
 	 * Each entry declares the type that drives sanitisation/validation in {@see sanitize_setting_value()}.
 	 *
@@ -1741,7 +1749,12 @@ final class Ability {
 		 *
 		 * @param string $cap The capability required to run destructive points abilities.
 		 */
-		return current_user_can( (string) apply_filters( 'moksafopoi_write_capability', 'manage_options' ) );
+		return current_user_can( self::write_capability() );
+	}
+
+	/** The capability destructive points abilities require (see can_write()). */
+	public static function write_capability(): string {
+		return (string) apply_filters( 'moksafopoi_write_capability', 'manage_options' );
 	}
 
 	public static function can_view_reports(): bool {
@@ -1805,10 +1818,13 @@ final class Ability {
 			'mcp'          => array(
 				// The MCP Adapter's rule is `isset( meta.mcp.public ) ? meta.mcp.public : meta.public`,
 				// so this flag — not the high-level `public` — decides whether a third-party adapter
-				// offers the tool. Bound to the shop's own switch: off by default, and when the shop
-				// opts in, our server and any external adapter agree.
-				'public' => 'yes' === get_option( 'moksafopoi_mcp_expose_destructive', 'no' ),
-				'type'   => 'tool',
+				// offers the tool. Always off: an adapter would run the write in one call, with no
+				// propose / apply step. The shared Moksa MCP endpoint ignores it for destructive tools
+				// and goes by the shop's per-tool ticks instead.
+				'public'     => false,
+				'type'       => 'tool',
+				// The tool's own capability, re-checked by the shared endpoint on propose and apply.
+				'capability' => self::write_capability(),
 			),
 		);
 	}
@@ -1821,15 +1837,11 @@ final class Ability {
 		);
 	}
 
-	// === MCP exposure gate (mirrors moforcoupon: hide destructive unless opted-in) ===
-
-	private static function expose_destructive(): bool {
-		return 'yes' === get_option( 'moksafopoi_mcp_expose_destructive', 'no' );
-	}
+	// === MCP exposure gate for third-party adapters ===
 
 	/**
-	 * Flip mcp.public off for destructive abilities unless the opt-in option is set. Must be
-	 * registered as a wp_register_ability_args filter BEFORE the init action fires.
+	 * Keep destructive abilities out of third-party MCP adapters (they would run a write in one
+	 * call). Must be registered as a wp_register_ability_args filter BEFORE the init action fires.
 	 *
 	 * @param mixed $args
 	 * @param mixed $name
@@ -1839,16 +1851,8 @@ final class Ability {
 		if ( ! is_string( $name ) || 0 !== strpos( $name, 'points/' ) || ! is_array( $args ) ) {
 			return $args;
 		}
-		// The settings-mutation tool is NEVER exposed over external MCP — a remote agent changing store
-		// configuration unattended (no confirm layer over MCP) is the highest blast radius. It stays
-		// available in the in-admin AI chat (with the confirm flow) and REST, just not as an MCP tool.
-		if ( 'points/update-setting' === $name ) {
-			$args['meta']['mcp']['public'] = false;
-			self::$mcp_hidden[ $name ]     = true;
-			return $args;
-		}
 		$destructive = ! empty( $args['meta']['annotations']['destructive'] );
-		if ( $destructive && ! self::expose_destructive() ) {
+		if ( $destructive ) {
 			$args['meta']['mcp']['public'] = false;
 			self::$mcp_hidden[ $name ]     = true;
 		}

@@ -28,13 +28,16 @@ final class Tiers {
 	public const OPTION = 'moksafopoi_tier_ladder';
 
 	/** How many rows the ladder editor offers (and the most we will store). */
-	public const MAX_ROWS = 6;
+	public const MAX_ROWS = 10;
 
 	/**
 	 * The ladder, ascending by threshold, with an entry-level tier at threshold 0 when the operator
 	 * did not define one (so every member is always inside the ladder somewhere).
 	 *
-	 * @return array<int,array{key:string,label:string,threshold:int}>
+	 * `reward` is the one-off bonus a member gets the first time they reach the tier (native ladder only;
+	 * 0 = none).
+	 *
+	 * @return array<int,array{key:string,label:string,threshold:int,reward:int}>
 	 */
 	public static function ladder(): array {
 		$rows = self::sibling_ladder();
@@ -60,6 +63,7 @@ final class Tiers {
 				'key'       => $key,
 				'label'     => $label,
 				'threshold' => $threshold,
+				'reward'    => isset( $row['reward'] ) ? max( 0, min( 10000000, (int) $row['reward'] ) ) : 0,
 			);
 		}
 
@@ -154,9 +158,11 @@ final class Tiers {
 	}
 
 	/**
-	 * Cumulative EARNED points — the sum of positive ledger deltas, excluding points the member
-	 * BOUGHT (`topup`). Buying your way to Gold devalues the ladder for everyone who earned it, so a
-	 * shop must opt in explicitly with `moksafopoi_topup_counts_toward_tier`.
+	 * Lifetime points that count towards tiers: what the member earned, less earned points taken back
+	 * on refunds. Points given back on a refund never count (they were the member's own points coming
+	 * home, not new earning). Manual and store-system additions count unless the shop turns
+	 * `moksafopoi_manual_counts_toward_tier` off; bought points only when
+	 * `moksafopoi_topup_counts_toward_tier` is on. See {@see LedgerStore::tier_basis()}.
 	 *
 	 * This is the single definition of "lifetime earned" — the badge ladder reads it too, so the two
 	 * gamification surfaces can never disagree about what a member has earned.
@@ -165,7 +171,39 @@ final class Tiers {
 		if ( $user_id <= 0 ) {
 			return 0;
 		}
-		return LedgerStore::earned_total( $user_id, 'yes' === get_option( 'moksafopoi_topup_counts_toward_tier', 'no' ) );
+		return max(
+			0,
+			LedgerStore::tier_basis(
+				$user_id,
+				self::manual_counts(),
+				'yes' === get_option( 'moksafopoi_topup_counts_toward_tier', 'no' )
+			)
+		);
+	}
+
+	/** Whether positive manual / store-system / imported adjustments count towards tiers. */
+	public static function manual_counts(): bool {
+		return 'no' !== get_option( 'moksafopoi_manual_counts_toward_tier', 'yes' );
+	}
+
+	/**
+	 * Whether a ledger row of this type / source / sign moves the tier basis — kept next to
+	 * {@see LedgerStore::tier_basis()} so the two always agree.
+	 */
+	public static function row_counts( string $type, string $source, int $points ): bool {
+		if ( 'earn' === $type ) {
+			return 'transfer_in' !== $source;
+		}
+		if ( 'earn_clawback' === $type ) {
+			return true;
+		}
+		if ( 'adjust' === $type ) {
+			return $points > 0 && self::manual_counts() && in_array( $source, array( 'manual', 'manual_credit', 'import' ), true );
+		}
+		if ( 'topup' === $type || 'topup_reverse' === $type ) {
+			return 'yes' === get_option( 'moksafopoi_topup_counts_toward_tier', 'no' );
+		}
+		return false;
 	}
 
 	/**

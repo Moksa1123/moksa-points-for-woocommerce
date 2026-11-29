@@ -84,8 +84,8 @@ final class Module extends AbstractModule {
 		}
 		// Base cashback on the REAL money paid, not the pre-discount subtotal. get_total() already
 		// reflects coupon discounts and the negative store-credit/points cart fee, so an order paid
-		// with credit/points or a heavy coupon no longer mints cashback on money that was never spent
-		// (F2). Capped at the product subtotal so shipping/tax can't inflate it above merchandise value.
+		// with credit/points or a heavy coupon does not mint cashback on money that was never spent.
+		// Capped at the product subtotal so shipping/tax can't inflate it above merchandise value.
 		$paid  = max( 0.0, (float) $order->get_total() );
 		$basis = min( $paid, (float) $order->get_subtotal() );
 		if ( $basis < self::min_spend() ) {

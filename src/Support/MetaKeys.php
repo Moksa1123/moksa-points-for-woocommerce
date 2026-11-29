@@ -59,6 +59,9 @@ final class MetaKeys {
 		'_moksafopoi_quest_done',
 		'_moksafopoi_expiry_reminded',
 		'_moksafopoi_user_nonce',
+		'_moksafopoi_bday_md',
+		'_moksafopoi_legacy_history',
+		'_moksafopoi_legacy_imported',
 		// Product categories (term meta).
 		'_moksafopoi_cat_earn_multiplier',
 	);

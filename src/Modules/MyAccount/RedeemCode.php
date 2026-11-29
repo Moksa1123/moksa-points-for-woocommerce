@@ -105,25 +105,43 @@ final class RedeemCode {
 			return array( false, __( 'This code has been fully redeemed.', 'moksa-points-for-woocommerce' ) );
 		}
 
-		// 3) Per-user once — the UNIQUE ledger ref makes a second redemption a no-op. The ref keeps the
+		// 3) The whole amount or nothing: when the earn cap would credit only part of the code, refuse it
+		// and keep the code unused for this member instead of using it up for a smaller amount.
+		// Checked and written under the member's lock, so another earning cannot use up the room in between.
+		// 4) Per-user once — the UNIQUE ledger ref makes a second redemption a no-op. The ref keeps the
 		// code's original id after the catalog moved to a CPT (RewardStore::ref_key), so a member who
 		// redeemed it before the move still cannot redeem it again.
-		$credited = Ledger::record_once(
+		$credited = \Moksafopoi\Support\UserLock::with(
 			$user_id,
-			$points,
-			'earn',
-			'redeem_code',
-			'code_' . RewardStore::ref_key( $row ) . '_' . $user_id,
-			array(
-				'note' => sprintf(
-					/* translators: %s: the redeem code. */
-					__( 'Redemption code: %s', 'moksa-points-for-woocommerce' ),
-					$code
-				),
-			)
+			static function () use ( $user_id, $points, $row, $code ) {
+				if ( \Moksafopoi\Support\EarnCap::clamp( $user_id, $points, 'redeem_code' ) < $points ) {
+					return 'capped';
+				}
+				return Ledger::record_once(
+					$user_id,
+					$points,
+					'earn',
+					'redeem_code',
+					'code_' . RewardStore::ref_key( $row ) . '_' . $user_id,
+					array(
+						'note' => sprintf(
+							/* translators: %s: the redeem code. */
+							__( 'Redemption code: %s', 'moksa-points-for-woocommerce' ),
+							$code
+						),
+					)
+				);
+			}
 		);
 
-		if ( ! $credited ) {
+		if ( 'capped' === $credited ) {
+			if ( $capped ) {
+				RewardStore::give_back_stock( $id );
+			}
+			return array( false, __( 'This account has reached its points limit for now, so the code was not used. Please try again later.', 'moksa-points-for-woocommerce' ) );
+		}
+
+		if ( true !== $credited ) {
 			// Replay (already redeemed) or earn refused (cap / exclusion) — hand the stock unit back.
 			if ( $capped ) {
 				RewardStore::give_back_stock( $id );

@@ -1,0 +1,21 @@
+{
+  "preferredVersions": { "php": "8.3", "wp": "latest" },
+  "steps": [
+    { "step": "installPlugin", "pluginData": { "resource": "wordpress.org/plugins", "slug": "woocommerce" }, "options": { "activate": true } },
+    { "step": "setSiteOptions", "options": {
+      "moksafopoi_ledger_enabled": "yes",
+      "moksafopoi_giftcard_enabled": "yes",
+      "moksafopoi_transfer_enabled": "yes",
+      "moksafopoi_buywithpoints_enabled": "yes",
+      "moksafopoi_redeem_enabled": "yes",
+      "moksafopoi_earntriggers_enabled": "yes",
+      "moksafopoi_storeapi_enabled": "yes",
+      "moksafopoi_spendrules_enabled": "yes",
+      "moksafopoi_refund_enabled": "yes",
+      "woocommerce_currency": "TWD",
+      "timezone_string": "Asia/Taipei"
+    } },
+    { "step": "activatePlugin", "pluginPath": "moksa-points-for-woocommerce/moksa-points-for-woocommerce.php" },
+    { "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; require '/tests/run.php';" }
+  ]
+}

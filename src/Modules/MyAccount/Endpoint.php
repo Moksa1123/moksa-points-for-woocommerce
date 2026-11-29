@@ -83,6 +83,7 @@ final class Endpoint {
 		self::render_rewards( $user_id, $points );
 		RedeemCode::render( $user_id );
 		self::render_history( $user_id );
+		self::render_legacy_history( $user_id );
 	}
 
 	/**
@@ -435,6 +436,37 @@ final class Endpoint {
 		echo '</tbody></table>';
 
 		self::render_pagination( $paged, $has_next );
+	}
+
+	/**
+	 * Entries brought over from the shop's previous points system, read-only, folded away under the
+	 * member's own history. Shown only when there are any.
+	 */
+	private static function render_legacy_history( int $user_id ): void {
+		$rows = \Moksafopoi\Support\Migration\LegacyHistory::rows( $user_id );
+		if ( array() === $rows ) {
+			return;
+		}
+		echo '<details class="moksafopoi-history__legacy"><summary>' . esc_html__( 'Earlier points records', 'moksa-points-for-woocommerce' ) . '</summary>';
+		echo '<p class="moksafopoi-history__legacy-note">' . esc_html__( 'Records from the points system this shop used before. Your balance already includes them.', 'moksa-points-for-woocommerce' ) . '</p>';
+		echo '<table class="moksafopoi-history shop_table shop_table_responsive"><thead><tr>';
+		echo '<th>' . esc_html__( 'Date', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Item', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Points', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '</tr></thead><tbody>';
+		foreach ( $rows as $row ) {
+			$note = '' !== $row['note'] ? $row['note'] : self::source_label( '', $row['type'] );
+			if ( $row['order_id'] > 0 ) {
+				/* translators: %d: order number. */
+				$note .= ' ' . sprintf( __( '(order #%d)', 'moksa-points-for-woocommerce' ), $row['order_id'] );
+			}
+			echo '<tr>';
+			echo '<td data-title="' . esc_attr__( 'Date', 'moksa-points-for-woocommerce' ) . '">' . esc_html( self::format_date( $row['date'] ) ) . '</td>';
+			echo '<td data-title="' . esc_attr__( 'Item', 'moksa-points-for-woocommerce' ) . '">' . esc_html( $note ) . '</td>';
+			echo '<td data-title="' . esc_attr__( 'Points', 'moksa-points-for-woocommerce' ) . '" class="' . esc_attr( self::delta_class( $row['points'] ) ) . '">' . esc_html( self::signed_points( $row['points'] ) ) . '</td>';
+			echo '</tr>';
+		}
+		echo '</tbody></table></details>';
 	}
 
 	/** Prev / next links built from the account-page permalink + the endpoint. */

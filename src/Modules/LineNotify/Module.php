@@ -13,8 +13,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * LINE 通知 — push points events to a member's LINE via the **Messaging API**.
  *
- * Deliberately NOT LINE Notify: that service was shut down in 2025, and any plugin still shipping it
- * is shipping a dead integration. The Messaging API needs a channel access token and pushes to a
+ * Deliberately NOT LINE Notify: that service has been discontinued by LINE. The Messaging API needs a channel access token and pushes to a
  * LINE `userId`.
  *
  * Who owns the binding: **moformember**. A member links their LINE account there (or through any
@@ -198,15 +197,21 @@ final class Module extends AbstractModule {
 	}
 
 	/**
-	 * A member's LINE userId, from the configured user-meta key (moformember's binding by default).
-	 * Filterable so any plugin that owns the binding can supply it instead.
+	 * A member's LINE userId: from the configured user-meta key, otherwise from Moksa for LINE's binding
+	 * (`mofoline_user_id`), then the membership plugin's. Anything that is not a LINE userId is treated
+	 * as "not linked". Filterable so any plugin that owns the binding can supply it instead.
 	 */
 	public static function line_id( int $user_id ): string {
-		$key = trim( (string) get_option( 'moksafopoi_line_meta_key', '' ) );
-		if ( '' === $key ) {
-			$key = self::DEFAULT_META;
+		$key  = trim( (string) get_option( 'moksafopoi_line_meta_key', '' ) );
+		$keys = '' !== $key ? array( $key ) : array( 'mofoline_user_id', self::DEFAULT_META );
+		$id   = '';
+		foreach ( $keys as $candidate ) {
+			$value = (string) get_user_meta( $user_id, $candidate, true );
+			if ( 1 === preg_match( '/^U[0-9a-f]{32}$/', $value ) ) {
+				$id = $value;
+				break;
+			}
 		}
-		$id = (string) get_user_meta( $user_id, $key, true );
 
 		/**
 		 * Filter the LINE userId used for a member (the binding is owned by another plugin).
@@ -214,8 +219,8 @@ final class Module extends AbstractModule {
 		 * @param string $id      The id read from user-meta ('' when unlinked).
 		 * @param int    $user_id
 		 */
-		$id = (string) apply_filters( 'moksafopoi_line_user_id', $id, $user_id );
+		$id = trim( (string) apply_filters( 'moksafopoi_line_user_id', $id, $user_id ) );
 
-		return trim( $id );
+		return 1 === preg_match( '/^U[0-9a-f]{32}$/', $id ) ? $id : '';
 	}
 }

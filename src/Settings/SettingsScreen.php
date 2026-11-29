@@ -167,6 +167,7 @@ final class SettingsScreen {
 				'fields' => array(
 					self::ladder_map( 'moksafopoi_tier_ladder', __( 'Tiers', 'moksa-points-for-woocommerce' ), __( 'Name plus the lifetime points needed. The lowest rung is usually 0 so every member starts inside the ladder.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_topup_counts_toward_tier', __( 'Purchased points count towards tiers', 'moksa-points-for-woocommerce' ), __( 'Off by default: points a customer BOUGHT (points pack) are spendable but do not raise their tier or unlock badges, so nobody can buy their way past members who earned it.', 'moksa-points-for-woocommerce' ) ),
+					self::toggle_on( 'moksafopoi_manual_counts_toward_tier', __( 'Manually added points count towards tiers', 'moksa-points-for-woocommerce' ), __( 'On by default: points added by hand, by the store system API or by an import raise the member\'s lifetime total. Points given back because an order was refunded never count.', 'moksa-points-for-woocommerce' ) ),
 				),
 			),
 			array(
@@ -480,6 +481,16 @@ final class SettingsScreen {
 					),
 					self::toggle( 'moksafopoi_earn_exclude_sale', __( 'No points on sale items', 'moksa-points-for-woocommerce' ), __( 'When checked, products currently on sale are excluded from the earning base.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle_on( 'moksafopoi_earn_net_of_fees', __( 'Earn on the amount actually paid', 'moksa-points-for-woocommerce' ), __( 'When checked, points or store credit used at checkout are taken off the earning base, so a customer does not earn points on the part paid with points.', 'moksa-points-for-woocommerce' ) ),
+					self::select(
+						'moksafopoi_earn_on_status',
+						__( 'When an order earns its points', 'moksa-points-for-woocommerce' ),
+						__( 'Processing: as soon as the order is paid (a refund later takes the points back). Completed: only once you mark the order completed.', 'moksa-points-for-woocommerce' ),
+						'processing',
+						array(
+							'processing' => __( 'Processing or completed', 'moksa-points-for-woocommerce' ),
+							'completed'  => __( 'Completed only', 'moksa-points-for-woocommerce' ),
+						)
+					),
 					self::text( 'moksafopoi_earn_preset_meta_keys', __( 'Use points already stored on the order', 'moksa-points-for-woocommerce' ), __( 'Order meta keys (comma separated) that already hold the points an order earns, e.g. orders created by an ERP or POS, or by a previous points plugin. When an order has one of these keys, it earns exactly that value and is not recalculated. Leave empty to always calculate.', 'moksa-points-for-woocommerce' ), '', 'ywpar_points_from_cart' ),
 					self::toggle( 'moksafopoi_earn_include_shipping', __( 'Earning base includes shipping', 'moksa-points-for-woocommerce' ), __( 'When checked, shipping is also included in the earning base (excluded by default; only the product amount counts).', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_earn_include_tax', __( 'Earning base includes tax', 'moksa-points-for-woocommerce' ), __( 'When checked, tax is also included in the earning base (excluded by default; only the product amount counts).', 'moksa-points-for-woocommerce' ) ),
@@ -563,10 +574,33 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'earn',
 				'title'  => __( 'Check-in / birthday earning (repeatable trigger)', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Daily check-in and birthday gift. Place the check-in shortcode [moksafopoi_checkin] on the member page, limited to once per day; the birthday gift is once per year (requires a member plugin to provide birthday data). Requires the "Earning triggers" module to be enabled.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Daily check-in and birthday gift. Place the check-in shortcode [moksafopoi_checkin] on the member page, limited to once per day; the birthday gift is once per year (birthdays from a user meta key you name, or from a member plugin). Requires the "Earning triggers" module to be enabled.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::number( 'moksafopoi_checkin_bonus', __( 'Daily check-in points', 'moksa-points-for-woocommerce' ), __( 'Points a member can earn for daily check-in (0 = off; shortcode [moksafopoi_checkin]).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
-					self::number( 'moksafopoi_birthday_bonus', __( 'Birthday gift points', 'moksa-points-for-woocommerce' ), __( 'Points automatically given on a member\'s birthday, once per year (0 = off; requires a member plugin installed and birthday data).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
+					self::number( 'moksafopoi_birthday_bonus', __( 'Birthday gift points', 'moksa-points-for-woocommerce' ), __( 'Points automatically given on a member\'s birthday, once per year (0 = off). Birthdays come from the user meta key below, or from a member plugin when the key is empty.', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
+					self::text( \Moksafopoi\Support\BirthdayIndex::OPTION_KEY, __( 'Birthday user meta key', 'moksa-points-for-woocommerce' ), __( 'The user meta key that holds each member\'s birthday, for example one filled by a checkout field or a previous points plugin. Leave empty to use a member plugin. After changing it, the birthday list is rebuilt in the background.', 'moksa-points-for-woocommerce' ), '', 'birthday' ),
+					self::select(
+						\Moksafopoi\Support\BirthdayIndex::OPTION_FORMAT,
+						__( 'Birthday format', 'moksa-points-for-woocommerce' ),
+						__( 'How the date is written in that meta key.', 'moksa-points-for-woocommerce' ),
+						'ymd',
+						array(
+							'ymd' => __( 'Year-month-day (2000-12-31 or 2000/12/31)', 'moksa-points-for-woocommerce' ),
+							'mdy' => __( 'Month-day-year (12/31/2000)', 'moksa-points-for-woocommerce' ),
+							'dmy' => __( 'Day-month-year (31/12/2000)', 'moksa-points-for-woocommerce' ),
+						)
+					),
+					self::select(
+						'moksafopoi_birthday_award_on',
+						__( 'When to give the birthday gift', 'moksa-points-for-woocommerce' ),
+						__( 'On the birthday itself, or on the first day of the birthday month.', 'moksa-points-for-woocommerce' ),
+						'day',
+						array(
+							'day'   => __( 'On the birthday', 'moksa-points-for-woocommerce' ),
+							'month' => __( 'On the first day of the birthday month', 'moksa-points-for-woocommerce' ),
+						)
+					),
+					self::number( 'moksafopoi_line_link_bonus', __( 'Points for linking LINE', 'moksa-points-for-woocommerce' ), __( 'Given once per member, ever, when they link their LINE account through Moksa for LINE (version 1.2.0 or later). Linking again later or switching LINE accounts pays nothing more (0 = off).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
 					self::number( 'moksafopoi_anniversary_bonus', __( 'Membership anniversary gift points', 'moksa-points-for-woocommerce' ), __( 'Points automatically given on a member\'s registration anniversary, once per year (0 = off; based only on the registration date, no birthday data needed).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
 					self::number( 'moksafopoi_review_bonus', __( 'Product review points', 'moksa-points-for-woocommerce' ), __( 'Points a member can earn for each approved product review (default 20; 0 = off).', 'moksa-points-for-woocommerce' ), 20, '0', '1' ),
 					self::number( 'moksafopoi_review_max_per_product', __( 'Points-eligible reviews per product (count)', 'moksa-points-for-woocommerce' ), __( 'The maximum number of reviews for which the same member can be rewarded for the same product, preventing review farming for points (0 = no limit).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
@@ -696,7 +730,7 @@ final class SettingsScreen {
 				'fields' => array(
 					self::toggle( 'moksafopoi_webhooks_enabled', __( 'Outbound webhooks', 'moksa-points-for-woocommerce' ), __( 'Enable the webhook sender. Nothing is sent until an endpoint URL and at least one event are set below.', 'moksa-points-for-woocommerce' ) ),
 					self::text( 'moksafopoi_webhook_url', __( 'Endpoint URL', 'moksa-points-for-woocommerce' ), __( 'The https:// URL each event is POSTed to as JSON.', 'moksa-points-for-woocommerce' ), '', 'https://hooks.example.com/moksa-points' ),
-					self::secret( 'moksafopoi_webhook_secret', __( 'Signing secret', 'moksa-points-for-woocommerce' ), __( 'Optional. When set, each delivery carries X-Moksafopoi-Signature: sha256=HMAC(body, secret) so the receiver can verify it came from this site.', 'moksa-points-for-woocommerce' ) ),
+					self::secret( 'moksafopoi_webhook_secret', __( 'Signing secret', 'moksa-points-for-woocommerce' ), __( 'Required: nothing is sent until it is set (use at least 32 random characters). Each delivery carries X-Moksafopoi-Signature-V2: t=TIME,v1=HMAC-SHA256("TIME.BODY", secret) — reject old times and repeated X-Moksafopoi-Event-Id values — and, for older receivers, X-Moksafopoi-Signature: sha256=HMAC(body, secret). Failed deliveries are retried after 1, 5 and 30 minutes.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_webhook_include_email', __( 'Include the member e-mail', 'moksa-points-for-woocommerce' ), __( 'Off by default: the payload identifies members by user ID only. Turn on when your ESP needs the e-mail address to match a contact.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_webhook_points_earned', __( 'Send: points earned', 'moksa-points-for-woocommerce' ), __( 'POST an event whenever points are credited.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_webhook_points_redeemed', __( 'Send: points redeemed', 'moksa-points-for-woocommerce' ), __( 'POST an event whenever points are spent.', 'moksa-points-for-woocommerce' ) ),
@@ -710,12 +744,19 @@ final class SettingsScreen {
 				'desc'   => __( 'Open points features to AI tools. Ability registration is on by default and every ability is capability-checked, so an assistant can never do more than you could by hand. The external MCP server is off until you switch it on.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_restapi_enabled', __( 'Customer REST API', 'moksa-points-for-woocommerce' ), __( 'Read-only endpoints for a headless storefront or app: points/v1/me and points/v1/me/history. They always serve the logged-in customer only — there is no user_id parameter, so one member can never read another.', 'moksa-points-for-woocommerce' ) ),
-					self::toggle( 'moksafopoi_storeapi_enabled', __( 'Store system API (ERP / POS)', 'moksa-points-for-woocommerce' ), __( 'Server-to-server endpoints: read any member\'s balance (points/v1/users/{id}, and a moksa_points field in the WooCommerce customer API) and add or deduct points with POST points/v1/users/{id}/adjust. Every call needs a reference (case-sensitive), and the same reference is never booked twice; a deduction larger than the balance is refused. Requires a shop manager account with an Application Password; a WooCommerce API key can read the moksa_points field only. Off by default.', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_storeapi_enabled', __( 'Store system API (ERP / POS)', 'moksa-points-for-woocommerce' ), __( 'Server-to-server endpoints: read any member\'s balance (points/v1/users/{id}, and a moksa_points field in the WooCommerce customer API) and add or deduct points with POST points/v1/users/{id}/adjust. Every call needs a reference (case-sensitive), and the same reference is never booked twice; a deduction larger than the balance is refused. Requires a shop manager account with an Application Password, or better a user with the "Points API (store system)" role, which can do nothing else; a WooCommerce API key can read the moksa_points field only. Off by default.', 'moksa-points-for-woocommerce' ) ),
+					self::text( 'moksafopoi_store_api_ips', __( 'Store system API: allowed addresses', 'moksa-points-for-woocommerce' ), __( 'Optional. IP addresses (comma separated) the store system calls from; any other address is refused. Leave empty to allow any address. Behind a proxy or CDN the address seen here may be the proxy\'s.', 'moksa-points-for-woocommerce' ), '', '203.0.113.10' ),
 					self::toggle( 'moksafopoi_abilities_enabled', __( 'Points AI abilities (Abilities)', 'moksa-points-for-woocommerce' ), __( 'Register points features as WordPress AI abilities (Abilities) for use by AI assistants.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_mcp_enabled', __( 'MCP module', 'moksa-points-for-woocommerce' ), __( 'Load the MCP server module (still requires the "External MCP server" toggle below to actually open access).', 'moksa-points-for-woocommerce' ) ),
-					self::toggle( 'moksafopoi_mcp_server_enabled', __( 'External MCP server', 'moksa-points-for-woocommerce' ), __( 'Open points abilities to external AI tools (MCP). Off by default.', 'moksa-points-for-woocommerce' ) ),
-					self::number( 'moksafopoi_mcp_destructive_limit', __( 'Change-making calls per hour (per account)', 'moksa-points-for-woocommerce' ), __( 'Cap on how many change-making MCP calls one account may make per hour (0 = no limit). External MCP calls run unattended, so a cap is what turns a runaway agent into a stopped one. Every call, allowed or refused, is recorded in the audit log on the Tools page.', 'moksa-points-for-woocommerce' ), 20, '0', '1' ),
-					self::toggle( 'moksafopoi_mcp_expose_destructive', __( 'Allow external MCP to execute changes', 'moksa-points-for-woocommerce' ), __( 'Expose destructive abilities (add / deduct points, redeem, expire) to external MCP clients. Off by default (read-only). WARNING: external MCP calls run UNATTENDED with no confirmation step, so only administrator-level accounts (manage_options) can execute them, and the settings-change tool is never exposed over MCP. Leave off unless you fully trust the connected agent.', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_mcp_server_enabled', __( 'External MCP server', 'moksa-points-for-woocommerce' ), __( 'Open points abilities to external AI tools (MCP). Read-only tools only, unless you tick changes below. Off by default.', 'moksa-points-for-woocommerce' ) ),
+					array(
+						'id'      => \Moksafopoi\Mcp\Provider::TOOLS_OPTION,
+						'type'    => 'mcp_tools',
+						'default' => array(),
+						'title'   => __( 'Changes AI tools may make over MCP', 'moksa-points-for-woocommerce' ),
+						'desc'    => __( 'None are ticked by default. Each change is first proposed with a summary, and only carried out when the AI tool confirms it with a one-time token (valid for 10 minutes, usable once). Each one also needs its own permission on the account the AI tool signs in with. Changing settings is never offered over MCP.', 'moksa-points-for-woocommerce' ),
+					),
+					self::number( 'moksafopoi_mcp_destructive_limit', __( 'Changes carried out per hour (per account)', 'moksa-points-for-woocommerce' ), __( 'Cap on how many changes one account may carry out over MCP per hour (0 = no limit). When several Moksa plugins set a cap, the strictest one applies. Every call, allowed or refused, is recorded in the MCP call log on the Tools page.', 'moksa-points-for-woocommerce' ), 20, '0', '1' ),
 				),
 			),
 		);
@@ -758,6 +799,8 @@ final class SettingsScreen {
 		switch ( $type ) {
 			case 'secret':
 				return array( 'ok' => false ); // Secrets are never imported.
+			case 'mcp_tools':
+				return array( 'ok' => false ); // MCP change tools are ticked on the site itself, never imported.
 
 			case 'text':
 				$val = sanitize_text_field( is_scalar( $raw ) ? (string) $raw : '' );
@@ -1215,6 +1258,16 @@ final class SettingsScreen {
 						self::save_map( $type, $id, $rows );
 						break;
 
+					case 'mcp_tools':
+						$picked = isset( $_POST[ $id ] ) && is_array( $_POST[ $id ] )
+							? array_map( 'sanitize_text_field', wp_unslash( $_POST[ $id ] ) )
+							: array();
+						// Only names this build can actually offer; anything else in the POST is dropped.
+						update_option( $id, array_values( array_intersect( array_keys( \Moksafopoi\Mcp\Provider::destructive_choices() ), $picked ) ), false );
+						// The owner has now seen the per-tool list, so the old all-or-nothing switch can go.
+						delete_option( 'moksafopoi_mcp_expose_destructive' );
+						break;
+
 					default: // toggle — plain yes/no.
 						$value = isset( $_POST[ $id ] ) && 'yes' === sanitize_key( wp_unslash( $_POST[ $id ] ) ) ? 'yes' : 'no';
 						update_option( $id, $value );
@@ -1352,6 +1405,12 @@ final class SettingsScreen {
 		if ( 'currency_map' === $type ) {
 			echo '<div class="mowp-field">';
 			self::render_currency_map( $id, $title, $desc );
+			echo '</div>';
+			return;
+		}
+		if ( 'mcp_tools' === $type ) {
+			echo '<div class="mowp-field">';
+			self::render_mcp_tools( $id, $title, $desc );
 			echo '</div>';
 			return;
 		}
@@ -1503,18 +1562,26 @@ final class SettingsScreen {
 
 		echo '<p><strong>' . esc_html( $title ) . '</strong><br>';
 		echo '<span class="description">' . esc_html( $desc ) . '</span></p>';
-		echo '<table class="widefat striped" style="max-width:520px"><thead><tr>';
+		echo '<table class="widefat striped" style="max-width:720px"><thead><tr>';
 		echo '<th>' . esc_html__( 'Tier name', 'moksa-points-for-woocommerce' ) . '</th>';
-		echo '<th>' . esc_html__( 'Lifetime points needed', 'moksa-points-for-woocommerce' ) . '</th></tr></thead><tbody>';
+		echo '<th>' . esc_html__( 'Lifetime points needed', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Bonus the first time a member reaches it', 'moksa-points-for-woocommerce' ) . '</th></tr></thead><tbody>';
 		for ( $i = 0; $i < Tiers::MAX_ROWS; $i++ ) {
 			$label     = isset( $ladder[ $i ]['label'] ) ? (string) $ladder[ $i ]['label'] : '';
 			$threshold = isset( $ladder[ $i ]['threshold'] ) ? (int) $ladder[ $i ]['threshold'] : 0;
+			$reward    = isset( $ladder[ $i ]['reward'] ) ? (int) $ladder[ $i ]['reward'] : 0;
+			$key       = '' !== $label && isset( $ladder[ $i ]['key'] ) ? (string) $ladder[ $i ]['key'] : '';
 			echo '<tr><td>';
+			// The key identifies the tier for its one-off bonus, so it stays the same when rows are renamed or reordered.
+			echo '<input type="hidden" name="' . esc_attr( $id . '[' . $i . '][key]' ) . '" value="' . esc_attr( $key ) . '">';
 			echo '<input type="text" name="' . esc_attr( $id . '[' . $i . '][label]' ) . '" '
 				. 'value="' . esc_attr( $label ) . '" style="width:100%;max-width:220px">';
 			echo '</td><td>';
 			echo '<input type="number" name="' . esc_attr( $id . '[' . $i . '][threshold]' ) . '" '
 				. 'value="' . esc_attr( '' !== $label ? (string) $threshold : '' ) . '" step="1" min="0" style="max-width:140px">';
+			echo '</td><td>';
+			echo '<input type="number" name="' . esc_attr( $id . '[' . $i . '][reward]' ) . '" '
+				. 'value="' . esc_attr( '' !== $label && $reward > 0 ? (string) $reward : '' ) . '" step="1" min="0" style="max-width:140px">';
 			echo '</td></tr>';
 		}
 		echo '</tbody></table>';
@@ -1546,6 +1613,7 @@ final class SettingsScreen {
 	 */
 	private static function normalise_ladder_rows( array $rows ): string {
 		$list = array();
+		$seen = array();
 		foreach ( $rows as $row ) {
 			if ( ! is_array( $row ) || count( $list ) >= Tiers::MAX_ROWS ) {
 				continue;
@@ -1554,10 +1622,18 @@ final class SettingsScreen {
 			if ( '' === $label ) {
 				continue; // A blank name drops the rung.
 			}
-			$list[] = array(
-				'key'       => sanitize_key( (string) ( $row['key'] ?? '' ) ) ?: 'tier_' . count( $list ),
+			$key = sanitize_key( (string) ( $row['key'] ?? '' ) );
+			if ( '' === $key || isset( $seen[ $key ] ) ) {
+				// A new rung gets a key of its own that never changes, so its one-off bonus is tied to
+				// the rung and not to its position in the table.
+				$key = 'tier_' . strtolower( wp_generate_password( 8, false, false ) );
+			}
+			$seen[ $key ] = true;
+			$list[]       = array(
+				'key'       => $key,
 				'label'     => $label,
 				'threshold' => isset( $row['threshold'] ) ? max( 0, (int) sanitize_text_field( (string) $row['threshold'] ) ) : 0,
+				'reward'    => isset( $row['reward'] ) ? max( 0, min( 10000000, (int) sanitize_text_field( (string) $row['reward'] ) ) ) : 0,
 			);
 		}
 		return array() === $list ? '' : (string) wp_json_encode( $list );
@@ -2043,27 +2119,90 @@ final class SettingsScreen {
 	}
 
 	/**
-	 * The MCP audit log: every external tool call, whether it succeeded, was denied, or hit the rate
-	 * limit. Arguments are shown for change-making calls only, with anything credential-shaped masked.
+	 * The per-tool list of change-making MCP tools, with the endpoint and the risk note.
+	 *
+	 * @param string $id    Option id.
+	 * @param string $title Field title.
+	 * @param string $desc  Field description.
+	 */
+	private static function render_mcp_tools( string $id, string $title, string $desc ): void {
+		echo '<span class="mowp-field__label">' . esc_html( $title ) . '</span>';
+		if ( '' !== $desc ) {
+			echo '<span class="mowp-field__desc">' . esc_html( $desc ) . '</span>';
+		}
+		echo '<p class="mowp-field__desc">' . esc_html__( 'MCP endpoint:', 'moksa-points-for-woocommerce' )
+			. ' <code>' . esc_html( \Moksafopoi\Mcp\Provider::endpoint_url() ) . '</code> '
+			. esc_html__( '(the older address', 'moksa-points-for-woocommerce' )
+			. ' <code>' . esc_html( \Moksafopoi\Mcp\Server::endpoint_url() ) . '</code> '
+			. esc_html__( 'still works and lists points tools only)', 'moksa-points-for-woocommerce' ) . '</p>';
+		echo '<div class="mowp-note mowp-note--warn">'
+			. esc_html__( 'Create the application password for AI tools on a dedicated account with only the permissions it needs. If your AI tool is set to approve tool calls automatically, ticking a change here lets the AI confirm it by itself — the site cannot tell the difference.', 'moksa-points-for-woocommerce' )
+			. '</div>';
+		if ( 'yes' === get_option( 'moksafopoi_mcp_expose_destructive', 'no' ) ) {
+			echo '<div class="mowp-note mowp-note--warn">'
+				. esc_html__( 'The single "allow external MCP to execute changes" switch has been replaced by this list. Nothing has been ticked for you: tick the changes you want AI tools to make, then save.', 'moksa-points-for-woocommerce' )
+				. '</div>';
+		}
+
+		$choices = \Moksafopoi\Mcp\Provider::destructive_choices();
+		if ( array() === $choices ) {
+			echo '<p class="mowp-field__desc">' . esc_html__( 'No change tools are available (requires WordPress 6.9 or later and the Abilities module).', 'moksa-points-for-woocommerce' ) . '</p>';
+			return;
+		}
+		$picked = (array) get_option( $id, array() );
+		echo '<fieldset class="mowp-checklist">';
+		foreach ( $choices as $name => $choice ) {
+			echo '<label class="mowp-checklist__item"><input type="checkbox" name="' . esc_attr( $id ) . '[]" value="' . esc_attr( $name ) . '"'
+				. checked( in_array( $name, $picked, true ), true, false ) . '> '
+				. esc_html( (string) $choice['label'] )
+				. ' <code>' . esc_html( (string) $choice['capability'] ) . '</code></label><br>';
+		}
+		echo '</fieldset>';
+	}
+
+	/**
+	 * The MCP call log for points tools: every external tool call, whether it was proposed, carried
+	 * out, refused or failed. Only a fingerprint of the arguments is kept, never their content.
 	 */
 	private static function render_mcp_audit_card(): void {
 		if ( 'yes' !== get_option( 'moksafopoi_mcp_enabled', 'no' ) ) {
 			return;
 		}
-		$log = \Moksafopoi\Mcp\CallGuard::recent();
+		$rows  = \Moksafopoi\Mcp\Provider::recent_calls( 50 );
+		$older = \Moksafopoi\Mcp\CallGuard::recent();
 
 		echo '<section class="mowp-section-card"><div class="mowp-section-card__head"><span class="mowp-section-card__title">'
 			. esc_html__( 'External AI (MCP) call log', 'moksa-points-for-woocommerce' ) . '</span><span class="mowp-section-card__chev" aria-hidden="true"></span></div><div class="mowp-section-card__body">';
+		echo '<p class="mowp-section-card__desc">' . esc_html__( 'Only a fingerprint of what was sent is kept, never the content.', 'moksa-points-for-woocommerce' ) . '</p>';
 
-		if ( array() === $log ) {
+		if ( array() === $rows ) {
 			echo '<p class="mowp-section-card__desc">' . esc_html__( 'No external tool calls yet.', 'moksa-points-for-woocommerce' ) . '</p>';
 		} else {
 			echo '<div style="padding:4px 22px 14px"><table class="widefat striped"><thead><tr>';
-			foreach ( array( __( 'Time (UTC)', 'moksa-points-for-woocommerce' ), __( 'Account', 'moksa-points-for-woocommerce' ), __( 'Tool', 'moksa-points-for-woocommerce' ), __( 'Type', 'moksa-points-for-woocommerce' ), __( 'Result', 'moksa-points-for-woocommerce' ), __( 'Arguments', 'moksa-points-for-woocommerce' ) ) as $header ) {
+			foreach ( array( __( 'Time', 'moksa-points-for-woocommerce' ), __( 'Account', 'moksa-points-for-woocommerce' ), __( 'Tool', 'moksa-points-for-woocommerce' ), __( 'Type', 'moksa-points-for-woocommerce' ), __( 'Result', 'moksa-points-for-woocommerce' ) ) as $header ) {
 				echo '<th>' . esc_html( (string) $header ) . '</th>';
 			}
 			echo '</tr></thead><tbody>';
-			foreach ( $log as $row ) {
+			foreach ( $rows as $row ) {
+				echo '<tr>';
+				echo '<td>' . esc_html( $row['time'] ) . '</td>';
+				echo '<td>' . esc_html( $row['user'] ) . '</td>';
+				echo '<td><code>' . esc_html( $row['tool'] ) . '</code></td>';
+				echo '<td>' . esc_html( $row['change'] ? __( 'Change', 'moksa-points-for-woocommerce' ) : __( 'Read', 'moksa-points-for-woocommerce' ) ) . '</td>';
+				echo '<td>' . esc_html( $row['result'] ) . '</td>';
+				echo '</tr>';
+			}
+			echo '</tbody></table></div>';
+		}
+
+		if ( array() !== $older ) {
+			echo '<p class="mowp-section-card__desc">' . esc_html__( 'Earlier calls to the points-only endpoint:', 'moksa-points-for-woocommerce' ) . '</p>';
+			echo '<div style="padding:4px 22px 14px"><table class="widefat striped"><thead><tr>';
+			foreach ( array( __( 'Time (UTC)', 'moksa-points-for-woocommerce' ), __( 'Account', 'moksa-points-for-woocommerce' ), __( 'Tool', 'moksa-points-for-woocommerce' ), __( 'Type', 'moksa-points-for-woocommerce' ), __( 'Result', 'moksa-points-for-woocommerce' ) ) as $header ) {
+				echo '<th>' . esc_html( (string) $header ) . '</th>';
+			}
+			echo '</tr></thead><tbody>';
+			foreach ( $older as $row ) {
 				$user = get_userdata( (int) ( $row['user'] ?? 0 ) );
 				echo '<tr>';
 				echo '<td>' . esc_html( (string) ( $row['t'] ?? '' ) ) . '</td>';
@@ -2071,7 +2210,6 @@ final class SettingsScreen {
 				echo '<td><code>' . esc_html( (string) ( $row['tool'] ?? '' ) ) . '</code></td>';
 				echo '<td>' . esc_html( empty( $row['destr'] ) ? __( 'Read', 'moksa-points-for-woocommerce' ) : __( 'Change', 'moksa-points-for-woocommerce' ) ) . '</td>';
 				echo '<td>' . esc_html( (string) ( $row['outcome'] ?? '' ) ) . '</td>';
-				echo '<td><code>' . esc_html( (string) ( $row['args'] ?? '' ) ) . '</code></td>';
 				echo '</tr>';
 			}
 			echo '</tbody></table></div>';

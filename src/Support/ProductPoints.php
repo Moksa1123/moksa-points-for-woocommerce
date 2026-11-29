@@ -48,7 +48,7 @@ final class ProductPoints {
 	/**
 	 * Gift-card products are always no-earn AND no-redeem. If a customer could pay for a fixed-face gift
 	 * card with store credit / points, that would be a principal-neutral wash that still earned points
-	 * (and, before the cashback-basis fix, cashback) each cycle — an unbounded mint (F2). Barring gift
+	 * each cycle — an unbounded mint. Barring gift
 	 * cards from both lanes breaks the recycle loop and stops points being minted on gift-card lines.
 	 * The flag mirrors GiftCard\Module::PRODUCT_FLAG (kept as a literal to avoid a Support→module dep).
 	 */

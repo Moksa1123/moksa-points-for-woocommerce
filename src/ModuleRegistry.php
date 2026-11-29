@@ -80,4 +80,13 @@ final class ModuleRegistry {
 	public function booted( string $key ): ?Modules\AbstractModule {
 		return $this->booted[ $key ] ?? null;
 	}
+
+	/**
+	 * Keys of the modules that are running, in boot order.
+	 *
+	 * @return array<int,string>
+	 */
+	public function booted_keys(): array {
+		return array_keys( $this->booted );
+	}
 }

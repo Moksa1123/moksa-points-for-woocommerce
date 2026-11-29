@@ -10,9 +10,8 @@ defined( 'ABSPATH' ) || exit;
  * The options this plugin treats as secrets, and the WordPress 7.2 Secrets API name each one will move
  * to (naming rule: `<wp.org slug>/<option name without the plugin prefix>`).
  *
- * Today (1.0.6) the list keeps them out of the settings screen's HTML and out of settings export /
- * import. The move to the Secrets API itself is phase 1 of docs/WP72-相容盤點與Secrets搬遷設計.md and
- * ships separately once 7.2 can be tested.
+ * The list keeps them out of the settings screen's HTML and out of settings export / import. Storing
+ * them through the Secrets API is not done here.
  */
 final class SecretMap {
 

@@ -9,9 +9,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Custom-table schema for the value ledger. A financial ledger is append-only, indexed and
  * aggregated — the textbook wrong fit for CPT/meta — so it lives in a proper table created via
- * dbDelta. (The redemption catalog moved to a CPT, see RewardStore; the never-used earn-rules
- * table is no longer created. Existing old tables are left for RewardMigration / downgrades and
- * dropped on uninstall by LegacyStorage.) Idempotent: safe to run on every
+ * dbDelta. (The redemption catalog moved to a CPT, see RewardStore; no earn-rules
+ * table is created. Tables left by older versions are not touched; the readme FAQ explains
+ * removing them by hand.) Idempotent: safe to run on every
  * activation and on db-version upgrades.
  */
 final class Schema {
