@@ -172,6 +172,15 @@ final class LegacyImporter {
 		if ( $registered ) {
 			$markers[] = $this->marker( 'signup', 'signup_' . $user_id );
 		}
+		$profile = ! empty( $m['profile_done'] );
+		foreach ( $history as $h ) {
+			if ( 'completed_profile_exp' === (string) $h['action'] ) {
+				$profile = true;
+			}
+		}
+		if ( $profile ) {
+			$markers[] = $this->marker( \Moksafopoi\Support\ProfileBonus::SOURCE, \Moksafopoi\Support\ProfileBonus::ref( $user_id ) );
+		}
 		foreach ( $this->references( $history ) as $ref => $points ) {
 			if ( mb_strlen( 'ext:' . $ref ) > \Moksafopoi\Api::REF_MAX ) {
 				$flags[] = 'reference_too_long';
@@ -356,6 +365,60 @@ final class LegacyImporter {
 			}
 		}
 		return $map;
+	}
+
+	/**
+	 * Copy the other system's tier pictures and colours onto the matched tiers of our own ladder.
+	 * Only empty slots are filled, so a picture or colour chosen here is never overwritten.
+	 *
+	 * @return array{copied:int,missing:int}
+	 */
+	public function copy_level_looks(): array {
+		$map  = $this->level_map();
+		$from = array();
+		foreach ( $this->source->levels() as $level ) {
+			if ( isset( $map[ (int) $level['id'] ] ) ) {
+				$from[ $map[ (int) $level['id'] ] ] = $level;
+			}
+		}
+		$stored = json_decode( (string) get_option( Tiers::OPTION, '' ), true );
+		if ( ! is_array( $stored ) || array() === $stored ) {
+			return array(
+				'copied'  => 0,
+				'missing' => 0,
+			);
+		}
+		$copied  = 0;
+		$missing = 0;
+		foreach ( $stored as $i => $row ) {
+			if ( ! is_array( $row ) || ! isset( $row['key'], $from[ (string) $row['key'] ] ) ) {
+				continue;
+			}
+			$level   = $from[ (string) $row['key'] ];
+			$changed = false;
+			$image   = (int) ( $level['image_id'] ?? 0 );
+			if ( empty( $row['image_id'] ) && $image > 0 && \Moksafopoi\Support\ImageField::usable( $image ) ) {
+				$stored[ $i ]['image_id'] = $image;
+				$changed                  = true;
+			} elseif ( empty( $row['image_id'] ) && ! empty( $level['image_set'] ) && $image <= 0 ) {
+				++$missing;
+			}
+			$color = \Moksafopoi\Support\ImageField::color( $level['color'] ?? '' );
+			if ( empty( $row['color'] ) && '' !== $color ) {
+				$stored[ $i ]['color'] = $color;
+				$changed               = true;
+			}
+			if ( $changed ) {
+				++$copied;
+			}
+		}
+		if ( $copied > 0 ) {
+			update_option( Tiers::OPTION, (string) wp_json_encode( array_values( $stored ) ) );
+		}
+		return array(
+			'copied'  => $copied,
+			'missing' => $missing,
+		);
 	}
 
 	/**

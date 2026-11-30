@@ -281,6 +281,15 @@ final class Module extends AbstractModule {
 			if ( $user_id <= 0 || ! EarnThrottle::allow( $user_id, 'birthday', 1, 'year' ) ) {
 				continue;
 			}
+			// A member who changed an already-filled birthday this year waits until next year, and a
+			// birthday typed in less than BirthdayField::MIN_DAYS ago does not pay yet (no "today" on sign-up).
+			if ( $year === (int) get_user_meta( $user_id, \Moksafopoi\Support\BirthdayField::META_CHANGED_YEAR, true ) ) {
+				continue;
+			}
+			$filled = (int) get_user_meta( $user_id, \Moksafopoi\Support\BirthdayField::META_FILLED_AT, true );
+			if ( $filled > time() - \Moksafopoi\Support\BirthdayField::MIN_DAYS * DAY_IN_SECONDS ) {
+				continue;
+			}
 			// The "given this year" record and the points are one write (unique ref per member and year),
 			// so two daily runs at the same moment still pay once.
 			Ledger::record_once(

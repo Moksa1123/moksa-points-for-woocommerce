@@ -35,9 +35,9 @@ final class Tiers {
 	 * did not define one (so every member is always inside the ladder somewhere).
 	 *
 	 * `reward` is the one-off bonus a member gets the first time they reach the tier (native ladder only;
-	 * 0 = none).
+	 * 0 = none). `image_id` is a media-library picture (0 = none) and `color` a hex colour ('' = default).
 	 *
-	 * @return array<int,array{key:string,label:string,threshold:int,reward:int}>
+	 * @return array<int,array{key:string,label:string,threshold:int,reward:int,image_id:int,color:string}>
 	 */
 	public static function ladder(): array {
 		$rows = self::sibling_ladder();
@@ -64,6 +64,8 @@ final class Tiers {
 				'label'     => $label,
 				'threshold' => $threshold,
 				'reward'    => isset( $row['reward'] ) ? max( 0, min( 10000000, (int) $row['reward'] ) ) : 0,
+				'image_id'  => isset( $row['image_id'] ) ? max( 0, (int) $row['image_id'] ) : 0,
+				'color'     => isset( $row['color'] ) ? ImageField::color( $row['color'] ) : '',
 			);
 		}
 

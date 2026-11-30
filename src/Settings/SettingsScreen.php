@@ -8,6 +8,7 @@ use Moksafopoi\Modules\ExpiryReminder\Reminder;
 use Moksafopoi\Plugin;
 use Moksafopoi\Support\BalanceImporter;
 use Moksafopoi\Support\GatewayPoints;
+use Moksafopoi\Support\ImageField;
 use Moksafopoi\Support\Multipliers;
 use Moksafopoi\Support\SecretMap;
 use Moksafopoi\Support\SettingsAudit;
@@ -168,6 +169,14 @@ final class SettingsScreen {
 					self::ladder_map( 'moksafopoi_tier_ladder', __( 'Tiers', 'moksa-points-for-woocommerce' ), __( 'Name plus the lifetime points needed. The lowest rung is usually 0 so every member starts inside the ladder.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_topup_counts_toward_tier', __( 'Purchased points count towards tiers', 'moksa-points-for-woocommerce' ), __( 'Off by default: points a customer BOUGHT (points pack) are spendable but do not raise their tier or unlock badges, so nobody can buy their way past members who earned it.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle_on( 'moksafopoi_manual_counts_toward_tier', __( 'Manually added points count towards tiers', 'moksa-points-for-woocommerce' ), __( 'On by default: points added by hand, by the store system API or by an import raise the member\'s lifetime total. Points given back because an order was refunded never count.', 'moksa-points-for-woocommerce' ) ),
+				),
+			),
+			array(
+				'tab'    => 'general',
+				'title'  => __( 'Achievement badges', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Badges are awarded when a member\'s lifetime points earned reach the threshold. Each badge shows its picture when one is chosen, otherwise its emoji.', 'moksa-points-for-woocommerce' ),
+				'fields' => array(
+					self::badge_map( \Moksafopoi\Modules\Badges\Module::OPTION, __( 'Badges', 'moksa-points-for-woocommerce' ), __( 'Name, lifetime points needed, an emoji and an optional picture from the media library (JPEG, PNG, GIF or WebP). Leave a name blank to drop that badge.', 'moksa-points-for-woocommerce' ) ),
 				),
 			),
 			array(
@@ -573,6 +582,20 @@ final class SettingsScreen {
 			),
 			array(
 				'tab'    => 'earn',
+				'title'  => __( 'Completed profile bonus', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Points given once per member, ever, the first time every field ticked below is filled in. Emptying the fields later takes nothing back, and filling them again pays nothing more.', 'moksa-points-for-woocommerce' ),
+				'fields' => array(
+					self::number( \Moksafopoi\Support\ProfileBonus::OPT_POINTS, __( 'Completed profile points', 'moksa-points-for-woocommerce' ), __( '0 = off.', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
+					self::toggle( \Moksafopoi\Support\ProfileBonus::OPT_NEED_PREFIX . 'first_name', __( 'Requires: first name', 'moksa-points-for-woocommerce' ), __( 'Account first name or billing first name.', 'moksa-points-for-woocommerce' ), 'yes' ),
+					self::toggle( \Moksafopoi\Support\ProfileBonus::OPT_NEED_PREFIX . 'last_name', __( 'Requires: last name', 'moksa-points-for-woocommerce' ), __( 'Account last name or billing last name.', 'moksa-points-for-woocommerce' ), 'yes' ),
+					self::toggle( \Moksafopoi\Support\ProfileBonus::OPT_NEED_PREFIX . 'phone', __( 'Requires: phone', 'moksa-points-for-woocommerce' ), __( 'Billing phone, with at least 8 digits.', 'moksa-points-for-woocommerce' ), 'yes' ),
+					self::toggle( \Moksafopoi\Support\ProfileBonus::OPT_NEED_PREFIX . 'address', __( 'Requires: billing address', 'moksa-points-for-woocommerce' ), __( 'Street, city and postcode of the billing address.', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( \Moksafopoi\Support\ProfileBonus::OPT_NEED_PREFIX . 'birthday', __( 'Requires: birthday', 'moksa-points-for-woocommerce' ), __( 'Needs the birthday field below switched on (or a member plugin that collects birthdays).', 'moksa-points-for-woocommerce' ), 'yes' ),
+					self::toggle( \Moksafopoi\Support\ProfileBonus::OPT_AFTER_ORDER, __( 'Only after a completed order', 'moksa-points-for-woocommerce' ), __( 'On by default: the bonus waits until the member has at least one completed order, so opening accounts just to collect it is not worth it. If that order is later cancelled or refunded and no other completed order is left, the bonus is taken back.', 'moksa-points-for-woocommerce' ), 'yes' ),
+				),
+			),
+			array(
+				'tab'    => 'earn',
 				'title'  => __( 'Check-in / birthday earning (repeatable trigger)', 'moksa-points-for-woocommerce' ),
 				'desc'   => __( 'Daily check-in and birthday gift. Place the check-in shortcode [moksafopoi_checkin] on the member page, limited to once per day; the birthday gift is once per year (birthdays from a user meta key you name, or from a member plugin). Requires the "Earning triggers" module to be enabled.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
@@ -600,6 +623,28 @@ final class SettingsScreen {
 							'month' => __( 'On the first day of the birthday month', 'moksa-points-for-woocommerce' ),
 						)
 					),
+					self::select(
+						\Moksafopoi\Support\BirthdayField::OPT_MODE,
+						__( 'Birthday field for members', 'moksa-points-for-woocommerce' ),
+						__( 'Let members enter their date of birth. It is saved in the birthday user meta key above (when that is empty, this plugin\'s own key is used and filled in above). Hidden when Moksa Member already collects birthdays.', 'moksa-points-for-woocommerce' ),
+						'off',
+						array(
+							'off'      => __( 'Off', 'moksa-points-for-woocommerce' ),
+							'account'  => __( 'My Account → Account details', 'moksa-points-for-woocommerce' ),
+							'checkout' => __( 'My Account and checkout', 'moksa-points-for-woocommerce' ),
+						)
+					),
+					self::select(
+						\Moksafopoi\Support\BirthdayField::OPT_EDITABLE,
+						__( 'Changing the birthday', 'moksa-points-for-woocommerce' ),
+						__( 'Staff can always correct it on the user\'s profile screen. A member who changes an already-filled birthday gets no birthday gift for the rest of that year, and a newly entered birthday earns the gift only from 30 days after it was entered.', 'moksa-points-for-woocommerce' ),
+						'once',
+						array(
+							'once'   => __( 'Cannot be changed once filled in', 'moksa-points-for-woocommerce' ),
+							'always' => __( 'Members can change it any time', 'moksa-points-for-woocommerce' ),
+						)
+					),
+					self::toggle( \Moksafopoi\Support\BirthdayField::OPT_REQUIRED, __( 'Birthday required on My Account', 'moksa-points-for-woocommerce' ), __( 'Members must fill it in to save their account details. It is never required at checkout.', 'moksa-points-for-woocommerce' ) ),
 					self::number( 'moksafopoi_line_link_bonus', __( 'Points for linking LINE', 'moksa-points-for-woocommerce' ), __( 'Given once per member, ever, when they link their LINE account through Moksa for LINE (version 1.2.0 or later). Linking again later or switching LINE accounts pays nothing more (0 = off).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
 					self::number( 'moksafopoi_anniversary_bonus', __( 'Membership anniversary gift points', 'moksa-points-for-woocommerce' ), __( 'Points automatically given on a member\'s registration anniversary, once per year (0 = off; based only on the registration date, no birthday data needed).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
 					self::number( 'moksafopoi_review_bonus', __( 'Product review points', 'moksa-points-for-woocommerce' ), __( 'Points a member can earn for each approved product review (default 20; 0 = off).', 'moksa-points-for-woocommerce' ), 20, '0', '1' ),
@@ -660,6 +705,17 @@ final class SettingsScreen {
 							'all'   => __( 'No time limit', 'moksa-points-for-woocommerce' ),
 						)
 					),
+				),
+			),
+			array(
+				'tab'    => 'earn',
+				'title'  => __( 'Referral sign-up reward', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Extra points for the referrer when a friend registers through their link. It is recorded as pending at registration and paid only after the friend\'s first order is completed (delivered) and the return period has passed without a refund. Self-referrals are refused: the same network address, browser, mailbox, throwaway mailboxes, or the same phone, e-mail or address on the first order. Friends who registered before this was first switched on do not count. Needs the "Refer a friend" module; its first-purchase reward above is separate.', 'moksa-points-for-woocommerce' ),
+				'fields' => array(
+					self::number( \Moksafopoi\Modules\Referral\SignupReward::OPT_REWARD, __( 'Referrer points per registered friend', 'moksa-points-for-woocommerce' ), __( '0 = off. The friend gets the normal registration bonus, nothing extra.', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
+					self::number( \Moksafopoi\Modules\Referral\SignupReward::OPT_HOLD, __( 'Return period (days)', 'moksa-points-for-woocommerce' ), __( 'Counted from the day the friend\'s first order is marked completed (delivered), not from the order date. 7 matches the 7-day cooling-off period for online purchases in Taiwan (0–60).', 'moksa-points-for-woocommerce' ), 7, '0', '1' ),
+					self::number( \Moksafopoi\Modules\Referral\SignupReward::OPT_CAP, __( 'Most rewards per referrer per month', 'moksa-points-for-woocommerce' ), __( 'Rewards over the limit move to the next month, up to three times (0 = no limit).', 'moksa-points-for-woocommerce' ), 10, '0', '1' ),
+					self::plain_textarea( \Moksafopoi\Support\ReferralGuard::OPT_BLOCKED, __( 'More blocked mailbox domains', 'moksa-points-for-woocommerce' ), __( 'One per line, added to the built-in list of throwaway mailbox domains.', 'moksa-points-for-woocommerce' ), '', 'example-temp-mail.com' ),
 				),
 			),
 			array(
@@ -878,6 +934,12 @@ final class SettingsScreen {
 				return array(
 					'ok' => true,
 					'value' => self::import_ladder_map( $raw ),
+				);
+
+			case 'badge_map':
+				return array(
+					'ok' => true,
+					'value' => self::normalise_badge_rows( is_string( $raw ) ? (array) json_decode( $raw, true ) : ( is_array( $raw ) ? $raw : array() ), null ),
 				);
 
 			case 'quest_map':
@@ -1248,6 +1310,7 @@ final class SettingsScreen {
 
 					case 'role_map':
 					case 'ladder_map':
+					case 'badge_map':
 					case 'quest_map':
 					case 'gateway_map':
 					case 'currency_map':
@@ -1299,6 +1362,9 @@ final class SettingsScreen {
 				break;
 			case 'ladder_map':
 				self::save_ladder_map( $id, $rows );
+				break;
+			case 'badge_map':
+				self::save_badge_map( $id, $rows );
 				break;
 			case 'quest_map':
 				self::save_quest_map( $id, $rows );
@@ -1387,6 +1453,12 @@ final class SettingsScreen {
 		if ( 'ladder_map' === $type ) {
 			echo '<div class="mowp-field">';
 			self::render_ladder_map( $id, $title, $desc );
+			echo '</div>';
+			return;
+		}
+		if ( 'badge_map' === $type ) {
+			echo '<div class="mowp-field">';
+			self::render_badge_map( $id, $title, $desc );
 			echo '</div>';
 			return;
 		}
@@ -1562,10 +1634,12 @@ final class SettingsScreen {
 
 		echo '<p><strong>' . esc_html( $title ) . '</strong><br>';
 		echo '<span class="description">' . esc_html( $desc ) . '</span></p>';
-		echo '<table class="widefat striped" style="max-width:720px"><thead><tr>';
+		echo '<table class="widefat striped" style="max-width:1080px"><thead><tr>';
 		echo '<th>' . esc_html__( 'Tier name', 'moksa-points-for-woocommerce' ) . '</th>';
 		echo '<th>' . esc_html__( 'Lifetime points needed', 'moksa-points-for-woocommerce' ) . '</th>';
-		echo '<th>' . esc_html__( 'Bonus the first time a member reaches it', 'moksa-points-for-woocommerce' ) . '</th></tr></thead><tbody>';
+		echo '<th>' . esc_html__( 'Bonus the first time a member reaches it', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Icon', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Colour', 'moksa-points-for-woocommerce' ) . '</th></tr></thead><tbody>';
 		for ( $i = 0; $i < Tiers::MAX_ROWS; $i++ ) {
 			$label     = isset( $ladder[ $i ]['label'] ) ? (string) $ladder[ $i ]['label'] : '';
 			$threshold = isset( $ladder[ $i ]['threshold'] ) ? (int) $ladder[ $i ]['threshold'] : 0;
@@ -1582,14 +1656,132 @@ final class SettingsScreen {
 			echo '</td><td>';
 			echo '<input type="number" name="' . esc_attr( $id . '[' . $i . '][reward]' ) . '" '
 				. 'value="' . esc_attr( '' !== $label && $reward > 0 ? (string) $reward : '' ) . '" step="1" min="0" style="max-width:140px">';
+			echo '</td><td>';
+			self::render_image_picker( $id . '[' . $i . '][image_id]', '' !== $label ? (int) ( $ladder[ $i ]['image_id'] ?? 0 ) : 0 );
+			echo '</td><td>';
+			self::render_color_input( $id . '_' . $i . '_color', $id . '[' . $i . '][color]', '' !== $label ? (string) ( $ladder[ $i ]['color'] ?? '' ) : '' );
 			echo '</td></tr>';
 		}
 		echo '</tbody></table>';
 	}
 
+	/**
+	 * Media-library picture chooser: a hidden attachment id, a preview and choose / remove buttons.
+	 * The media window only lists images; the saved id is checked again on save.
+	 *
+	 * @param string $name     Field name.
+	 * @param int    $image_id Current attachment id.
+	 */
+	private static function render_image_picker( string $name, int $image_id ): void {
+		$preview = ImageField::html( $image_id, '', 'moksafopoi-image-picker__img' );
+		echo '<span class="moksafopoi-image-picker">';
+		echo '<input type="hidden" class="moksafopoi-image-picker__id" name="' . esc_attr( $name ) . '" value="' . esc_attr( $image_id > 0 && '' !== $preview ? (string) $image_id : '' ) . '">';
+		echo '<span class="moksafopoi-image-picker__preview">' . wp_kses_post( $preview ) . '</span> ';
+		if ( current_user_can( 'upload_files' ) ) {
+			echo '<button type="button" class="button moksafopoi-image-picker__choose">' . esc_html__( 'Choose image', 'moksa-points-for-woocommerce' ) . '</button> ';
+			echo '<button type="button" class="button-link moksafopoi-image-picker__remove">' . esc_html__( 'Remove', 'moksa-points-for-woocommerce' ) . '</button>';
+		}
+		echo '</span>';
+	}
+
+	/**
+	 * Colour well plus hex text box (kept in sync by the settings script).
+	 *
+	 * @param string $dom_id Id of the hex text box.
+	 * @param string $name   Field name.
+	 * @param string $value  Current hex colour or ''.
+	 */
+	private static function render_color_input( string $dom_id, string $name, string $value ): void {
+		$value = ImageField::color( $value );
+		echo '<input type="color" class="moksafopoi-color-picker" data-target="' . esc_attr( $dom_id ) . '" value="' . esc_attr( '' !== $value ? $value : '#f59e0b' ) . '" style="width:36px;height:28px;padding:0;vertical-align:middle"> ';
+		echo '<input type="text" id="' . esc_attr( $dom_id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" placeholder="#f59e0b" maxlength="7" style="width:84px">';
+	}
+
+	/** How many badge rows the editor offers. */
+	private const BADGE_ROWS = 10;
+
+	/**
+	 * Render the badge editor: name, threshold, emoji and picture per row.
+	 */
+	private static function render_badge_map( string $id, string $title, string $desc ): void {
+		$badges = \Moksafopoi\Modules\Badges\Module::ladder();
+
+		echo '<p><strong>' . esc_html( $title ) . '</strong><br>';
+		echo '<span class="description">' . esc_html( $desc ) . '</span></p>';
+		echo '<table class="widefat striped" style="max-width:960px"><thead><tr>';
+		echo '<th>' . esc_html__( 'Badge name', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Lifetime points needed', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Emoji', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Picture', 'moksa-points-for-woocommerce' ) . '</th></tr></thead><tbody>';
+		for ( $i = 0; $i < self::BADGE_ROWS; $i++ ) {
+			$row   = $badges[ $i ] ?? array();
+			$label = (string) ( $row['label'] ?? '' );
+			echo '<tr><td>';
+			echo '<input type="text" name="' . esc_attr( $id . '[' . $i . '][label]' ) . '" value="' . esc_attr( $label ) . '" style="width:100%;max-width:200px">';
+			echo '</td><td>';
+			echo '<input type="number" name="' . esc_attr( $id . '[' . $i . '][threshold]' ) . '" value="' . esc_attr( '' !== $label ? (string) (int) ( $row['threshold'] ?? 0 ) : '' ) . '" step="1" min="1" style="max-width:140px">';
+			echo '</td><td>';
+			echo '<input type="text" name="' . esc_attr( $id . '[' . $i . '][icon]' ) . '" value="' . esc_attr( (string) ( $row['icon'] ?? '' ) ) . '" maxlength="8" style="width:64px">';
+			echo '</td><td>';
+			self::render_image_picker( $id . '[' . $i . '][image_id]', '' !== $label ? (int) ( $row['image_id'] ?? 0 ) : 0 );
+			echo '</td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+
+	/** Sanitise + persist the submitted badges (rows without a name or threshold are dropped). */
+	private static function save_badge_map( string $id, array $raw ): void {
+		$previous = array();
+		$stored   = json_decode( (string) get_option( $id, '' ), true );
+		foreach ( is_array( $stored ) ? $stored : array() as $row ) {
+			if ( is_array( $row ) && isset( $row['threshold'] ) ) {
+				$previous[ (int) $row['threshold'] ] = (int) ( $row['image_id'] ?? 0 );
+			}
+		}
+		update_option( $id, self::normalise_badge_rows( $raw, $previous ) );
+	}
+
+	/**
+	 * Badge rows to the stored JSON ('' falls back to the bundled badges).
+	 *
+	 * @param array<int|string,mixed> $rows
+	 * @param array<int,int>|null     $previous Pictures stored before a settings-form save (threshold => id), or null for an import.
+	 */
+	private static function normalise_badge_rows( array $rows, ?array $previous ): string {
+		$list = array();
+		$seen = array();
+		foreach ( $rows as $row ) {
+			if ( ! is_array( $row ) || count( $list ) >= self::BADGE_ROWS ) {
+				continue;
+			}
+			$label     = isset( $row['label'] ) ? sanitize_text_field( (string) $row['label'] ) : '';
+			$threshold = isset( $row['threshold'] ) ? (int) sanitize_text_field( (string) $row['threshold'] ) : 0;
+			if ( '' === $label || $threshold <= 0 || isset( $seen[ $threshold ] ) ) {
+				continue;
+			}
+			$seen[ $threshold ] = true;
+			$list[]             = array(
+				'threshold' => min( 1000000000, $threshold ),
+				'label'     => $label,
+				'icon'      => mb_substr( sanitize_text_field( (string) ( $row['icon'] ?? '' ) ), 0, 8 ),
+				'image_id'  => null === $previous
+					? ImageField::sanitize( $row['image_id'] ?? 0 )
+					: ImageField::from_form( $row['image_id'] ?? 0, (int) ( $previous[ $threshold ] ?? 0 ) ),
+			);
+		}
+		return array() === $list ? '' : (string) wp_json_encode( $list );
+	}
+
 	/** Sanitise + persist the submitted tier ladder (rows without a name are dropped). */
 	private static function save_ladder_map( string $id, array $raw ): void {
-		update_option( $id, self::normalise_ladder_rows( $raw ) );
+		$previous = array();
+		$stored   = json_decode( (string) get_option( $id, '' ), true );
+		foreach ( is_array( $stored ) ? $stored : array() as $row ) {
+			if ( is_array( $row ) && isset( $row['key'] ) ) {
+				$previous[ (string) $row['key'] ] = (int) ( $row['image_id'] ?? 0 );
+			}
+		}
+		update_option( $id, self::normalise_ladder_rows( $raw, $previous ) );
 	}
 
 	/**
@@ -1610,8 +1802,10 @@ final class SettingsScreen {
 	 * {@see Tiers::MAX_ROWS} rows, encoded as JSON ('' clears the option back to the starter ladder).
 	 *
 	 * @param array<int|string,mixed> $rows
+	 * @param array<string,int>|null  $previous Pictures stored before a settings-form save (key => id), or
+	 *                                          null for an import, where no upload permission applies.
 	 */
-	private static function normalise_ladder_rows( array $rows ): string {
+	private static function normalise_ladder_rows( array $rows, ?array $previous = null ): string {
 		$list = array();
 		$seen = array();
 		foreach ( $rows as $row ) {
@@ -1634,6 +1828,10 @@ final class SettingsScreen {
 				'label'     => $label,
 				'threshold' => isset( $row['threshold'] ) ? max( 0, (int) sanitize_text_field( (string) $row['threshold'] ) ) : 0,
 				'reward'    => isset( $row['reward'] ) ? max( 0, min( 10000000, (int) sanitize_text_field( (string) $row['reward'] ) ) ) : 0,
+				'image_id'  => null === $previous
+					? ImageField::sanitize( $row['image_id'] ?? 0 )
+					: ImageField::from_form( $row['image_id'] ?? 0, (int) ( $previous[ $key ] ?? 0 ) ),
+				'color'     => ImageField::color( $row['color'] ?? '' ),
 			);
 		}
 		return array() === $list ? '' : (string) wp_json_encode( $list );
@@ -2329,6 +2527,21 @@ final class SettingsScreen {
 		wp_enqueue_script( 'wc-enhanced-select' );
 		wp_enqueue_style( 'woocommerce_admin_styles' );
 
+		// Tier and badge pictures: the media window only lists images; the chosen id is checked again on save.
+		if ( current_user_can( 'upload_files' ) ) {
+			wp_enqueue_media();
+			wp_add_inline_script(
+				'moksafopoi-settings-ui',
+				'(function(){function r(f){if(document.readyState!=="loading"){f();}else{document.addEventListener("DOMContentLoaded",f);}}r(function(){'
+				. 'if(!window.wp||!wp.media){return;}'
+				. 'document.querySelectorAll(".moksafopoi-image-picker").forEach(function(box){var id=box.querySelector(".moksafopoi-image-picker__id"),pv=box.querySelector(".moksafopoi-image-picker__preview"),ch=box.querySelector(".moksafopoi-image-picker__choose"),rm=box.querySelector(".moksafopoi-image-picker__remove");if(!id||!ch){return;}'
+				. 'var frame=null;ch.addEventListener("click",function(e){e.preventDefault();if(!frame){frame=wp.media({title:' . wp_json_encode( __( 'Choose image', 'moksa-points-for-woocommerce' ) ) . ',library:{type:["image/jpeg","image/png","image/gif","image/webp"]},multiple:false});'
+				. 'frame.on("select",function(){var a=frame.state().get("selection").first().toJSON();id.value=String(a.id||"");pv.textContent="";var src=(a.sizes&&a.sizes.thumbnail)?a.sizes.thumbnail.url:a.url;if(src){var img=document.createElement("img");img.src=src;img.alt="";img.className="moksafopoi-image-picker__img";pv.appendChild(img);}});}frame.open();});'
+				. 'if(rm){rm.addEventListener("click",function(e){e.preventDefault();id.value="";pv.textContent="";});}});});})();'
+			);
+			wp_add_inline_style( 'common', '.moksafopoi-image-picker{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.moksafopoi-image-picker__img{width:32px;height:32px;object-fit:contain;border-radius:4px;vertical-align:middle}' );
+		}
+
 		// Colour pickers: keep the native well and its paired hex text box in sync (plugin-specific).
 		// Typing a blank hex (透明) leaves the box empty; the well just keeps its last swatch.
 		wp_add_inline_script(
@@ -2384,6 +2597,20 @@ final class SettingsScreen {
 			'title' => $title,
 			'desc'  => $desc,
 			'type'  => 'quest_map',
+		);
+	}
+
+	/**
+	 * A tier-ladder editor (name + threshold rows), stored as JSON in one option.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function badge_map( string $id, string $title, string $desc ): array {
+		return array(
+			'id'    => $id,
+			'title' => $title,
+			'desc'  => $desc,
+			'type'  => 'badge_map',
 		);
 	}
 

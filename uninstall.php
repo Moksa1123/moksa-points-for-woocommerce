@@ -49,6 +49,12 @@ function moksafopoi_uninstall_site(): void {
 	}
 	delete_option( \Moksafopoi\Support\OptionRegistry::OPTION );
 
+	// Referral sign-up rewards still waiting out their return period.
+	if ( function_exists( 'as_unschedule_all_actions' ) ) {
+		as_unschedule_all_actions( 'moksafopoi_refsignup_release' );
+	}
+	wp_unschedule_hook( 'moksafopoi_refsignup_release' );
+
 	// The shared MCP call log (lib/moksa-mcp) is site-wide: delete it only when no other plugin still
 	// bundles moksa-mcp (this one is the last going).
 	$moksafopoi_mcp_others = glob( WP_PLUGIN_DIR . '/*/lib/moksa-mcp/moksa-mcp.php' );

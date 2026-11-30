@@ -89,6 +89,8 @@ final class OptionRegistry {
 	public static function known_unautoloaded(): array {
 		return array(
 			'moksafopoi_db_version',
+			'moksafopoi_hash_salt',
+			'moksafopoi_referral_signup_since',
 			'moksafopoi_defaults_seeded',
 			'moksafopoi_walkthrough_dismissed',
 			'moksafopoi_migrated_storecredit',

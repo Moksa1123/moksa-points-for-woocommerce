@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -108,6 +108,13 @@ Yes. All points, wallet and reward features work on a standard WooCommerce store
 
 == Changelog ==
 
+= 1.1.1 =
+* New: birthday field for members on My Account → Account details, and optionally at checkout (classic and block checkout) and on the admin user screen. It is saved in the birthday user meta key the birthday gift reads. Choose whether a filled-in birthday can still be changed; a member who changes it gets no birthday gift for the rest of that year, and a newly entered birthday earns the gift only from 30 days after it was entered. Hidden when Moksa Member already collects birthdays.
+* New: each tier can have a picture from the media library and a colour, shown on "My points"; achievement badges can have a picture too (JPEG, PNG, GIF or WebP). The import screen can copy the pictures and colours of the previous plugin's tiers.
+* New: completed profile bonus, paid once per member the first time the fields you pick are filled in, by default only after a completed order; if that order is later cancelled or refunded and no completed order is left, the bonus is taken back. A phone number needs at least 8 digits to count. Members the previous plugin already paid are recorded as paid on import.
+* New: referral sign-up reward for the referrer, recorded as pending at registration and paid after the friend's first order is completed and the return period (default 7 days) has passed without a refund. Self-referrals are refused, there is a monthly limit per referrer, and a refund afterwards takes the reward back. The referral block shows each friend's registration date and status, never their name. The existing first-purchase reward is unchanged.
+* New: Moksa Points takes part in WordPress's personal-data export and erasure (birthday, referral status, the hashes used against self-referral) and suggests privacy-policy text, including the two cookies.
+
 = 1.1.0 =
 * New: import from YITH Points and Rewards (WooCommerce → Import points). Preview, import in the background, reconcile every member, undo. Balances come over with their own expiry dates, tier totals and history are kept, and bonuses already paid there (tier, this year's birthday, registration) and store-system references already booked are never paid or booked again. YITH itself is only read.
 * New: orders placed before the switch: one the previous plugin already paid earns nothing again; refunds take back what it paid and give back what was spent there.
@@ -181,6 +188,9 @@ Yes. All points, wallet and reward features work on a standard WooCommerce store
 * Fully internationalised; translations are served from translate.wordpress.org.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Adds a birthday field, tier and badge pictures, a completed profile bonus and a referral sign-up reward. All are off until you switch them on.
 
 = 1.1.0 =
 Import from YITH Points and Rewards, one-off tier bonuses, and a fuller store system API. Webhooks now need a signing secret and MCP change tools must be ticked again. If you update from 1.0.4 or older, read the FAQ first.

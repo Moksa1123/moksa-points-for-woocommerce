@@ -95,6 +95,13 @@ final class Plugin {
 		// Always-on: birthday index for a shop-chosen birthday meta key. Idle until a key is set.
 		Support\BirthdayIndex::register();
 
+		// Birthday input for members (idle while switched off) and the completed-profile bonus (idle at 0 points).
+		Support\BirthdayField::register();
+		Support\ProfileBonus::register();
+
+		// Always-on: personal-data export / erasure and the suggested privacy-policy text.
+		Support\Privacy::register();
+
 		// Always-on: importing from a previous points plugin (admin tool + its background steps).
 		Support\Migration\LegacyJob::register();
 		Support\Migration\ImportScreen::register();

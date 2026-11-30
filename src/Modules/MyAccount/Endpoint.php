@@ -8,6 +8,7 @@ use Moksafopoi\Support\RewardStore;
 use Moksafopoi\Support\LedgerStore;
 use Moksafopoi\Api;
 use Moksafopoi\Support\Input;
+use Moksafopoi\Support\ImageField;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -130,11 +131,18 @@ final class Endpoint {
 			echo '<p class="moksafopoi-badges__empty">' . esc_html__( 'No badges earned yet — keep earning points to unlock them!', 'moksa-points-for-woocommerce' ) . '</p>';
 		} else {
 			echo '<ul class="moksafopoi-badges__list">';
+			$image_ids = array_values( array_filter( array_map( 'intval', array_column( $earned, 'image_id' ) ) ) );
+			if ( array() !== $image_ids ) {
+				_prime_post_caches( $image_ids, false, true );
+			}
 			foreach ( $earned as $badge ) {
 				$icon  = (string) ( $badge['icon'] ?? '' );
 				$label = (string) ( $badge['label'] ?? '' );
+				$image = ImageField::html( (int) ( $badge['image_id'] ?? 0 ), $label, 'moksafopoi-badge__img' );
 				echo '<li class="moksafopoi-badge">';
-				if ( '' !== $icon ) {
+				if ( '' !== $image ) {
+					echo wp_kses_post( $image ) . ' ';
+				} elseif ( '' !== $icon ) {
 					echo '<span class="moksafopoi-badge__icon">' . esc_html( $icon ) . '</span> ';
 				}
 				echo '<span class="moksafopoi-badge__label">' . esc_html( $label ) . '</span>';

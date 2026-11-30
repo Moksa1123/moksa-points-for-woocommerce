@@ -34,7 +34,7 @@ final class ImportScreen {
 	public static function styles(): void {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		if ( $screen && false !== strpos( (string) $screen->id, self::PAGE ) ) {
-			wp_add_inline_style( 'common', \Moksa\Kit\SettingsUi::css() );
+			wp_add_inline_style( 'common', \Moksa\Kit\SettingsUi::css() . '.moksafopoi-import-level-img{width:24px;height:24px;object-fit:contain;vertical-align:middle}' );
 		}
 	}
 
@@ -101,6 +101,18 @@ final class ImportScreen {
 				$res    = LegacyJob::start( $do, $user_id, $after );
 				$notice = is_wp_error( $res ) ? $res->get_error_code() : 'started';
 				break;
+			case 'looks':
+				$res = LegacyJob::importer()->copy_level_looks();
+				wp_safe_redirect(
+					RedirectNotice::url(
+						array(
+							'moksafopoi_legacy' => 'looks',
+							'moksafopoi_looks'  => (int) $res['copied'] . '-' . (int) $res['missing'],
+						),
+						self::url()
+					)
+				);
+				exit;
 			case 'step':
 				LegacyJob::run_page();
 				break;
@@ -245,6 +257,17 @@ final class ImportScreen {
 		if ( isset( $map[ $code ] ) ) {
 			echo '<div class="notice notice-info"><p>' . esc_html( $map[ $code ] ) . '</p></div>';
 		}
+		if ( 'looks' === $code ) {
+			$parts = array_map( 'intval', explode( '-', (string) RedirectNotice::get( 'moksafopoi_looks' ) . '-0' ) );
+			echo '<div class="notice notice-info"><p>' . esc_html(
+				sprintf(
+					/* translators: 1: number of tiers updated, 2: number of pictures not found in the media library. */
+					__( 'Tier pictures and colours copied to %1$d tier(s). Pictures not found in this site\'s media library: %2$d (choose those by hand in Settings).', 'moksa-points-for-woocommerce' ),
+					$parts[0] ?? 0,
+					$parts[1] ?? 0
+				)
+			) . '</p></div>';
+		}
 	}
 
 	private static function form_open( string $do ): void {
@@ -286,7 +309,7 @@ final class ImportScreen {
 		$map = $importer->level_map();
 		echo '<div class="mowp-panel mowp-panel--wide"><div class="mowp-panel__head">' . esc_html__( 'Tiers', 'moksa-points-for-woocommerce' ) . '</div><div class="mowp-panel__body">';
 		echo '<p class="description">' . esc_html__( 'Tiers are matched by the lifetime points they need. A tier with no match here means its bonuses already paid cannot be recorded: add a tier with the same threshold in Settings first.', 'moksa-points-for-woocommerce' ) . '</p>';
-		echo '<table class="widefat striped" style="max-width:720px"><thead><tr><th>' . esc_html__( 'Previous tier', 'moksa-points-for-woocommerce' ) . '</th><th>' . esc_html__( 'Lifetime points', 'moksa-points-for-woocommerce' ) . '</th><th>' . esc_html__( 'Bonus', 'moksa-points-for-woocommerce' ) . '</th><th>' . esc_html__( 'Matched tier here', 'moksa-points-for-woocommerce' ) . '</th></tr></thead><tbody>';
+		echo '<table class="widefat striped" style="max-width:720px"><thead><tr><th>' . esc_html__( 'Previous tier', 'moksa-points-for-woocommerce' ) . '</th><th>' . esc_html__( 'Lifetime points', 'moksa-points-for-woocommerce' ) . '</th><th>' . esc_html__( 'Bonus', 'moksa-points-for-woocommerce' ) . '</th><th>' . esc_html__( 'Matched tier here', 'moksa-points-for-woocommerce' ) . '</th><th>' . esc_html__( 'Picture / colour', 'moksa-points-for-woocommerce' ) . '</th></tr></thead><tbody>';
 		$labels = array();
 		foreach ( Tiers::ladder() as $tier ) {
 			$labels[ (string) $tier['key'] ] = (string) $tier['label'];
@@ -294,9 +317,24 @@ final class ImportScreen {
 		foreach ( $importer->source()->levels() as $level ) {
 			$key = $map[ (int) $level['id'] ] ?? '';
 			echo '<tr><td>' . esc_html( (string) $level['label'] ) . '</td><td>' . esc_html( number_format_i18n( (int) $level['threshold'] ) ) . '</td><td>' . esc_html( number_format_i18n( (int) $level['reward'] ) ) . '</td><td>'
-				. ( '' !== $key ? esc_html( $labels[ $key ] ?? $key ) : '<strong>' . esc_html__( 'No match', 'moksa-points-for-woocommerce' ) . '</strong>' ) . '</td></tr>';
+				. ( '' !== $key ? esc_html( $labels[ $key ] ?? $key ) : '<strong>' . esc_html__( 'No match', 'moksa-points-for-woocommerce' ) . '</strong>' ) . '</td><td>';
+			$image = (int) ( $level['image_id'] ?? 0 );
+			if ( $image > 0 ) {
+				echo wp_kses_post( \Moksafopoi\Support\ImageField::html( $image, (string) $level['label'], 'moksafopoi-import-level-img' ) );
+			} elseif ( ! empty( $level['image_set'] ) ) {
+				echo esc_html__( 'Not in this site\'s media library', 'moksa-points-for-woocommerce' );
+			}
+			$color = \Moksafopoi\Support\ImageField::color( $level['color'] ?? '' );
+			if ( '' !== $color ) {
+				echo ' <span style="' . esc_attr( 'display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;background:' . $color ) . '"></span> <code>' . esc_html( $color ) . '</code>';
+			}
+			echo '</td></tr>';
 		}
-		echo '</tbody></table></div></div>';
+		echo '</tbody></table>';
+		self::form_open( 'looks' );
+		echo '<p><button type="submit" class="button">' . esc_html__( 'Copy tier pictures and colours', 'moksa-points-for-woocommerce' ) . '</button> ';
+		echo '<span class="description">' . esc_html__( 'Fills only the matched tiers that have no picture or colour yet. Save the tier ladder in Settings first.', 'moksa-points-for-woocommerce' ) . '</span></p></form>';
+		echo '</div></div>';
 	}
 
 	private static function render_settings_summary( LegacySource $source ): void {

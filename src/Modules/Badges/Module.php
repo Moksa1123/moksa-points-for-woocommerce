@@ -234,6 +234,7 @@ final class Module extends AbstractModule {
 				'threshold' => $threshold,
 				'label'     => isset( $row['label'] ) ? sanitize_text_field( (string) $row['label'] ) : '',
 				'icon'      => isset( $row['icon'] ) ? sanitize_text_field( (string) $row['icon'] ) : '',
+				'image_id'  => isset( $row['image_id'] ) ? max( 0, (int) $row['image_id'] ) : 0,
 			);
 		}
 

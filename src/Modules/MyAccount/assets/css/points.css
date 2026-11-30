@@ -200,3 +200,11 @@
 		grid-template-columns: 1fr;
 	}
 }
+
+.moksafopoi-badge__img {
+	width: 28px;
+	height: 28px;
+	object-fit: contain;
+	vertical-align: middle;
+	border-radius: 4px;
+}

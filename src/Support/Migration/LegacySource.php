@@ -24,7 +24,7 @@ interface LegacySource {
 	/**
 	 * One member's figures.
 	 *
-	 * @return array{balance:int,collected:int,rewarded:int,used:int,level:string,levels_reached:array<int,int>,birthday_year:int,signup_rewarded:bool,has_data:bool}
+	 * @return array{balance:int,collected:int,rewarded:int,used:int,level:string,levels_reached:array<int,int>,birthday_year:int,signup_rewarded:bool,profile_done?:bool,has_data:bool}
 	 */
 	public function member( int $user_id ): array;
 
@@ -38,7 +38,10 @@ interface LegacySource {
 	/**
 	 * The other system's tiers.
 	 *
-	 * @return array<int,array{id:int,label:string,threshold:int,reward:int}>
+	 * `image_id` is a usable picture in this site's media library (0 = none), `image_set` whether the
+	 * other system had a picture at all, `color` a hex colour or ''.
+	 *
+	 * @return array<int,array{id:int,label:string,threshold:int,reward:int,image_id?:int,image_set?:bool,color?:string}>
 	 */
 	public function levels(): array;
 

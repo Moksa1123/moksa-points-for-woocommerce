@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Moksafopoi\Modules\TierLadder;
 
 use Moksafopoi\Modules\AbstractModule;
+use Moksafopoi\Support\ImageField;
 use Moksafopoi\Support\Label;
 use Moksafopoi\Support\Tiers;
 
@@ -90,11 +91,29 @@ final class Module extends AbstractModule {
 		$current_label = ( null !== $status['tier'] ) ? (string) $status['tier']['label'] : '';
 		$percent       = (int) round( ( (float) ( $status['progress'] ?? 0.0 ) ) * 100 );
 
-		$out = '<div class="moksafopoi-tier">';
+		// Load every tier picture's post and meta in one go instead of one query per tier.
+		$image_ids = array_values( array_filter( array_map( 'intval', array_column( Tiers::ladder(), 'image_id' ) ) ) );
+		if ( array() !== $image_ids ) {
+			_prime_post_caches( $image_ids, false, true );
+		}
+
+		// Pictures and colours belong to our own ladder; a tier named by the membership plugin only
+		// carries them when that plugin supplies them.
+		$current_img   = '';
+		$current_color = '';
+		if ( null !== $status['tier'] ) {
+			$current_img   = ImageField::html( (int) ( $status['tier']['image_id'] ?? 0 ), $current_label, 'moksafopoi-tier__img' );
+			$current_color = ImageField::color( $status['tier']['color'] ?? '' );
+		}
+
+		$out = '<div class="moksafopoi-tier"'
+			. ( '' !== $current_color ? ' style="' . esc_attr( '--moksafopoi-tier-color:' . $current_color ) . '"' : '' )
+			. '>';
 		$out .= '<h3 class="moksafopoi-tier__title">' . esc_html__( 'My tier', 'moksa-points-for-woocommerce' ) . '</h3>';
 
 		if ( '' !== $current_label ) {
 			$out .= '<p class="moksafopoi-tier__current">'
+				. wp_kses_post( $current_img )
 				. esc_html(
 					sprintf(
 						/* translators: %s: the member's current tier name, e.g.「金卡」. */
@@ -177,8 +196,13 @@ final class Module extends AbstractModule {
 			} elseif ( $basis >= (int) $tier['threshold'] ) {
 				$classes .= ' is-passed';
 			}
-			$out .= '<li class="' . esc_attr( $classes ) . '">'
-				. '<span class="moksafopoi-tier__step-name">' . esc_html( (string) $tier['label'] ) . '</span> ';
+			$step_color = ImageField::color( $tier['color'] ?? '' );
+			$out       .= '<li class="' . esc_attr( $classes ) . '"'
+				. ( '' !== $step_color ? ' style="' . esc_attr( '--moksafopoi-tier-color:' . $step_color ) . '"' : '' )
+				. '>'
+				. '<span class="moksafopoi-tier__step-name">'
+				. wp_kses_post( ImageField::html( (int) ( $tier['image_id'] ?? 0 ), (string) $tier['label'], 'moksafopoi-tier__step-img' ) )
+				. esc_html( (string) $tier['label'] ) . '</span> ';
 			// Only quote a points requirement when points ARE the requirement.
 			if ( ! $named_by_sibling ) {
 				$out .= '<span class="moksafopoi-tier__step-need">' . esc_html( Label::format( (int) $tier['threshold'] ) ) . '</span>';
@@ -207,6 +231,12 @@ final class Module extends AbstractModule {
 			. 'border:1px solid #e6e8eb;border-radius:6px;font-size:14px;color:#666}'
 			. '.moksafopoi-tier__step.is-passed{color:#137333;border-color:#cfe8d6}'
 			. '.moksafopoi-tier__step.is-current{color:#b45309;border-color:#f5c78a;background:#fff8ec;font-weight:600}'
+			. '.moksafopoi-tier[style]{border-left:4px solid var(--moksafopoi-tier-color);padding-left:12px}'
+			. '.moksafopoi-tier[style] .moksafopoi-tier__fill{background:var(--moksafopoi-tier-color)}'
+			. '.moksafopoi-tier__step[style].is-current{border-color:var(--moksafopoi-tier-color)}'
+			. '.moksafopoi-tier__img{width:40px;height:40px;object-fit:contain;vertical-align:middle;margin-right:8px;border-radius:6px}'
+			. '.moksafopoi-tier__step-name{display:inline-flex;align-items:center;gap:6px}'
+			. '.moksafopoi-tier__step-img{width:20px;height:20px;object-fit:contain;border-radius:3px}'
 		);
 	}
 }

@@ -51,6 +51,7 @@ final class YithSource implements LegacySource {
 			'levels_reached'  => $levels,
 			'birthday_year'   => $year >= 1900 && $year <= 9999 ? $year : 0,
 			'signup_rewarded' => false, // Read from the history instead (a registration entry).
+			'profile_done'    => '' !== (string) get_user_meta( $user_id, '_ywpar_completed_profile', true ),
 			'has_data'        => '' !== (string) $balance_raw,
 		);
 	}
@@ -96,6 +97,25 @@ final class YithSource implements LegacySource {
 		return $out;
 	}
 
+	/**
+	 * A tier picture stored there as an attachment id or as a URL, mapped to a usable picture in this
+	 * site's media library (0 when there is none). Nothing is downloaded from elsewhere.
+	 *
+	 * @param mixed $raw
+	 */
+	private static function level_image( $raw ): int {
+		if ( is_array( $raw ) ) {
+			$raw = $raw['id'] ?? ( $raw['url'] ?? '' );
+		}
+		if ( is_numeric( $raw ) ) {
+			return \Moksafopoi\Support\ImageField::sanitize( (int) $raw );
+		}
+		if ( is_string( $raw ) && '' !== $raw ) {
+			return \Moksafopoi\Support\ImageField::from_local_url( $raw );
+		}
+		return 0;
+	}
+
 	public function levels(): array {
 		$rewards = array();
 		$option  = get_option( 'ywpar_points_on_levels', array() );
@@ -123,12 +143,16 @@ final class YithSource implements LegacySource {
 			$id    = (int) $post->ID;
 			$range = get_post_meta( $id, '_points_to_collect', true );
 			// Stored as a range {from, to}; the tier starts at "from".
-			$from  = is_array( $range ) ? ( $range['from'] ?? 0 ) : $range;
-			$out[] = array(
+			$from      = is_array( $range ) ? ( $range['from'] ?? 0 ) : $range;
+			$image_raw = get_post_meta( $id, '_image', true );
+			$out[]     = array(
 				'id'        => $id,
 				'label'     => sanitize_text_field( (string) $post->post_title ),
 				'threshold' => is_numeric( $from ) ? max( 0, (int) $from ) : 0,
 				'reward'    => $rewards[ $id ] ?? 0,
+				'image_id'  => self::level_image( $image_raw ),
+				'image_set' => ! empty( $image_raw ),
+				'color'     => \Moksafopoi\Support\ImageField::color( get_post_meta( $id, '_level_color', true ) ),
 			);
 		}
 		usort(

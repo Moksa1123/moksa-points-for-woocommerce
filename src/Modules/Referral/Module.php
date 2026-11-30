@@ -64,6 +64,9 @@ final class Module extends AbstractModule {
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'reverse_referrer' ) );
 		add_action( 'woocommerce_order_refunded', array( self::class, 'reverse_referrer' ) );
 		add_shortcode( self::SHORTCODE, array( self::class, 'render' ) );
+
+		// Sign-up reward for the referrer (pending until the friend's first order is past its return period).
+		SignupReward::register();
 	}
 
 	/**
@@ -319,6 +322,18 @@ final class Module extends AbstractModule {
 				$count
 			)
 		) . '</p>';
+		$signup = SignupReward::reward();
+		if ( $signup > 0 ) {
+			$out .= '<p>' . esc_html(
+				sprintf(
+					/* translators: 1: points reward, 2: number of days. */
+					__( 'When a friend registers through this link you earn %1$d point(s), paid after their first order is delivered and the %2$d-day return period has passed.', 'moksa-points-for-woocommerce' ),
+					$signup,
+					SignupReward::hold_days()
+				)
+			) . '</p>';
+		}
+		$out .= SignupReward::friends_html( $user_id );
 		$out .= '</div>';
 		return $out;
 	}
