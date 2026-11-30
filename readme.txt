@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -107,6 +107,10 @@ Yes, up to 1.0.5. When a customer used points or store credit at checkout, the p
 Yes. All points, wallet and reward features work on a standard WooCommerce store with no AI configuration. Abilities are registered out of the box (each one capability-checked) so an agent *can* read the programme, but nothing reaches an AI service until you configure a provider in WordPress's AI Client, and the external MCP server is off entirely.
 
 == Changelog ==
+
+= 1.1.3 =
+* Change: when a member is busy with another request, settling an order's points or store credit (refund, cancellation, made active again) writes nothing and runs again a few minutes later, only while the order is still in that status; after five tries the order is listed on the admin screens for the shop to settle by hand.
+* Change: a cancelled order made active again also gives back the cashback, gift-card credit, points-pack points and referral reward its cancellation took; what its refunds took stays taken.
 
 = 1.1.2 =
 * New: redesigned "My points" page: summary tiles (points, what they are worth at checkout, store credit, leaderboard place, tier progress, points expiring soon) and tabs for using points, history, ways to earn, and tier and badges. Works with any theme, on phones, with the keyboard and without JavaScript.

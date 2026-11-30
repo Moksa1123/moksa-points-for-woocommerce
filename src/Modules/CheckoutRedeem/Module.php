@@ -747,8 +747,9 @@ final class Module extends AbstractModule {
 				$order->save();
 			}
 		};
+		// The member stayed busy: nothing is written now; the settlement runs again later.
 		if ( UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
-			$work();
+			\Moksafopoi\Support\SettleRetry::later( array( self::class, 'on_status_changed' ), array( (int) $order_id, $from, $to ), array( $order->get_status() ) );
 		}
 	}
 
@@ -776,7 +777,7 @@ final class Module extends AbstractModule {
 	 * Restore spent points up to `fraction` of what the order spent, cumulatively: each call books only
 	 * the newly-owed part, under a ref that advances with the cumulative target, so replays book nothing.
 	 */
-	private static function restore( int $order_id, float $fraction ): void {
+	public static function restore( int $order_id, float $fraction ): void {
 		$order = wc_get_order( $order_id );
 		if ( ! $order instanceof \WC_Order ) {
 			return;
@@ -830,10 +831,9 @@ final class Module extends AbstractModule {
 			}
 		};
 
-		// If the lock is busy, still give the points back rather than skip the refund;
-		// the ref advancing with the cumulative target keeps a replay from booking twice.
+		// The member stayed busy: nothing is written now; the settlement runs again later.
 		if ( UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
-			$work();
+			\Moksafopoi\Support\SettleRetry::later( array( self::class, 'restore' ), array( $order_id, $fraction ), array( $order->get_status() ) );
 		}
 	}
 }

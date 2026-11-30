@@ -74,6 +74,8 @@ final class Validator {
 				return self::select( $field, $raw );
 			case 'multiselect':
 				return self::multiselect( $field, $raw );
+			case 'rows':
+				return self::rows( $field, $raw );
 			case 'secret':
 				return self::secret( $field, $raw );
 			case 'custom':
@@ -276,6 +278,70 @@ final class Validator {
 				'value'  => $value,
 			)
 		);
+	}
+
+	/**
+	 * A list of rows; every row is column => value and each column is validated by its own field
+	 * description. Rows whose columns are all empty are dropped; unknown columns are refused.
+	 *
+	 * @param array<string,mixed> $field Normalized field.
+	 * @param mixed               $raw   Submitted rows.
+	 */
+	private static function rows( array $field, $raw ): array {
+		if ( null === $raw || '' === $raw ) {
+			$raw = array();
+		}
+		if ( ! is_array( $raw ) ) {
+			return self::fail( 'bad_format' );
+		}
+		$columns = is_array( $field['columns'] ?? null ) ? $field['columns'] : array();
+		if ( ! $columns ) {
+			return self::fail( 'bad_format' );
+		}
+		if ( count( $raw ) > (int) ( $field['max_rows'] ?? 200 ) ) {
+			return self::fail( 'too_long' );
+		}
+		// Describe each column once; choice lists are resolved once for all rows.
+		$subs = array();
+		foreach ( $columns as $key => $column ) {
+			$sub = Field::normalize( array_merge( (array) $column, array( 'id' => (string) $key ) ), 'wc' );
+			if ( null === $sub || 'rows' === $sub['type'] || 'secret' === $sub['type'] || ! Field::writable( $sub ) ) {
+				return self::fail( 'bad_format' );
+			}
+			if ( in_array( $sub['type'], array( 'select', 'multiselect' ), true ) ) {
+				$sub['options']    = self::options( $sub );
+				$sub['options_cb'] = null;
+			}
+			$subs[ (string) $key ] = $sub;
+		}
+		$out = array();
+		foreach ( $raw as $row ) {
+			if ( ! is_array( $row ) || array_diff_key( $row, $columns ) ) {
+				return self::fail( 'bad_format' );
+			}
+			$blank = true;
+			foreach ( $row as $cell ) {
+				if ( ! is_scalar( $cell ) && null !== $cell ) {
+					return self::fail( 'bad_format' );
+				}
+				if ( '' !== trim( (string) $cell ) ) {
+					$blank = false;
+				}
+			}
+			if ( $blank ) {
+				continue;
+			}
+			$clean = array();
+			foreach ( $subs as $key => $sub ) {
+				$result = self::clean( $sub, $row[ $key ] ?? '' );
+				if ( ! $result['ok'] ) {
+					return $result;
+				}
+				$clean[ (string) $key ] = $result['value'];
+			}
+			$out[] = $clean;
+		}
+		return self::ok( $out );
 	}
 
 	/**

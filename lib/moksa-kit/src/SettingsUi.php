@@ -135,13 +135,34 @@ final class SettingsUi {
 .mowp-shell [data-depends].is-inactive{opacity:.55}
 .mowp-shell .mowp-lazy>summary{cursor:pointer;font-weight:600;padding:8px 0}
 .mowp-shell .mowp-lazy__state{color:var(--moksa-text-muted,#64748b);font-size:13px}
+.mowp-shell .mowp-section-card__status{display:inline-block;margin-left:10px;padding:1px 10px;border-radius:999px;background:var(--moksa-surface-alt,#f1f5f9);color:#50575e;font-size:12px;font-weight:500;line-height:1.7;vertical-align:1px}
+.mowp-shell .mowp-section-card.is-all-off .mowp-section-card__status{background:transparent;border:1px solid var(--moksa-border,#e2e8f0)}
+.mowp-shell .mowp-search{margin:0 0 16px}
+.mowp-shell .mowp-search__input{width:100%;max-width:420px;min-height:36px;padding:4px 12px;border:1px solid var(--moksa-border,#e2e8f0);border-radius:8px;font-size:14px}
+.mowp-shell .mowp-search__empty{margin:12px 0;color:#50575e}
+.mowp-shell.is-searching [data-pane]{display:block!important}
+.mowp-shell.is-searching .mowp-tabs{opacity:.45;pointer-events:none}
+.mowp-shell .is-search-hidden,.mowp-shell .is-search-miss{display:none!important}
+.mowp-shell .mowp-toc{display:none}
+@media (min-width:1280px){.mowp-shell.has-toc{position:relative;padding-left:224px}.mowp-shell.has-toc .mowp-toc{display:block;position:absolute;left:0;top:0;bottom:0;width:200px}.mowp-shell .mowp-toc__inner{position:sticky;top:48px}}
+.mowp-shell .mowp-toc__title{margin:0 0 8px;font-weight:600;color:var(--moksa-text,#0f172a)}
+.mowp-shell .mowp-toc ul{margin:0;padding:0;list-style:none}
+.mowp-shell .mowp-toc li{margin:0}
+.mowp-shell .mowp-toc a{display:block;padding:6px 10px;border-radius:6px;color:#50575e;font-size:13px;text-decoration:none}
+.mowp-shell .mowp-toc a:hover,.mowp-shell .mowp-toc a:focus{background:var(--moksa-surface-alt,#f1f5f9);color:var(--moksa-text,#0f172a)}
+.mowp-shell .mowp-inline{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mowp-shell .mowp-inline input[type=number],.mowp-shell .mowp-inline input[type=text]{width:80px}
+.mowp-shell .mowp-empty{padding:24px;border:1px dashed var(--moksa-border,#e2e8f0);border-radius:8px;color:#50575e;text-align:center}
+.mowp-shell .mowp-empty p{margin:0 0 8px}
+.mowp-shell .mowp-repeater__row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.mowp-shell .mowp-repeater__row input[type=number]{width:96px}
 @media (prefers-reduced-motion:reduce){.mowp-shell *{transition:none!important;animation:none!important}}
 CSS;
 	}
 
 	/** The shared behaviour JS: collapsible section-cards (localStorage) + optional pill tabs + jump links. */
 	public static function js(): string {
-		return <<<'JS'
+		$js = <<<'JS'
 (function(){
 	function ready(fn){ if(document.readyState!=='loading'){ fn(); } else { document.addEventListener('DOMContentLoaded', fn); } }
 	ready(function(){
@@ -210,6 +231,7 @@ CSS;
 	});
 })();
 JS;
+		return $js . self::js_extras();
 	}
 
 	/**
@@ -239,5 +261,270 @@ JS;
 			. '<div class="mowp-row__control">' . $control_html
 			. ( '' !== $desc ? '<p class="mowp-row__desc">' . esc_html( $desc ) . '</p>' : '' )
 			. '</div></div>';
+	}
+
+	/**
+	 * Several controls read as one sentence, e.g. "[1] points per NT$ [10]".
+	 *
+	 * `$template` is the plugin's translated sentence with numbered placeholders (`%1$s`, `%2$s`…);
+	 * each is replaced by the matching entry of `$controls_html` (markup the caller has already
+	 * escaped). The words around them are escaped here. Each control stays its own setting.
+	 *
+	 * @param string            $template      Translated sentence with %1$s-style placeholders.
+	 * @param array<int,string> $controls_html Escaped control markup, in placeholder order (1-based).
+	 */
+	public static function inline( string $template, array $controls_html ): string {
+		$controls = array_values( $controls_html );
+		$parts    = preg_split( '/%(\d+)\$s/', $template, -1, PREG_SPLIT_DELIM_CAPTURE );
+		$out      = '';
+		foreach ( (array) $parts as $i => $part ) {
+			if ( 1 === $i % 2 ) {
+				$out .= $controls[ (int) $part - 1 ] ?? '';
+			} else {
+				$out .= esc_html( $part );
+			}
+		}
+		return '<span class="mowp-inline">' . $out . '</span>';
+	}
+
+	/**
+	 * A list of rows the user can add to and remove from (role multipliers, spend tiers…).
+	 *
+	 * Rows are the plugin's escaped markup with inputs named `<id>[<row>][<column>]` and a
+	 * `button.mowp-repeater__del`; `$template_html` is one empty row using `__i__` as the row key.
+	 * The kit adds rows from the template and removes them; the field is saved as a `rows` field.
+	 *
+	 * @param string            $id            Field id (option name).
+	 * @param array<int,string> $rows_html     Escaped markup of the current rows.
+	 * @param string            $template_html Escaped markup of one empty row with `__i__`.
+	 * @param string            $add_label     Plain-text label of the add button.
+	 */
+	public static function repeater( string $id, array $rows_html, string $template_html, string $add_label ): string {
+		return '<div class="mowp-repeater" data-moksa-rows="' . esc_attr( $id ) . '">'
+			. '<input type="hidden" name="' . esc_attr( $id . '__present' ) . '" value="1">'
+			. '<div class="mowp-repeater__rows">' . implode( '', $rows_html ) . '</div>'
+			. '<template class="mowp-repeater__tpl">' . $template_html . '</template>'
+			. '<button type="button" class="button mowp-repeater__add">' . esc_html( $add_label ) . '</button></div>';
+	}
+
+	/**
+	 * A section that loads only when opened (moksa-kit `lazy_cb` field on a kit screen).
+	 *
+	 * @param string $field_id Registered field id with a lazy_cb.
+	 * @param string $summary  Plain-text label of the toggle.
+	 * @param bool   $open     Start open (loads at once).
+	 */
+	public static function lazy( string $field_id, string $summary, bool $open = false ): string {
+		return '<details class="mowp-lazy" data-moksa-lazy="' . esc_attr( $field_id ) . '"' . ( $open ? ' open' : '' ) . '>'
+			. '<summary>' . esc_html( $summary ) . '</summary><div class="mowp-lazy__body"></div></details>';
+	}
+
+	/**
+	 * An empty state: what is going on, and optionally the next step.
+	 *
+	 * @param string $text        Plain-text sentence.
+	 * @param string $action_html Escaped link or button markup, optional.
+	 */
+	public static function empty_state( string $text, string $action_html = '' ): string {
+		return '<div class="mowp-empty"><p>' . esc_html( $text ) . '</p>' . ( '' !== $action_html ? '<p>' . $action_html . '</p>' : '' ) . '</div>';
+	}
+
+	/**
+	 * Opt-in page helpers, switched on by attributes the plugin prints:
+	 *  - `.mowp-shell[data-moksa-search]`: a search box over every tab (`data-moksa-search` is the
+	 *    box label, `data-moksa-search-empty` the "no match" sentence); `/` focuses it, Esc clears.
+	 *  - `.mowp-shell[data-moksa-toc]`: on wide screens a list of the current tab's sections at the
+	 *    side (`data-moksa-toc` is its heading).
+	 *  - `.mowp-section-card[data-status]`: a short state shown next to the title even when folded;
+	 *    `data-status-template` ("%1$d of %2$d on") counts the card's switches live instead.
+	 */
+	private static function js_extras(): string {
+		return <<<'JS'
+(function(){
+	function ready(fn){ if(document.readyState!=='loading'){ fn(); } else { document.addEventListener('DOMContentLoaded', fn); } }
+	ready(function(){
+		var shell = document.querySelector('.mowp-shell');
+		if(!shell){ return; }
+		var cards = Array.prototype.slice.call(shell.querySelectorAll('.mowp-section-card'));
+		function titleOf(card){ var t = card.querySelector('.mowp-section-card__title'); return t ? t.textContent.trim() : ''; }
+		function paneOf(el){ return el.closest ? el.closest('[data-pane]') : null; }
+		function activePane(){
+			var t = shell.querySelector('.mowp-tabs .nav-tab-active');
+			return t ? t.getAttribute('data-tab') : null;
+		}
+		function showPane(slug){
+			var tab = slug ? shell.querySelector('.mowp-tabs [data-tab="' + (window.CSS && CSS.escape ? CSS.escape(slug) : slug) + '"]') : null;
+			if(tab && !tab.classList.contains('nav-tab-active')){ tab.click(); }
+		}
+
+		/* card status */
+		cards.forEach(function(card){
+			var head = card.querySelector('.mowp-section-card__head');
+			if(!head || (!card.hasAttribute('data-status') && !card.hasAttribute('data-status-template'))){ return; }
+			var badge = document.createElement('span');
+			badge.className = 'mowp-section-card__status';
+			var chev = head.querySelector('.mowp-section-card__chev');
+			head.insertBefore(badge, chev || null);
+			function update(){
+				var tpl = card.getAttribute('data-status-template');
+				if(tpl){
+					var boxes = card.querySelectorAll('.mowp-toggle input[type=checkbox], .mowp-card input[type=checkbox]');
+					var on = 0;
+					boxes.forEach(function(b){ if(b.checked){ on++; } });
+					badge.textContent = tpl.replace('%1$d', String(on)).replace('%2$d', String(boxes.length));
+					card.classList.toggle('is-all-off', boxes.length > 0 && on === 0);
+				} else {
+					badge.textContent = card.getAttribute('data-status') || '';
+				}
+			}
+			update();
+			card.addEventListener('change', update);
+		});
+
+		/* table of contents */
+		var tocLabel = shell.getAttribute('data-moksa-toc');
+		var toc = null;
+		function buildToc(){
+			if(!toc){ return; }
+			var list = toc.querySelector('ul');
+			list.textContent = '';
+			var slug = activePane();
+			cards.forEach(function(card){
+				var pane = paneOf(card);
+				if(!shell.classList.contains('is-searching') && slug && pane && pane.getAttribute('data-pane') !== slug){ return; }
+				if(card.classList.contains('is-search-hidden')){ return; }
+				var li = document.createElement('li');
+				var a = document.createElement('a');
+				a.href = '#';
+				a.textContent = titleOf(card);
+				a.addEventListener('click', function(e){
+					e.preventDefault();
+					if(pane){ showPane(pane.getAttribute('data-pane')); }
+					card.classList.remove('is-collapsed');
+					var head = card.querySelector('.mowp-section-card__head');
+					if(head){ head.setAttribute('aria-expanded', 'true'); }
+					card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+				});
+				li.appendChild(a);
+				list.appendChild(li);
+			});
+		}
+		if(tocLabel !== null && cards.length){
+			toc = document.createElement('nav');
+			toc.className = 'mowp-toc';
+			toc.setAttribute('aria-label', tocLabel);
+			var inner = document.createElement('div');
+			inner.className = 'mowp-toc__inner';
+			var h = document.createElement('p');
+			h.className = 'mowp-toc__title';
+			h.textContent = tocLabel;
+			inner.appendChild(h);
+			inner.appendChild(document.createElement('ul'));
+			toc.appendChild(inner);
+			shell.classList.add('has-toc');
+			shell.insertBefore(toc, shell.firstChild);
+			buildToc();
+			shell.querySelectorAll('.mowp-tabs .nav-tab').forEach(function(t){ t.addEventListener('click', function(){ setTimeout(buildToc, 0); }); });
+		}
+
+		/* row lists */
+		var rowSeq = 0;
+		shell.querySelectorAll('.mowp-repeater').forEach(function(rep){
+			var list = rep.querySelector('.mowp-repeater__rows');
+			var tpl  = rep.querySelector('template.mowp-repeater__tpl');
+			function changed(){ rep.dispatchEvent(new Event('change', { bubbles: true })); }
+			rep.addEventListener('click', function(e){
+				var del = e.target.closest ? e.target.closest('.mowp-repeater__del') : null;
+				if(del && rep.contains(del)){
+					e.preventDefault();
+					var row = del.closest('.mowp-repeater__row');
+					if(row){ row.parentNode.removeChild(row); changed(); }
+					return;
+				}
+				var add = e.target.closest ? e.target.closest('.mowp-repeater__add') : null;
+				if(add && rep.contains(add) && tpl && list){
+					e.preventDefault();
+					rowSeq++;
+					var key = 'n' + Date.now().toString(36) + rowSeq;
+					var box = document.createElement('div');
+					box.innerHTML = tpl.innerHTML.split('__i__').join(key);
+					while(box.firstChild){ list.appendChild(box.firstChild); }
+					var first = list.lastElementChild ? list.lastElementChild.querySelector('input,select,textarea') : null;
+					if(first){ first.focus(); }
+					changed();
+				}
+			});
+		});
+
+		/* search */
+		var searchLabel = shell.getAttribute('data-moksa-search');
+		if(searchLabel === null){ return; }
+		var wrap = document.createElement('div');
+		wrap.className = 'mowp-search';
+		var input = document.createElement('input');
+		input.type = 'search';
+		input.className = 'mowp-search__input';
+		input.setAttribute('aria-label', searchLabel);
+		input.placeholder = searchLabel;
+		var empty = document.createElement('p');
+		empty.className = 'mowp-search__empty';
+		empty.hidden = true;
+		empty.textContent = shell.getAttribute('data-moksa-search-empty') || '';
+		wrap.appendChild(input);
+		wrap.appendChild(empty);
+		var anchor = shell.querySelector('.mowp-tabs') || shell.querySelector('[data-pane]') || (cards[0] || null);
+		if(anchor && anchor.parentNode){ anchor.parentNode.insertBefore(wrap, anchor); } else { shell.insertBefore(wrap, shell.firstChild); }
+
+		var rowSel = '.mowp-card, .mowp-field, .mowp-row';
+		var saved = null;
+		function reset(){
+			cards.forEach(function(card){ card.classList.remove('is-search-hidden'); });
+			shell.querySelectorAll('.is-search-miss').forEach(function(r){ r.classList.remove('is-search-miss'); });
+			shell.classList.remove('is-searching');
+			empty.hidden = true;
+			if(saved){
+				cards.forEach(function(card, i){ card.classList.toggle('is-collapsed', saved.collapsed[i]); });
+				showPane(saved.pane);
+				saved = null;
+			}
+			buildToc();
+		}
+		function run(){
+			var q = input.value.trim().toLowerCase();
+			if(q === ''){ reset(); return; }
+			if(!saved){ saved = { pane: activePane(), collapsed: cards.map(function(c){ return c.classList.contains('is-collapsed'); }) }; }
+			shell.classList.add('is-searching');
+			var hits = 0;
+			cards.forEach(function(card){
+				var titleHit = titleOf(card).toLowerCase().indexOf(q) !== -1;
+				var rows = card.querySelectorAll(rowSel);
+				var any = titleHit;
+				rows.forEach(function(r){
+					var hit = titleHit || r.textContent.toLowerCase().indexOf(q) !== -1;
+					r.classList.toggle('is-search-miss', !hit);
+					if(hit){ any = true; }
+				});
+				card.classList.toggle('is-search-hidden', !any);
+				if(any){ card.classList.remove('is-collapsed'); hits++; }
+			});
+			empty.hidden = hits !== 0;
+			buildToc();
+		}
+		var timer = null;
+		input.addEventListener('input', function(){ clearTimeout(timer); timer = setTimeout(run, 120); });
+		input.addEventListener('keydown', function(e){
+			if(e.key === 'Escape'){ input.value = ''; reset(); }
+			if(e.key === 'Enter'){ e.preventDefault(); }
+		});
+		document.addEventListener('keydown', function(e){
+			if(e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey){ return; }
+			var t = e.target;
+			if(t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName))){ return; }
+			e.preventDefault();
+			input.focus();
+		});
+	});
+})();
+JS;
 	}
 }

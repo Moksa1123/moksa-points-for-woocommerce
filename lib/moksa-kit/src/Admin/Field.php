@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
 final class Field {
 
 	/** Types the kit can validate and store. */
-	public const WRITABLE = array( 'toggle', 'text', 'slug', 'textarea', 'number', 'select', 'multiselect', 'color', 'url', 'email', 'secret', 'custom' );
+	public const WRITABLE = array( 'toggle', 'text', 'slug', 'textarea', 'number', 'select', 'multiselect', 'color', 'url', 'email', 'secret', 'rows', 'custom' );
 
 	/**
 	 * Normalize one field from a source format. Returns null for a row without an id.
@@ -63,6 +63,9 @@ final class Field {
 			'empty_default' => array_key_exists( 'empty_default', $raw ) ? (bool) $raw['empty_default'] : ( 'moksa' === $format && in_array( $type, array( 'text', 'slug' ), true ) ),
 			'html'          => 'textarea_html' === ( $raw['sanitize'] ?? '' ),
 			'lazy_cb'       => $raw['lazy_cb'] ?? null,
+			// rows: each column is a field array keyed by column name (type, options, min, max…).
+			'columns'       => isset( $raw['columns'] ) && is_array( $raw['columns'] ) ? $raw['columns'] : array(),
+			'max_rows'      => isset( $raw['max_rows'] ) ? max( 1, (int) $raw['max_rows'] ) : 200,
 		);
 
 		// 'slug' / 'textarea_html' are built-in names, not callables.
@@ -93,6 +96,7 @@ final class Field {
 			case 'number':
 			case 'select':
 			case 'multiselect':
+			case 'rows':
 			case 'color':
 			case 'url':
 			case 'email':
@@ -107,6 +111,7 @@ final class Field {
 		$type = isset( $raw['type'] ) ? (string) $raw['type'] : 'text';
 		switch ( $type ) {
 			case 'checkbox':
+			case 'toggle':
 				return 'toggle';
 			case 'password':
 				return 'secret';
@@ -129,6 +134,7 @@ final class Field {
 			case 'toggle':
 				return 'no';
 			case 'multiselect':
+			case 'rows':
 				return array();
 		}
 		return '';

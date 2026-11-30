@@ -115,7 +115,7 @@ final class Rest {
 		$changes = $body['changes'];
 		$base    = isset( $body['base'] ) && is_array( $body['base'] ) ? $body['base'] : array();
 		$force   = isset( $body['force'] ) && is_array( $body['force'] ) ? array_filter( $body['force'], 'is_string' ) : array();
-		if ( count( $changes ) > self::MAX_CHANGES || ! self::shallow( $changes ) || ! self::flat( $base ) ) {
+		if ( count( $changes ) > self::MAX_CHANGES || ! self::shallow( $changes, Screen::fields( $screen, $page ) ) || ! self::flat( $base ) ) {
 			return new \WP_Error( 'moksa_bad_request', 'moksa_bad_request', array( 'status' => 400 ) );
 		}
 
@@ -126,15 +126,28 @@ final class Rest {
 	/**
 	 * Values are scalars, lists of scalars, or a secret's `{action, value}`; nothing deeper.
 	 *
-	 * @param array<mixed> $changes
+	 * @param array<mixed>                      $changes
+	 * @param array<string,array<string,mixed>> $fields  The page's normalized fields.
 	 */
-	private static function shallow( array $changes ): bool {
+	private static function shallow( array $changes, array $fields ): bool {
 		foreach ( $changes as $key => $value ) {
 			if ( ! is_string( $key ) ) {
 				return false;
 			}
-			if ( is_array( $value ) && ! self::flat( $value ) ) {
-				return false;
+			if ( ! is_array( $value ) ) {
+				continue;
+			}
+			if ( 'rows' !== ( $fields[ $key ]['type'] ?? '' ) ) {
+				if ( ! self::flat( $value ) ) {
+					return false;
+				}
+				continue;
+			}
+			// A row list may go one level deeper: a list of flat rows.
+			foreach ( $value as $item ) {
+				if ( is_array( $item ) ? ! self::flat( $item ) : ( ! is_scalar( $item ) && null !== $item ) ) {
+					return false;
+				}
 			}
 		}
 		return true;

@@ -288,6 +288,13 @@ final class Screen {
 				case 'multiselect':
 					$changes[ $id ] = isset( $posted[ $id ] ) && is_array( $posted[ $id ] ) ? $posted[ $id ] : array();
 					break;
+				case 'rows':
+					// Only a list the form actually showed (SettingsUi::repeater prints <id>__present) is
+					// saved; then no rows posted means every row was removed.
+					if ( isset( $posted[ $id ] ) || ! empty( $posted[ $id . '__present' ] ) ) {
+						$changes[ $id ] = isset( $posted[ $id ] ) && is_array( $posted[ $id ] ) ? array_values( $posted[ $id ] ) : array();
+					}
+					break;
 				case 'secret':
 					if ( ! empty( $posted[ $id . '__clear' ] ) ) {
 						$changes[ $id ] = array( 'action' => 'clear' );

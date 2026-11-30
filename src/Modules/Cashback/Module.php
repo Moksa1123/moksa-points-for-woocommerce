@@ -54,6 +54,7 @@ final class Module extends AbstractModule {
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'reverse_order' ) );
 		add_action( 'woocommerce_order_status_refunded', array( self::class, 'reverse_order' ) );
 		add_action( 'woocommerce_order_refunded', array( self::class, 'on_refunded' ), 10, 1 );
+		add_action( 'woocommerce_order_status_changed', array( self::class, 'on_status_changed' ), 10, 3 );
 	}
 
 	/* ------------------------------------------------------------------ config */
@@ -152,14 +153,77 @@ final class Module extends AbstractModule {
 	public static function on_refunded( $order_id ): void {
 		$order = wc_get_order( (int) $order_id );
 		if ( $order instanceof \WC_Order ) {
-			// Cashback paid after part of the order was refunded already left that part out: only what
-			// was refunded since counts, as a share of what was left.
-			$fraction = \Moksafopoi\Support\RefundShare::fraction( $order );
-			$before   = (float) $order->get_meta( self::REFUNDED_BEFORE );
-			if ( $before > 0 && $before < 1 ) {
-				$fraction = max( 0.0, ( $fraction - $before ) / ( 1 - $before ) );
+			self::take_back( (int) $order_id, self::refund_share( $order ) );
+		}
+	}
+
+	/**
+	 * Share of the cashback the order's refunds take back. Cashback paid after part of the order was
+	 * refunded already left that part out: only what was refunded since counts, as a share of the rest.
+	 */
+	private static function refund_share( \WC_Order $order ): float {
+		$fraction = \Moksafopoi\Support\RefundShare::fraction( $order );
+		$before   = (float) $order->get_meta( self::REFUNDED_BEFORE );
+		if ( $before > 0 && $before < 1 ) {
+			$fraction = max( 0.0, ( $fraction - $before ) / ( 1 - $before ) );
+		}
+		return max( 0.0, min( 1.0, $fraction ) );
+	}
+
+	/** Reference suffix for the current round of an order made active again ('' before that). */
+	private static function round_suffix( int $user_id, int $order_id ): string {
+		$round = \Moksafopoi\Support\LedgerStore::count_ref_prefix( $user_id, 'cashback_refund', 'cashback_restore:' . $order_id . ':' );
+		return $round > 0 ? ':r' . $round : '';
+	}
+
+	/**
+	 * A cancelled order made active again gets back the cashback its cancellation took; what its
+	 * refunds took stays taken. A later cancellation takes it again.
+	 *
+	 * @param int    $order_id
+	 * @param string $from
+	 * @param string $to
+	 */
+	public static function on_status_changed( $order_id, $from = '', $to = '' ): void {
+		// Given back once the order is paid for again (processing or completed), whichever way it got
+		// there; the ledger says what a cancellation took beyond what refunds keep.
+		if ( ! in_array( $to, array( 'processing', 'completed' ), true ) || $from === $to ) {
+			return;
+		}
+		$order = wc_get_order( (int) $order_id );
+		if ( ! $order instanceof \WC_Order ) {
+			return;
+		}
+		$value   = (float) $order->get_meta( self::ORDER_MARK );
+		$user_id = OrderMember::of( $order, array( 'cashback' ) );
+		if ( $value <= 0 || $user_id <= 0 ) {
+			return;
+		}
+		$keep = round( $value * self::refund_share( $order ), 2 );
+		$work = static function () use ( $user_id, $order_id, $keep ): void {
+			$order_id = (int) $order_id;
+			$taken    = round( -\Moksafopoi\Support\LedgerStore::credit_for_order_source( $user_id, $order_id, 'cashback_refund' ), 2 );
+			$restore  = round( $taken - min( $taken, $keep ), 2 );
+			if ( $restore <= 0 ) {
+				return;
 			}
-			self::take_back( (int) $order_id, $fraction );
+			$next = \Moksafopoi\Support\LedgerStore::count_ref_prefix( $user_id, 'cashback_refund', 'cashback_restore:' . $order_id . ':' ) + 1;
+			Ledger::record_once(
+				$user_id,
+				0,
+				'cashback_reverse',
+				'cashback_refund',
+				'cashback_restore:' . $order_id . ':' . $next,
+				array(
+					'amount_delta' => $restore,
+					'order_id'     => $order_id,
+					'note'         => __( 'Purchase cashback given back: the cancelled order is active again', 'moksa-points-for-woocommerce' ),
+				)
+			);
+		};
+		// The member stayed busy: nothing is written now; the settlement runs again later.
+		if ( \Moksafopoi\Support\UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
+			\Moksafopoi\Support\SettleRetry::later( array( self::class, 'on_status_changed' ), array( (int) $order_id, $from, $to ), array( $order->get_status() ) );
 		}
 	}
 
@@ -167,7 +231,7 @@ final class Module extends AbstractModule {
 	 * Take back cashback up to `fraction` of what the order earned, cumulatively: what was already taken
 	 * back is read from the ledger under the member's lock, so each refund books only the new part.
 	 */
-	private static function take_back( int $order_id, float $fraction ): void {
+	public static function take_back( int $order_id, float $fraction ): void {
 		$order = wc_get_order( $order_id );
 		if ( ! $order instanceof \WC_Order ) {
 			return;
@@ -192,7 +256,7 @@ final class Module extends AbstractModule {
 				0,
 				'cashback_reverse',
 				'cashback_refund',
-				'cashback_refund:' . $order_id . ':' . (int) round( $target * 100 ),
+				'cashback_refund:' . $order_id . ':' . (int) round( $target * 100 ) . self::round_suffix( $user_id, $order_id ),
 				array(
 					'amount_delta' => -$delta,
 					'order_id'     => $order_id,
@@ -200,8 +264,9 @@ final class Module extends AbstractModule {
 				)
 			);
 		};
+		// The member stayed busy: nothing is written now; the settlement runs again later.
 		if ( \Moksafopoi\Support\UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
-			$work();
+			\Moksafopoi\Support\SettleRetry::later( array( self::class, 'take_back' ), array( $order_id, $fraction ), array( $order->get_status() ) );
 		}
 	}
 }

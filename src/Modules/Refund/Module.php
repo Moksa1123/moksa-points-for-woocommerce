@@ -70,7 +70,9 @@ final class Module extends AbstractModule {
 	 * @param string $to
 	 */
 	public static function on_status_changed( $order_id, $from = '', $to = '' ): void {
-		if ( ! in_array( $from, array( 'cancelled', 'failed' ), true ) || ! in_array( $to, array( 'pending', 'on-hold', 'processing', 'completed' ), true ) ) {
+		// Given back once the order is paid for again (processing or completed), whichever way it got
+		// there; the ledger says what a cancellation took beyond what refunds keep.
+		if ( ! in_array( $to, array( 'processing', 'completed' ), true ) || $from === $to ) {
 			return;
 		}
 		$order = wc_get_order( (int) $order_id );
@@ -111,8 +113,9 @@ final class Module extends AbstractModule {
 				$order->save();
 			}
 		};
+		// The member stayed busy: nothing is written now; the settlement runs again later.
 		if ( \Moksafopoi\Support\UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
-			$work();
+			\Moksafopoi\Support\SettleRetry::later( array( self::class, 'on_status_changed' ), array( (int) $order_id, $from, $to ), array( $order->get_status() ) );
 		}
 	}
 
@@ -180,7 +183,8 @@ final class Module extends AbstractModule {
 	 * spent or transferred before the refund cannot escape the clawback. Successive partial
 	 * refunds each book only the newly-owed delta.
 	 */
-	private static function reverse_earned( int $order_id, float $fraction ): void {
+	public static function reverse_earned( int $order_id, float $fraction ): void {
+		$asked = $fraction; // As given, before the adjustment below; a retry starts from this again.
 		$order = wc_get_order( $order_id );
 		if ( ! $order instanceof \WC_Order ) {
 			return;
@@ -240,10 +244,9 @@ final class Module extends AbstractModule {
 			$order->save();
 		};
 
-		// If the lock stays busy, still claw back; the ref advancing with the target keeps a replay
-		// from booking twice.
+		// The member stayed busy: nothing is written now; the settlement runs again later.
 		if ( \Moksafopoi\Support\UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
-			$work();
+			\Moksafopoi\Support\SettleRetry::later( array( self::class, 'reverse_earned' ), array( $order_id, $asked ), array( $order->get_status() ) );
 		}
 	}
 

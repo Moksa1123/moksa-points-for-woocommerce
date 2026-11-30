@@ -30,7 +30,6 @@ final class Module extends AbstractModule {
 	public const META_CODE       = '_moksafopoi_ref_code';
 	private const META_REFERRED  = '_moksafopoi_referred_by';
 	private const META_REWARDED  = '_moksafopoi_referral_rewarded';
-	private const META_REVERSED  = '_moksafopoi_referral_reversed';
 	/** Why this friend's purchase earns no referral reward (same address, browser, e-mail or contact). */
 	private const META_FLAG      = '_moksafopoi_referral_flag';
 	private const SHORTCODE      = 'moksafopoi_referral';
@@ -68,6 +67,7 @@ final class Module extends AbstractModule {
 		// the referrer is a different user and is reversed here.
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'reverse_referrer' ) );
 		add_action( 'woocommerce_order_status_refunded', array( self::class, 'reverse_referrer' ) );
+		add_action( 'woocommerce_order_status_changed', array( self::class, 'on_status_changed' ), 10, 3 );
 		add_shortcode( self::SHORTCODE, array( self::class, 'render' ) );
 
 		// Sign-up reward for the referrer (pending until the friend's first order is past its return period).
@@ -75,9 +75,19 @@ final class Module extends AbstractModule {
 	}
 
 	/**
-	 * Reverse the referrer's referral reward for a cancelled/refunded order (idempotent via an order
-	 * marker). Books the full reversal even if it drives the referrer negative — a farmed reward tied
-	 * to a refunded order cannot be kept.
+	 * The referrer the order's reward was booked for: read from the ledger, so a later change of the
+	 * order's customer does not move the settlement to someone else (0 when the order earned none).
+	 */
+	private static function rewarded_referrer( \WC_Order $order ): int {
+		return LedgerStore::member_for_order_source( (int) $order->get_id(), 'referral' );
+	}
+
+	/**
+	 * Take back the referrer's reward for a cancelled or refunded order. Only the order that earned the
+	 * reward takes it back. Books the full reversal even if it drives the referrer negative — a reward
+	 * tied to a refunded order cannot be kept. What is still owed is read from the ledger under the
+	 * referrer's lock, so a reward given back when the order became active again is taken again by a
+	 * later cancellation, and a replay takes nothing.
 	 *
 	 * @param int $order_id
 	 */
@@ -86,39 +96,81 @@ final class Module extends AbstractModule {
 		if ( ! $order instanceof \WC_Order ) {
 			return;
 		}
-		if ( '1' === (string) $order->get_meta( self::META_REVERSED ) ) {
-			return; // already reversed.
-		}
-		$friend_id = (int) $order->get_customer_id();
-		$referrer  = $friend_id > 0 ? (int) get_user_meta( $friend_id, self::META_REFERRED, true ) : 0;
+		$referrer = self::rewarded_referrer( $order );
 		if ( $referrer <= 0 ) {
-			$order->update_meta_data( self::META_REVERSED, '1' );
-			$order->save();
 			return;
 		}
-
-		// Only the order that earned the reward takes it back; the friend's other orders do not.
-		$row = LedgerStore::row_for_ref( $referrer, 'referral', 'referral_' . $friend_id );
-		if ( null === $row || (int) $row['order_id'] !== (int) $order->get_id() ) {
-			return;
-		}
-		$granted = LedgerStore::granted_for_ref( $referrer, 'referral', 'referral_' . $friend_id );
-		if ( $granted > 0 ) {
+		$id   = (int) $order->get_id();
+		$work = static function () use ( $referrer, $id ): void {
+			$granted = LedgerStore::sum_for_order_source( $referrer, $id, 'referral' );
+			$taken   = -LedgerStore::sum_for_order_source( $referrer, $id, 'referral_reverse' );
+			if ( $granted - $taken <= 0 ) {
+				return;
+			}
+			$round = LedgerStore::count_ref_prefix( $referrer, 'referral_reverse', 'referral_restore:' . $id . ':' );
 			Ledger::record_once(
 				$referrer,
-				-$granted,
+				-( $granted - $taken ),
 				'earn_clawback',
 				'referral_reverse',
-				'referral_reverse:' . (int) $order_id . ':' . $friend_id,
+				'referral_reverse:' . $id . ( $round > 0 ? ':r' . $round : '' ),
 				array(
-					'order_id' => (int) $order_id,
+					'order_id' => $id,
 					'note'     => __( 'Claw back referral reward on refund', 'moksa-points-for-woocommerce' ),
-					'meta'     => array( 'friend_id' => $friend_id ),
 				)
 			);
+		};
+		// The referrer stayed busy: nothing is written now; the settlement runs again later.
+		if ( \Moksafopoi\Support\UserLock::with( $referrer, $work ) instanceof \WP_Error ) {
+			\Moksafopoi\Support\SettleRetry::later( array( self::class, 'reverse_referrer' ), array( $id ), array( $order->get_status() ) );
 		}
-		$order->update_meta_data( self::META_REVERSED, '1' );
-		$order->save();
+	}
+
+	/**
+	 * The rewarded order paid for again after a cancellation gives the referrer the reward back, unless
+	 * its money was refunded in full.
+	 *
+	 * @param int    $order_id
+	 * @param string $from
+	 * @param string $to
+	 */
+	public static function on_status_changed( $order_id, $from = '', $to = '' ): void {
+		// Given back once the order is paid for again (processing or completed), whichever way it got
+		// there; the ledger says what a cancellation took.
+		if ( ! in_array( $to, array( 'processing', 'completed' ), true ) || $from === $to ) {
+			return;
+		}
+		$order = wc_get_order( (int) $order_id );
+		if ( ! $order instanceof \WC_Order || \Moksafopoi\Support\RefundShare::fraction( $order ) >= 0.999 ) {
+			return;
+		}
+		$referrer = self::rewarded_referrer( $order );
+		if ( $referrer <= 0 ) {
+			return;
+		}
+		$id   = (int) $order->get_id();
+		$work = static function () use ( $referrer, $id ): void {
+			$taken = -LedgerStore::sum_for_order_source( $referrer, $id, 'referral_reverse' );
+			if ( $taken <= 0 ) {
+				return;
+			}
+			$next = LedgerStore::count_ref_prefix( $referrer, 'referral_reverse', 'referral_restore:' . $id . ':' ) + 1;
+			Ledger::record_once(
+				$referrer,
+				$taken,
+				'earn_clawback',
+				'referral_reverse',
+				'referral_restore:' . $id . ':' . $next,
+				array(
+					'order_id' => $id,
+					'note'     => __( 'Referral reward given back: the cancelled order is active again', 'moksa-points-for-woocommerce' ),
+				)
+			);
+		};
+		// The referrer stayed busy: nothing is written now; the settlement runs again later.
+		if ( \Moksafopoi\Support\UserLock::with( $referrer, $work ) instanceof \WP_Error ) {
+			\Moksafopoi\Support\SettleRetry::later( array( self::class, 'on_status_changed' ), array( $id, $from, $to ), array( $order->get_status() ) );
+		}
 	}
 
 	/* ------------------------------------------------------------------ code */

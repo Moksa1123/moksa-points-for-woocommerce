@@ -130,7 +130,10 @@ final class Module extends AbstractModule {
 
 		// Goods refunded before the points are paid (a shop that pays on completion) earn nothing. The
 		// share already refunded is kept on the order so later refunds claw back only their own part.
-		if ( array() !== $order->get_refunds() ) {
+		// Recorded only when the points are paid now: an order that already earned (it ran again on a
+		// later status) keeps the share from its first payment.
+		$paid_before = null !== \Moksafopoi\Support\LedgerStore::row_for_ref( $user_id, 'spend_rule', (string) $order->get_id() );
+		if ( ! $paid_before && array() !== $order->get_refunds() ) {
 			$order->update_meta_data( self::META_REFUNDED_AT_EARN, (string) ( \Moksafopoi\Support\RefundShare::goods_fraction( $order ) ?? \Moksafopoi\Support\RefundShare::fraction( $order ) ) );
 			$order->save();
 		}

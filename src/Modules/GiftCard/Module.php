@@ -84,7 +84,8 @@ final class Module extends AbstractModule {
 		// Reverse the top-up if the order is later cancelled / refunded (idempotent).
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'reverse_order' ) );
 		add_action( 'woocommerce_order_status_refunded', array( self::class, 'reverse_order' ) );
-		add_action( 'woocommerce_order_refunded', array( self::class, 'on_refunded' ), 20, 1 ); // After the earn claw-back, so the cap sees the balance it leaves.
+		add_action( 'woocommerce_order_refunded', array( self::class, 'on_refunded' ), 20, 1 );
+		add_action( 'woocommerce_order_status_changed', array( self::class, 'on_status_changed' ), 10, 3 ); // After the earn claw-back, so the cap sees the balance it leaves.
 	}
 
 	/* ------------------------------------------------------------------ admin product fields */
@@ -332,7 +333,7 @@ final class Module extends AbstractModule {
 	 * only the new part; a top-up that was already spent is taken back only as far as the balance
 	 * allows, and the shortfall is kept on the reversal row so the shop can see it.
 	 */
-	private static function settle( int $order_id, bool $all ): void {
+	public static function settle( int $order_id, bool $all ): void {
 		$order = wc_get_order( $order_id );
 		if ( ! $order instanceof \WC_Order ) {
 			return;
@@ -344,6 +345,25 @@ final class Module extends AbstractModule {
 		if ( $user_id <= 0 ) {
 			return;
 		}
+		$target = self::targets( $order, $user_id, $all );
+
+		$work = static function () use ( $user_id, $order_id, $target ): void {
+			self::take_back( $user_id, $order_id, true, round( $target['giftcard'], 2 ) );
+			self::take_back( $user_id, $order_id, false, (float) floor( $target['pointspack'] ) );
+		};
+		// The member stayed busy: nothing is written now; the settlement runs again later.
+		if ( UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
+			\Moksafopoi\Support\SettleRetry::later( array( self::class, 'settle' ), array( $order_id, $all ), array( $order->get_status() ) );
+		}
+	}
+
+	/**
+	 * What the order's gift-card and points-pack credits come to under its refunds so far (all of it when
+	 * $all), per lane.
+	 *
+	 * @return array{giftcard:float,pointspack:float}
+	 */
+	private static function targets( \WC_Order $order, int $user_id, bool $all ): array {
 		// Refunds by amount alone name no line; their share of the order total applies to every line.
 		$by_amount = 0.0;
 		$total     = (float) $order->get_total();
@@ -352,6 +372,9 @@ final class Module extends AbstractModule {
 				$by_amount += abs( (float) $refund->get_amount() ) / $total;
 			}
 		}
+
+		// All the money given back: everything comes back, however the refunds were entered.
+		$all = $all || \Moksafopoi\Support\RefundShare::fraction( $order ) >= 0.999;
 
 		$target = array(
 			'giftcard'   => 0.0,
@@ -362,7 +385,7 @@ final class Module extends AbstractModule {
 				continue;
 			}
 			foreach ( array( 'giftcard', 'pointspack' ) as $source ) {
-				$row = LedgerStore::row_for_ref( $user_id, $source, $source . ':' . $order_id . ':' . (int) $item_id );
+				$row = LedgerStore::row_for_ref( $user_id, $source, $source . ':' . (int) $order->get_id() . ':' . (int) $item_id );
 				if ( null === $row ) {
 					continue;
 				}
@@ -374,20 +397,79 @@ final class Module extends AbstractModule {
 					$ordered  = max( 1, (int) $item->get_quantity() );
 					$units    = is_array( $meta ) && isset( $meta['units'] ) ? max( 1, (int) $meta['units'] ) : $ordered;
 					$returned = abs( (int) $order->get_qty_refunded_for_item( (int) $item_id ) ) - ( $ordered - $units );
-					$part     = min( 1.0, max( 0, $returned ) / $units + $by_amount );
+					// A line refunded by amount without a quantity counts by its share of the line's total.
+					// Money refunded on units left out of the credit does not count against it.
+					$line     = (float) $item->get_total() * $units / $ordered;
+					$before   = (float) $item->get_total() * ( $ordered - $units ) / $ordered;
+					$by_line  = $line > 0 ? max( 0.0, abs( (float) $order->get_total_refunded_for_item( (int) $item_id ) ) - $before ) / $line : 0.0;
+					$part     = min( 1.0, max( max( 0, $returned ) / $units, $by_line ) + $by_amount );
 				}
 				$target[ $source ] += max( 0.0, $granted ) * $part;
 			}
 		}
 
-		// If the lock stays busy, still take back; the reference advancing with the target keeps a
-		// replay from booking twice.
-		$work = static function () use ( $user_id, $order_id, $target ): void {
-			self::take_back( $user_id, $order_id, true, round( $target['giftcard'], 2 ) );
-			self::take_back( $user_id, $order_id, false, (float) floor( $target['pointspack'] ) );
+		return $target;
+	}
+
+	/** Reference suffix for the current round of an order made active again ('' before that). */
+	private static function round_suffix( int $user_id, int $order_id, string $source ): string {
+		$round = LedgerStore::count_ref_prefix( $user_id, $source . '_refund', $source . '_restore:' . $order_id . ':' );
+		return $round > 0 ? ':r' . $round : '';
+	}
+
+	/**
+	 * A cancelled order made active again gets back the gift-card credit and pack points its
+	 * cancellation took; what its refunds took stays taken. A later cancellation takes them again.
+	 *
+	 * @param int    $order_id
+	 * @param string $from
+	 * @param string $to
+	 */
+	public static function on_status_changed( $order_id, $from = '', $to = '' ): void {
+		// Given back once the order is paid for again (processing or completed), whichever way it got
+		// there; the ledger says what a cancellation took beyond what refunds keep.
+		if ( ! in_array( $to, array( 'processing', 'completed' ), true ) || $from === $to ) {
+			return;
+		}
+		$order = wc_get_order( (int) $order_id );
+		if ( ! $order instanceof \WC_Order || '1' !== (string) $order->get_meta( self::ORDER_MARK ) ) {
+			return;
+		}
+		$user_id = OrderMember::of( $order, array( 'giftcard', 'pointspack' ) );
+		if ( $user_id <= 0 ) {
+			return;
+		}
+		$keep = self::targets( $order, $user_id, false );
+		$work = static function () use ( $user_id, $order_id, $keep ): void {
+			$id = (int) $order_id;
+			foreach ( array( 'giftcard', 'pointspack' ) as $source ) {
+				$taken   = 'giftcard' === $source
+					? -LedgerStore::credit_for_order_source( $user_id, $id, 'giftcard_refund' )
+					: (float) -LedgerStore::sum_for_order_source( $user_id, $id, 'pointspack_refund' );
+				$restore = 'giftcard' === $source ? round( $taken - min( $taken, $keep[ $source ] ), 2 ) : (float) floor( $taken - min( $taken, $keep[ $source ] ) );
+				if ( $restore <= 0 ) {
+					continue;
+				}
+				$next = LedgerStore::count_ref_prefix( $user_id, $source . '_refund', $source . '_restore:' . $id . ':' ) + 1;
+				Ledger::record_once(
+					$user_id,
+					'giftcard' === $source ? 0 : (int) $restore,
+					'giftcard' === $source ? 'giftcard_reverse' : 'topup_reverse',
+					$source . '_refund',
+					$source . '_restore:' . $id . ':' . $next,
+					array_merge(
+						'giftcard' === $source ? array( 'amount_delta' => $restore ) : array(),
+						array(
+							'order_id' => $id,
+							'note'     => __( 'Given back: the cancelled order is active again', 'moksa-points-for-woocommerce' ),
+						)
+					)
+				);
+			}
 		};
+		// The member stayed busy: nothing is written now; the settlement runs again later.
 		if ( UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
-			$work();
+			\Moksafopoi\Support\SettleRetry::later( array( self::class, 'on_status_changed' ), array( (int) $order_id, $from, $to ), array( $order->get_status() ) );
 		}
 	}
 
@@ -419,7 +501,7 @@ final class Module extends AbstractModule {
 				0,
 				'giftcard_reverse',
 				'giftcard_refund',
-				'giftcard_refund:' . $order_id . ':t' . $key,
+				'giftcard_refund:' . $order_id . ':t' . $key . self::round_suffix( $user_id, $order_id, 'giftcard' ),
 				array(
 					'amount_delta' => -$taken,
 					'order_id'     => $order_id,
@@ -434,7 +516,7 @@ final class Module extends AbstractModule {
 			- (int) $taken,
 			'topup_reverse',
 			'pointspack_refund',
-			'pointspack_refund:' . $order_id . ':t' . $key,
+			'pointspack_refund:' . $order_id . ':t' . $key . self::round_suffix( $user_id, $order_id, 'pointspack' ),
 			array(
 				'order_id' => $order_id,
 				'note'     => __( 'Points pack purchase reversal', 'moksa-points-for-woocommerce' ),

@@ -79,8 +79,9 @@ final class Service {
 				)
 			);
 		};
+		// The member stayed busy: nothing is written now; the settlement runs again later.
 		if ( UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
-			$work();
+			\Moksafopoi\Support\SettleRetry::later( array( self::class, 'on_status_changed' ), array( (int) $order_id, $from, $to ), array( $order->get_status() ) );
 		}
 	}
 
@@ -124,8 +125,9 @@ final class Service {
 				)
 			);
 		};
+		// The member stayed busy: nothing is written now; the settlement runs again later.
 		if ( UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
-			$work();
+			\Moksafopoi\Support\SettleRetry::later( array( self::class, 'give_back_for_order' ), array( (int) $order_id ), array( $order->get_status() ) );
 		}
 	}
 

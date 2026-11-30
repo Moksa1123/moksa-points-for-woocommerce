@@ -102,6 +102,9 @@ final class Plugin {
 		// Always-on: personal-data export / erasure and the suggested privacy-policy text.
 		Support\Privacy::register();
 
+		// Always-on: order settlements that could not take the member lock run again later.
+		Support\SettleRetry::register();
+
 		// Always-on: importing from a previous points plugin (admin tool + its background steps).
 		Support\Migration\LegacyJob::register();
 		Support\Migration\ImportScreen::register();
