@@ -69,8 +69,9 @@ Ledger::record_once( $buyer, 0, 'redeem', 'wallet', 'gc-spend', array( 'amount_d
 t_eq( 'after spending', 300.0, Api::get_balance( $buyer ) );
 $cod->update_status( 'cancelled' );
 t_eq( 'reversal capped at balance, not negative', 0.0, Api::get_balance( $buyer ) );
-$rev = \Moksafopoi\Support\LedgerStore::row_for_ref( $buyer, 'giftcard_refund', 'giftcard_refund:' . $cod->get_id() . ':' . array_key_first( $cod->get_items() ) );
-t_ok( 'reversal row records shortfall', null !== $rev );
+$rev = \Moksafopoi\Support\LedgerStore::row_for_ref( $buyer, 'giftcard_refund', 'giftcard_refund:' . $cod->get_id() . ':t100000' );
+$rev_meta = null !== $rev ? json_decode( (string) $rev['meta'], true ) : null;
+t_ok( 'reversal row records shortfall', is_array( $rev_meta ) && 700.0 === round( (float) ( $rev_meta['shortfall'] ?? 0 ), 2 ), $rev );
 
 // points pack reversal capped
 $pack = t_product( array( 'price' => '100' ), array( '_moksafopoi_pointspack' => 'yes', '_moksafopoi_pointspack_points' => 500 ) );

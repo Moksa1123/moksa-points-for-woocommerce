@@ -119,7 +119,7 @@ final class LedgerBrowser {
 		}
 
 		echo '<td>';
-		if ( 0 !== $points && ! str_starts_with( (string) $row['source_ref'], 'reversal_' ) ) {
+		if ( 0 !== $points && 0 === $order_id && ! str_starts_with( (string) $row['source_ref'], 'reversal_' ) ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline" '
 				. 'onsubmit="return confirm(' . esc_attr( (string) wp_json_encode( __( 'Reverse this record? A new equal-and-opposite record will be written.', 'moksa-points-for-woocommerce' ) ) ) . ');">';
 			echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">';
@@ -331,7 +331,7 @@ final class LedgerBrowser {
 	 */
 	public static function handle_export(): void {
 		if ( ! current_user_can( self::CAP ) ) {
-			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ) );
+			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( self::EXPORT_ACTION );
 
@@ -382,7 +382,7 @@ final class LedgerBrowser {
 	 */
 	public static function handle_reverse(): void {
 		if ( ! current_user_can( self::CAP ) ) {
-			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ) );
+			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( self::NONCE );
 
@@ -394,6 +394,11 @@ final class LedgerBrowser {
 		}
 		if ( str_starts_with( (string) $row['source_ref'], 'reversal_' ) ) {
 			self::redirect_with( 'isreversal' ); // A reversal row itself may not be reversed again.
+		}
+		if ( (int) ( $row['order_id'] ?? 0 ) > 0 ) {
+			// The order's own cancel and refund hooks settle these rows; a reversal here would be
+			// settled a second time by them.
+			self::redirect_with( 'isorder' );
 		}
 
 		$uid    = (int) $row['user_id'];
@@ -418,7 +423,12 @@ final class LedgerBrowser {
 				__( 'Reversal record #%d', 'moksa-points-for-woocommerce' ),
 				(int) $row['id']
 			),
-			'reversal_' . (int) $row['id']
+			'reversal_' . (int) $row['id'],
+			// Reversing earned points lowers the tier basis too; giving spent points back does not raise it.
+			array(
+				'takes_back_earned' => $target < 0 && 'earn' === (string) ( $row['type'] ?? '' ),
+				'is_refund'         => $target > 0,
+			)
 		);
 
 		$flags = array(
@@ -457,6 +467,7 @@ final class LedgerBrowser {
 			'busy'         => array( 'error', __( 'The reversal could not be saved right now; nothing was changed. Please try again.', 'moksa-points-for-woocommerce' ) ),
 			'norow'        => array( 'error', __( 'No reversible record found.', 'moksa-points-for-woocommerce' ) ),
 			'isreversal'   => array( 'error', __( 'A reversal record itself cannot be reversed again.', 'moksa-points-for-woocommerce' ) ),
+			'isorder'      => array( 'error', __( 'This record belongs to an order. Cancel or refund the order instead, or use a manual adjustment.', 'moksa-points-for-woocommerce' ) ),
 		);
 		if ( ! isset( $map[ $flag ] ) ) {
 			return;

@@ -45,6 +45,8 @@ final class Module extends AbstractModule {
 		add_action( 'woocommerce_single_product_summary', array( self::class, 'render_button' ), 35 );
 		add_action( 'admin_post_' . self::ACTION, array( self::class, 'handle' ) );
 		add_action( 'admin_post_nopriv_' . self::ACTION, array( self::class, 'handle_guest' ) );
+		// Orders bought with points give the points back when cancelled or refunded.
+		\Moksafopoi\Modules\Redeem\Service::register_order_hooks();
 	}
 
 	/* ------------------------------------------------------------------ admin */

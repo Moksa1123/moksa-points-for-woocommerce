@@ -12,6 +12,7 @@ use Moksafopoi\Modules\Ledger\Ledger;
 use Moksafopoi\Support\EarnThrottle;
 use Moksafopoi\Support\RefCodeIndex;
 use Moksafopoi\Support\Schema;
+use Moksafopoi\Support\ReferralGuard;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,6 +31,8 @@ final class Module extends AbstractModule {
 	private const META_REFERRED  = '_moksafopoi_referred_by';
 	private const META_REWARDED  = '_moksafopoi_referral_rewarded';
 	private const META_REVERSED  = '_moksafopoi_referral_reversed';
+	/** Why this friend's purchase earns no referral reward (same address, browser, e-mail or contact). */
+	private const META_FLAG      = '_moksafopoi_referral_flag';
 	private const SHORTCODE      = 'moksafopoi_referral';
 
 	public function slug(): string {
@@ -54,6 +57,8 @@ final class Module extends AbstractModule {
 	}
 
 	public function boot(): void {
+		// Remembers members' addresses and browsers, which the referral checks compare against.
+		ReferralGuard::register();
 		add_action( 'init', array( self::class, 'maybe_set_cookie' ) );
 		add_action( 'user_register', array( self::class, 'on_register' ), 20, 1 );
 		add_action( 'woocommerce_order_status_processing', array( self::class, 'on_order_paid' ) );
@@ -62,7 +67,7 @@ final class Module extends AbstractModule {
 		// friend-side reward carries order_id + the order's customer, so the Refund module claws it;
 		// the referrer is a different user and is reversed here.
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'reverse_referrer' ) );
-		add_action( 'woocommerce_order_refunded', array( self::class, 'reverse_referrer' ) );
+		add_action( 'woocommerce_order_status_refunded', array( self::class, 'reverse_referrer' ) );
 		add_shortcode( self::SHORTCODE, array( self::class, 'render' ) );
 
 		// Sign-up reward for the referrer (pending until the friend's first order is past its return period).
@@ -92,6 +97,11 @@ final class Module extends AbstractModule {
 			return;
 		}
 
+		// Only the order that earned the reward takes it back; the friend's other orders do not.
+		$row = LedgerStore::row_for_ref( $referrer, 'referral', 'referral_' . $friend_id );
+		if ( null === $row || (int) $row['order_id'] !== (int) $order->get_id() ) {
+			return;
+		}
 		$granted = LedgerStore::granted_for_ref( $referrer, 'referral', 'referral_' . $friend_id );
 		if ( $granted > 0 ) {
 			Ledger::record_once(
@@ -196,6 +206,11 @@ final class Module extends AbstractModule {
 			return; // already bound.
 		}
 		update_user_meta( $user_id, self::META_REFERRED, $referrer );
+		// Checked now, while the request still carries the new member's address and browser.
+		$problem = ReferralGuard::registration_problem( $user_id, $referrer );
+		if ( '' !== $problem ) {
+			update_user_meta( $user_id, self::META_FLAG, $problem );
+		}
 	}
 
 	/* ------------------------------------------------------------------ reward */
@@ -228,6 +243,38 @@ final class Module extends AbstractModule {
 		// cannot make a near-zero order "qualify".
 		$min = (float) get_option( 'moksafopoi_referral_min_order', 0 );
 		if ( $min > 0 && (float) $order->get_total() < $min ) {
+			return;
+		}
+
+		// The same checks as the sign-up reward: a friend who registered from the referrer's address or
+		// browser, with a throwaway e-mail, or who orders with the referrer's own contact details earns
+		// neither side anything.
+		$problem = (string) get_user_meta( $friend_id, self::META_FLAG, true );
+		if ( '' === $problem ) {
+			// The e-mail checks need no request, so they also cover accounts not made through sign-up.
+			$friend   = get_userdata( $friend_id );
+			$ref_user = get_userdata( $referrer );
+			$email    = $friend instanceof \WP_User ? (string) $friend->user_email : '';
+			if ( '' !== $email && ReferralGuard::disposable( $email ) ) {
+				$problem = 'disposable_email';
+			} elseif ( '' !== $email && $ref_user instanceof \WP_User && ReferralGuard::normalise_email( $email ) === ReferralGuard::normalise_email( (string) $ref_user->user_email ) ) {
+				$problem = 'same_email';
+			} else {
+				$problem = ReferralGuard::order_problem( $order, $referrer );
+			}
+			if ( '' !== $problem ) {
+				update_user_meta( $friend_id, self::META_FLAG, $problem );
+			}
+		}
+		if ( '' !== $problem ) {
+			$order->add_order_note(
+				sprintf(
+					/* translators: %s: short reason code. */
+					__( 'No referral reward for this purchase (%s).', 'moksa-points-for-woocommerce' ),
+					$problem
+				)
+			);
+			update_user_meta( $friend_id, self::META_REWARDED, 'rejected' );
 			return;
 		}
 

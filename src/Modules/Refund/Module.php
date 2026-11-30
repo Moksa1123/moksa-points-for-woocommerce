@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Moksafopoi\Modules\Refund;
 
+use Moksafopoi\Support\OrderMember;
 use Moksafopoi\Support\LedgerStore;
 use Moksafopoi\Api;
 use Moksafopoi\Modules\AbstractModule;
@@ -56,7 +57,74 @@ final class Module extends AbstractModule {
 		// woocommerce_order_status_refunded hook is not used because it does not fire on a PARTIAL refund.
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'clawback' ) );
 		add_action( 'woocommerce_order_refunded', array( self::class, 'on_refunded' ), 10, 2 );
+		add_action( 'woocommerce_order_status_changed', array( self::class, 'on_status_changed' ), 10, 3 );
 		\Moksafopoi\Support\ExternalOrders::init();
+	}
+
+	/**
+	 * A cancelled order put back to an active status gets back the points its cancellation took; a
+	 * later cancellation takes them again.
+	 *
+	 * @param int    $order_id
+	 * @param string $from
+	 * @param string $to
+	 */
+	public static function on_status_changed( $order_id, $from = '', $to = '' ): void {
+		if ( ! in_array( $from, array( 'cancelled', 'failed' ), true ) || ! in_array( $to, array( 'pending', 'on-hold', 'processing', 'completed' ), true ) ) {
+			return;
+		}
+		$order = wc_get_order( (int) $order_id );
+		if ( ! $order instanceof \WC_Order ) {
+			return;
+		}
+		$user_id = OrderMember::of( $order, array( 'spend_rule', 'first_order', 'coupon_redeemed', 'earn_clawback' ) );
+		if ( $user_id <= 0 ) {
+			return;
+		}
+		$work = static function () use ( $order, $user_id ): void {
+			$order_id = (int) $order->get_id();
+			$clawed   = -LedgerStore::sum_for_order_source( $user_id, $order_id, 'earn_clawback' );
+			// What the order's refunds took stays taken; only the cancellation's part comes back.
+			$keep    = min( $clawed, self::refunds_take( $order, self::earned_points( $order_id, $user_id ) ) );
+			$restore = $clawed - $keep;
+			if ( $restore <= 0 ) {
+				return;
+			}
+			$round = self::rounds( $user_id, $order_id ) + 1;
+			// The points come back with the expiry they were earned with.
+			$earned_row = LedgerStore::row_for_ref( $user_id, 'spend_rule', (string) $order_id );
+			$ok         = Ledger::record_once(
+				$user_id,
+				$restore,
+				'earn_clawback',
+				'earn_clawback',
+				'earn_restore:' . $order_id . ':' . $round,
+				array(
+					'order_id'   => $order_id,
+					'note'       => __( 'Points given back: the cancelled order is active again', 'moksa-points-for-woocommerce' ),
+					'expires_at' => null !== $earned_row && ! empty( $earned_row['expires_at'] ) ? (string) $earned_row['expires_at'] : null,
+				)
+			);
+			if ( $ok ) {
+				$order->update_meta_data( self::CLAWED_META, (string) $keep );
+				$order->delete_meta_data( self::ORDER_MARK );
+				$order->save();
+			}
+		};
+		if ( \Moksafopoi\Support\UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
+			$work();
+		}
+	}
+
+	/** How many times a cancelled order was made active again, from the ledger. */
+	private static function rounds( int $user_id, int $order_id ): int {
+		return LedgerStore::count_ref_prefix( $user_id, 'earn_clawback', 'earn_restore:' . $order_id . ':' );
+	}
+
+	/** Reference suffix for the current round of an order that was made active again ('' before that). */
+	private static function round_suffix( int $user_id, int $order_id ): string {
+		$round = self::rounds( $user_id, $order_id );
+		return $round > 0 ? ':r' . $round : '';
 	}
 
 	/** Cancellation: claw back the full earned points (no refund object exists). */
@@ -78,9 +146,32 @@ final class Module extends AbstractModule {
 		if ( ! $order instanceof \WC_Order || ! \Moksafopoi\Support\ExternalOrders::claws_back( $order ) ) {
 			return;
 		}
-		$total    = (float) $order->get_total();
-		$fraction = $total > 0 ? ( (float) $order->get_total_refunded() / $total ) : 1.0;
-		self::reverse_earned( (int) $order_id, $fraction );
+		self::reverse_earned( (int) $order_id, self::refund_fraction( $order ) );
+	}
+
+	/**
+	 * Share of the order refunded so far, on the basis points are earned on: goods, unless the shop
+	 * adds shipping or tax to the earn base. A refund that names product lines is measured on the
+	 * goods; otherwise on the order total.
+	 */
+	private static function refund_fraction( \WC_Order $order ): float {
+		$goods_only = 'yes' !== get_option( 'moksafopoi_earn_include_shipping', 'no' ) && 'yes' !== get_option( 'moksafopoi_earn_include_tax', 'no' );
+		$fraction   = $goods_only ? \Moksafopoi\Support\RefundShare::goods_fraction( $order ) : null;
+		if ( null === $fraction ) {
+			$total    = (float) $order->get_total();
+			$fraction = $total > 0 ? ( (float) $order->get_total_refunded() / $total ) : ( array() === $order->get_refunds() ? 0.0 : 1.0 );
+		}
+		return max( 0.0, min( 1.0, $fraction ) );
+	}
+
+	/** Points the order's refunds (not its cancellation) take back, given what it earned. */
+	private static function refunds_take( \WC_Order $order, int $earned ): int {
+		$fraction = self::refund_fraction( $order );
+		$before   = (float) $order->get_meta( \Moksafopoi\Modules\SpendRules\Module::META_REFUNDED_AT_EARN );
+		if ( $before > 0 && $before < 1 && $fraction < 1 ) {
+			$fraction = max( 0.0, ( $fraction - $before ) / ( 1 - $before ) );
+		}
+		return (int) round( $earned * $fraction );
 	}
 
 	/**
@@ -94,7 +185,7 @@ final class Module extends AbstractModule {
 		if ( ! $order instanceof \WC_Order ) {
 			return;
 		}
-		$user_id = (int) $order->get_customer_id();
+		$user_id = OrderMember::of( $order, array( 'spend_rule', 'first_order', 'coupon_redeemed', 'earn_clawback' ) );
 		if ( $user_id <= 0 ) {
 			return;
 		}
@@ -106,34 +197,54 @@ final class Module extends AbstractModule {
 		}
 
 		$fraction = max( 0.0, min( 1.0, $fraction ) );
+		// Points paid after part of the order was refunded already left that part out: only what was
+		// refunded since counts, as a share of what was left.
+		$before = (float) $order->get_meta( \Moksafopoi\Modules\SpendRules\Module::META_REFUNDED_AT_EARN );
+		if ( $before > 0 && $before < 1 && $fraction < 1 ) {
+			$fraction = max( 0.0, ( $fraction - $before ) / ( 1 - $before ) );
+		}
 		$target   = (int) round( $earned * $fraction ); // cumulative points that should be clawed by now.
-		$already  = (int) $order->get_meta( self::CLAWED_META );
-		$delta    = $target - $already;
-		if ( $delta <= 0 ) {
-			return; // replay / earlier partial already covered this — idempotent no-op.
-		}
 
-		Ledger::record_once(
-			$user_id,
-			-$delta,
-			'earn_clawback',
-			'earn_clawback',
-			'earn_clawback:' . $order_id . ':' . $target, // ref advances with the cumulative target so each new partial books once.
-			array(
-				'order_id' => $order_id,
-				'note'     => __( 'Claw back points earned on purchase', 'moksa-points-for-woocommerce' ),
-				'meta'     => array(
-					'earned' => $earned,
-					'fraction' => $fraction,
-				),
-			)
-		);
+		// Read what was already clawed from the ledger under the member's lock, so two refunds of the
+		// same order processed at once cannot both see "nothing clawed yet".
+		$work = static function () use ( $order, $order_id, $user_id, $earned, $fraction, $target ): void {
+			$already = max(
+				-LedgerStore::sum_for_order_source( $user_id, $order_id, 'earn_clawback' ),
+				(int) $order->get_meta( self::CLAWED_META )
+			);
+			$delta   = $target - $already;
+			if ( $delta <= 0 ) {
+				return; // replay / earlier partial already covered this — idempotent no-op.
+			}
 
-		$order->update_meta_data( self::CLAWED_META, (string) $target );
-		if ( $target >= $earned ) {
-			$order->update_meta_data( self::ORDER_MARK, '1' );
+			Ledger::record_once(
+				$user_id,
+				-$delta,
+				'earn_clawback',
+				'earn_clawback',
+				'earn_clawback:' . $order_id . ':' . $target . self::round_suffix( $user_id, $order_id ), // ref advances with the cumulative target so each new partial books once.
+				array(
+					'order_id' => $order_id,
+					'note'     => __( 'Claw back points earned on purchase', 'moksa-points-for-woocommerce' ),
+					'meta'     => array(
+						'earned'   => $earned,
+						'fraction' => $fraction,
+					),
+				)
+			);
+
+			$order->update_meta_data( self::CLAWED_META, (string) $target );
+			if ( $target >= $earned ) {
+				$order->update_meta_data( self::ORDER_MARK, '1' );
+			}
+			$order->save();
+		};
+
+		// If the lock stays busy, still claw back; the ref advancing with the target keeps a replay
+		// from booking twice.
+		if ( \Moksafopoi\Support\UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
+			$work();
 		}
-		$order->save();
 	}
 
 	/**

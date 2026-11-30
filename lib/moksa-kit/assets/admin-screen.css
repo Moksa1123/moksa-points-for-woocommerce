@@ -1,0 +1,103 @@
+/* Moksa Kit — settings screen states. Colours come from the --moksa-* tokens. */
+
+/* The save row stays in view while the page scrolls. */
+form[data-moksa-ready] .mowp-save {
+	position: sticky;
+	bottom: 0;
+	z-index: 5;
+	margin-left: calc(-1 * var(--moksa-space-4, 16px));
+	margin-right: calc(-1 * var(--moksa-space-4, 16px));
+	padding: var(--moksa-space-3, 12px) var(--moksa-space-4, 16px);
+	background: var(--moksa-surface, #fff);
+	box-shadow: 0 -6px 12px -8px rgba(15, 23, 42, .18);
+}
+
+form[data-moksa-ready] .mowp-save .button-hero {
+	min-height: 40px;
+	padding: 0 24px;
+	font-size: 14px;
+	line-height: 38px;
+}
+
+.moksa-screen__status.is-saved {
+	color: var(--moksa-success, #1a7f37);
+}
+
+.moksa-screen__status {
+	margin-left: var(--moksa-space-3, 12px);
+	color: var(--moksa-warning, #8a6d1f);
+	font-size: var(--moksa-font-size-m, 13px);
+	vertical-align: middle;
+}
+
+form[data-moksa-ready] .moksa-is-dirty {
+	position: relative;
+	box-shadow: inset 3px 0 0 var(--moksa-accent, #f97316);
+}
+
+form.moksa-is-saving [type="submit"] {
+	cursor: progress;
+}
+
+.moksa-has-error {
+	box-shadow: inset 3px 0 0 var(--moksa-danger, #b32d2e);
+}
+
+.moksa-field-error {
+	margin: var(--moksa-space-1, 4px) 0 0;
+	color: var(--moksa-danger, #b32d2e);
+	font-size: var(--moksa-font-size-s, 12px);
+}
+
+.moksa-toast {
+	position: fixed;
+	/* Above the bottom-right corner, where the Moksa AI launcher sits. */
+	right: var(--moksa-space-5, 24px);
+	bottom: 88px;
+	z-index: 100000;
+	max-width: 420px;
+	padding: var(--moksa-space-3, 12px) var(--moksa-space-4, 16px);
+	border-radius: var(--moksa-radius-m, 8px);
+	box-shadow: var(--moksa-shadow-2, 0 8px 24px rgba(15, 23, 42, .12));
+	background: var(--moksa-surface, #fff);
+	color: var(--moksa-text, #0f172a);
+	border-left: 4px solid var(--moksa-success, #1a7f37);
+	font-size: var(--moksa-font-size-m, 13px);
+	line-height: var(--moksa-line, 1.5);
+	transition: opacity var(--moksa-duration, 150ms) ease;
+}
+
+.moksa-toast[hidden] {
+	display: none;
+}
+
+.moksa-toast--error {
+	border-left-color: var(--moksa-danger, #b32d2e);
+}
+
+.moksa-toast .button {
+	margin-left: var(--moksa-space-2, 8px);
+}
+
+.moksa-conflict {
+	margin: var(--moksa-space-4, 16px) 0;
+	padding: var(--moksa-space-4, 16px);
+	border: 1px solid var(--moksa-warning, #8a6d1f);
+	border-radius: var(--moksa-radius-m, 8px);
+	background: var(--moksa-warning-soft, #fef9e7);
+	color: var(--moksa-text, #0f172a);
+}
+
+.moksa-conflict h3 {
+	margin: 0 0 var(--moksa-space-2, 8px);
+	font-size: var(--moksa-font-size-l, 15px);
+}
+
+.moksa-conflict ul {
+	margin: var(--moksa-space-2, 8px) 0 var(--moksa-space-3, 12px) var(--moksa-space-4, 16px);
+	list-style: disc;
+}
+
+.moksa-conflict .button {
+	margin-right: var(--moksa-space-2, 8px);
+}

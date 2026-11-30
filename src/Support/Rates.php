@@ -141,6 +141,18 @@ final class Rates {
 		update_option( self::OPTION, array() === $clean ? '' : (string) wp_json_encode( $clean ) );
 	}
 
+	/** An amount in the order's currency, in the base currency (store credit is held in the base currency). */
+	public static function to_base( float $amount, $order = null ): float {
+		return $amount * self::exchange_rate( self::currency( $order ) );
+	}
+
+	/** Is the currency in play the shop's base currency? Store credit is held in the base currency. */
+	public static function is_base_currency( $order = null ): bool {
+		$base = strtoupper( (string) get_option( 'woocommerce_currency', '' ) );
+		$now  = self::currency( $order );
+		return '' === $base || '' === $now || $base === $now;
+	}
+
 	/** The currency in play: the order's own currency when we have one, otherwise the shop's current. */
 	public static function currency( $order = null ): string {
 		if ( $order instanceof \WC_Order ) {

@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Moksafopoi\Modules\Cashback;
 
+use Moksafopoi\Support\OrderMember;
 use Moksafopoi\Modules\AbstractModule;
 use Moksafopoi\Modules\Ledger\Ledger;
 
@@ -23,6 +24,8 @@ defined( 'ABSPATH' ) || exit;
 final class Module extends AbstractModule {
 
 	private const ORDER_MARK = '_moksafopoi_cashback_credited';
+	/** Share of the order already refunded when the cashback was paid (0..1). */
+	private const REFUNDED_BEFORE = '_moksafopoi_cashback_refunded_before';
 
 	public function slug(): string {
 		return 'cashback';
@@ -50,6 +53,7 @@ final class Module extends AbstractModule {
 		add_action( 'woocommerce_order_status_processing', array( self::class, 'credit_order' ) );
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'reverse_order' ) );
 		add_action( 'woocommerce_order_status_refunded', array( self::class, 'reverse_order' ) );
+		add_action( 'woocommerce_order_refunded', array( self::class, 'on_refunded' ), 10, 1 );
 	}
 
 	/* ------------------------------------------------------------------ config */
@@ -86,7 +90,8 @@ final class Module extends AbstractModule {
 		// reflects coupon discounts and the negative store-credit/points cart fee, so an order paid
 		// with credit/points or a heavy coupon does not mint cashback on money that was never spent.
 		// Capped at the product subtotal so shipping/tax can't inflate it above merchandise value.
-		$paid  = max( 0.0, (float) $order->get_total() );
+		// Money already refunded before the cashback is paid earns none.
+		$paid  = max( 0.0, (float) $order->get_total() - (float) $order->get_total_refunded() );
 		$basis = min( $paid, (float) $order->get_subtotal() );
 		if ( $basis < self::min_spend() ) {
 			return 0.0;
@@ -129,12 +134,40 @@ final class Module extends AbstractModule {
 		);
 		if ( $ok ) {
 			$order->update_meta_data( self::ORDER_MARK, (string) $value );
+			$order->update_meta_data( self::REFUNDED_BEFORE, (string) \Moksafopoi\Support\RefundShare::fraction( $order ) );
 			$order->save();
 		}
 	}
 
-	/** @param int $order_id */
+	/** Cancelled or fully refunded: take back all of the cashback. */
 	public static function reverse_order( int $order_id ): void {
+		self::take_back( (int) $order_id, 1.0 );
+	}
+
+	/**
+	 * Partial refund: take back the same share of the cashback.
+	 *
+	 * @param int $order_id
+	 */
+	public static function on_refunded( $order_id ): void {
+		$order = wc_get_order( (int) $order_id );
+		if ( $order instanceof \WC_Order ) {
+			// Cashback paid after part of the order was refunded already left that part out: only what
+			// was refunded since counts, as a share of what was left.
+			$fraction = \Moksafopoi\Support\RefundShare::fraction( $order );
+			$before   = (float) $order->get_meta( self::REFUNDED_BEFORE );
+			if ( $before > 0 && $before < 1 ) {
+				$fraction = max( 0.0, ( $fraction - $before ) / ( 1 - $before ) );
+			}
+			self::take_back( (int) $order_id, $fraction );
+		}
+	}
+
+	/**
+	 * Take back cashback up to `fraction` of what the order earned, cumulatively: what was already taken
+	 * back is read from the ledger under the member's lock, so each refund books only the new part.
+	 */
+	private static function take_back( int $order_id, float $fraction ): void {
 		$order = wc_get_order( $order_id );
 		if ( ! $order instanceof \WC_Order ) {
 			return;
@@ -143,21 +176,32 @@ final class Module extends AbstractModule {
 		if ( $value <= 0 ) {
 			return; // nothing credited.
 		}
-		$user_id = (int) $order->get_customer_id();
+		$user_id = OrderMember::of( $order, array( 'cashback' ) );
 		if ( $user_id <= 0 ) {
 			return;
 		}
-		Ledger::record_once(
-			$user_id,
-			0,
-			'cashback_reverse',
-			'cashback_refund',
-			'cashback_refund:' . $order_id,
-			array(
-				'amount_delta' => -$value,
-				'order_id'     => $order_id,
-				'note'         => __( 'Purchase cashback store credit reversal', 'moksa-points-for-woocommerce' ),
-			)
-		);
+		$target = round( $value * max( 0.0, min( 1.0, $fraction ) ), 2 );
+		$work   = static function () use ( $user_id, $order_id, $target ): void {
+			$already = round( -\Moksafopoi\Support\LedgerStore::credit_for_order_source( $user_id, $order_id, 'cashback_refund' ), 2 );
+			$delta   = round( $target - $already, 2 );
+			if ( $delta <= 0 ) {
+				return;
+			}
+			Ledger::record_once(
+				$user_id,
+				0,
+				'cashback_reverse',
+				'cashback_refund',
+				'cashback_refund:' . $order_id . ':' . (int) round( $target * 100 ),
+				array(
+					'amount_delta' => -$delta,
+					'order_id'     => $order_id,
+					'note'         => __( 'Purchase cashback store credit reversal', 'moksa-points-for-woocommerce' ),
+				)
+			);
+		};
+		if ( \Moksafopoi\Support\UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
+			$work();
+		}
 	}
 }

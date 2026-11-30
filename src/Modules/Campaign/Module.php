@@ -51,7 +51,7 @@ final class Module extends AbstractModule {
 	public function boot(): void {
 		// Boost earned points while a campaign is live. Stacks (multiplies) with the existing
 		// tier/role/spend factors, clamped ≤ MAX so the combined product can never explode.
-		add_filter( 'moksafopoi_earn_multiplier', array( self::class, 'apply_earn_multiplier' ), 20 );
+		add_filter( 'moksafopoi_earn_multiplier', array( self::class, 'apply_earn_multiplier' ), 20, 3 );
 
 		if ( is_admin() ) {
 			add_action( 'admin_menu', array( $this, 'register_menu' ), 20 );
@@ -71,12 +71,18 @@ final class Module extends AbstractModule {
 	 * by its points_mult, clamped to the shared ceiling so a campaign × tier × role × spend product
 	 * can never run away.
 	 *
+	 * The campaign is the one live when the order was placed, not when its points are paid: an order
+	 * paid by bank transfer or at a store after the campaign ends keeps the campaign it was placed in.
+	 *
 	 * @param float $multiplier The multiplier accumulated so far by earlier filters.
+	 * @param int   $user_id    The member.
+	 * @param mixed $order      The order the points are for, when there is one.
 	 */
-	public static function apply_earn_multiplier( $multiplier ): float {
+	public static function apply_earn_multiplier( $multiplier, $user_id = 0, $order = null ): float {
 		$multiplier = is_numeric( $multiplier ) ? (float) $multiplier : 1.0;
 
-		$campaign = Campaigns::active();
+		$placed   = $order instanceof \WC_Order ? $order->get_date_created() : null;
+		$campaign = Campaigns::active( $placed instanceof \WC_DateTime ? $placed->getTimestamp() : null );
 		if ( null === $campaign ) {
 			return $multiplier;
 		}

@@ -34,6 +34,10 @@ final class SettingsScreen {
 	public const NONCE  = 'moksafopoi_settings';
 	public const ACTION = 'moksafopoi_save_settings';
 
+	/** admin-ajax actions (and their nonce actions) for content fetched on request. */
+	public const AJAX_PART  = 'moksafopoi_tools_part';
+	public const AJAX_TERMS = 'moksafopoi_term_options';
+
 	/** Default tab a group lands in when it declares no 'tab' key. */
 	private const DEFAULT_TAB = 'general';
 
@@ -1183,7 +1187,7 @@ final class SettingsScreen {
 
 	public static function handle(): void {
 		if ( ! current_user_can( self::CAP ) ) {
-			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ) );
+			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( self::NONCE );
 
@@ -1239,7 +1243,9 @@ final class SettingsScreen {
 							update_option( $id, '', false );
 							break;
 						}
-						$raw = isset( $_POST[ $id ] ) ? trim( sanitize_text_field( wp_unslash( (string) $_POST[ $id ] ) ) ) : '';
+						// Keys and tokens are stored exactly as typed (no tag or percent-sequence stripping);
+						// only control characters and surrounding whitespace are dropped.
+						$raw = isset( $_POST[ $id ] ) ? trim( (string) filter_var( wp_unslash( (string) $_POST[ $id ] ), FILTER_UNSAFE_RAW, FILTER_FLAG_STRIP_LOW ) ) : '';
 						if ( '' !== $raw ) {
 							update_option( $id, $raw, false );
 						}
@@ -1499,22 +1505,13 @@ final class SettingsScreen {
 			if ( '' !== $desc ) {
 				echo '<span class="mowp-field__desc">' . esc_html( $desc ) . '</span>';
 			}
-			echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $id ) . '[]" multiple class="wc-enhanced-select" style="width:100%;max-width:640px" '
+			// Only the chosen terms are printed; the full list is fetched the first time the picker opens
+			// (see enqueue_admin), so a shop with thousands of categories does not pay for it on every load.
+			echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $id ) . '[]" multiple class="wc-enhanced-select moksafopoi-term-select" style="width:100%;max-width:640px" '
+				. 'data-taxonomy="' . esc_attr( $tax ) . '" '
 				. 'data-placeholder="' . esc_attr__( 'Select categories (multiple allowed)…', 'moksa-points-for-woocommerce' ) . '">';
-			$terms = get_terms(
-				array(
-					'taxonomy' => $tax,
-					'hide_empty' => false,
-				)
-			);
-			if ( ! is_wp_error( $terms ) ) {
-				foreach ( $terms as $term ) {
-					if ( ! $term instanceof \WP_Term ) {
-						continue;
-					}
-					$is_sel = in_array( (string) $term->term_id, $sel, true ) || in_array( $term->slug, $sel, true );
-					echo '<option value="' . esc_attr( (string) $term->term_id ) . '"' . ( $is_sel ? ' selected' : '' ) . '>' . esc_html( $term->name ) . '</option>';
-				}
+			foreach ( array() === $sel ? array() : self::terms( $tax, array_values( $sel ) ) as $term ) {
+				echo '<option value="' . esc_attr( (string) $term->term_id ) . '" selected>' . esc_html( $term->name ) . '</option>';
 			}
 			echo '</select>';
 			echo '</div>';
@@ -2061,7 +2058,7 @@ final class SettingsScreen {
 	 */
 	public static function handle_export(): void {
 		if ( ! current_user_can( self::CAP ) ) {
-			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ) );
+			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( 'moksafopoi_export_settings' );
 
@@ -2146,7 +2143,7 @@ final class SettingsScreen {
 		$result['dry_run'] = $dry_run;
 
 		set_transient( self::balance_report_key(), $result, 5 * MINUTE_IN_SECONDS );
-		wp_safe_redirect( add_query_arg( 'moksafopoi_balance_import', $dry_run ? 'preview' : 'done', self::page_url( 'tools' ) ) );
+		wp_safe_redirect( RedirectNotice::url( array( 'moksafopoi_balance_import' => $dry_run ? 'preview' : 'done' ), self::page_url( 'tools' ) ) );
 		exit;
 	}
 
@@ -2262,7 +2259,13 @@ final class SettingsScreen {
 			. esc_html__( 'Every row is booked once per batch code, so re-uploading the same file with the same batch code adds nothing a second time. Always run the preview first — it reports exactly what would happen and writes nothing.', 'moksa-points-for-woocommerce' )
 			. '</p>';
 
-		self::render_balance_report();
+		// Right after an upload the report is the answer to what was just done, so it shows at once;
+		// otherwise it is fetched only when asked for.
+		if ( null !== RedirectNotice::get( 'moksafopoi_balance_import' ) ) {
+			self::render_balance_report();
+		} else {
+			self::render_lazy_part( 'balance_report', __( 'Show the last import report', 'moksa-points-for-woocommerce' ) );
+		}
 
 		echo '<div class="mowp-field">';
 		echo '<label class="mowp-field__label" for="moksafopoi_balance_batch">' . esc_html__( 'Batch code', 'moksa-points-for-woocommerce' ) . '</label>';
@@ -2289,11 +2292,15 @@ final class SettingsScreen {
 		if ( 'yes' !== get_option( 'moksafopoi_webhooks_enabled', 'no' ) ) {
 			return;
 		}
-		$log = \Moksafopoi\Modules\Webhooks\Module::recent_log();
-
 		echo '<section class="mowp-section-card"><div class="mowp-section-card__head"><span class="mowp-section-card__title">'
 			. esc_html__( 'Webhook deliveries', 'moksa-points-for-woocommerce' ) . '</span><span class="mowp-section-card__chev" aria-hidden="true"></span></div><div class="mowp-section-card__body">';
+		self::render_lazy_part( 'webhook_log', __( 'Show recent deliveries', 'moksa-points-for-woocommerce' ) );
+		echo '</div></section>';
+	}
 
+	/** The recent webhook deliveries table (loaded on request). */
+	private static function render_webhook_log(): void {
+		$log = \Moksafopoi\Modules\Webhooks\Module::recent_log();
 		if ( array() === $log ) {
 			echo '<p class="mowp-section-card__desc">' . esc_html__( 'Nothing delivered yet.', 'moksa-points-for-woocommerce' ) . '</p>';
 		} else {
@@ -2313,7 +2320,6 @@ final class SettingsScreen {
 			}
 			echo '</tbody></table></div>';
 		}
-		echo '</div></section>';
 	}
 
 	/**
@@ -2366,12 +2372,17 @@ final class SettingsScreen {
 		if ( 'yes' !== get_option( 'moksafopoi_mcp_enabled', 'no' ) ) {
 			return;
 		}
-		$rows  = \Moksafopoi\Mcp\Provider::recent_calls( 50 );
-		$older = \Moksafopoi\Mcp\CallGuard::recent();
-
 		echo '<section class="mowp-section-card"><div class="mowp-section-card__head"><span class="mowp-section-card__title">'
 			. esc_html__( 'External AI (MCP) call log', 'moksa-points-for-woocommerce' ) . '</span><span class="mowp-section-card__chev" aria-hidden="true"></span></div><div class="mowp-section-card__body">';
 		echo '<p class="mowp-section-card__desc">' . esc_html__( 'Only a fingerprint of what was sent is kept, never the content.', 'moksa-points-for-woocommerce' ) . '</p>';
+		self::render_lazy_part( 'mcp_log', __( 'Show recent calls', 'moksa-points-for-woocommerce' ) );
+		echo '</div></section>';
+	}
+
+	/** The MCP call tables (loaded on request). */
+	private static function render_mcp_log(): void {
+		$rows  = \Moksafopoi\Mcp\Provider::recent_calls( 50 );
+		$older = \Moksafopoi\Mcp\CallGuard::recent();
 
 		if ( array() === $rows ) {
 			echo '<p class="mowp-section-card__desc">' . esc_html__( 'No external tool calls yet.', 'moksa-points-for-woocommerce' ) . '</p>';
@@ -2412,13 +2423,13 @@ final class SettingsScreen {
 			}
 			echo '</tbody></table></div>';
 		}
-		echo '</div></section>';
 	}
 
-	/** Render (and consume) the last CSV import report. */
+	/** Render (and consume) the last CSV import report; says so when there is none. */
 	private static function render_balance_report(): void {
 		$report = get_transient( self::balance_report_key() );
 		if ( ! is_array( $report ) ) {
+			echo '<p class="mowp-section-card__desc">' . esc_html__( 'No import report. A report is kept for 5 minutes after an upload.', 'moksa-points-for-woocommerce' ) . '</p>';
 			return;
 		}
 		delete_transient( self::balance_report_key() );
@@ -2486,9 +2497,15 @@ final class SettingsScreen {
 		self::render_mcp_audit_card();
 		self::render_retention_card();
 
-		$log = SettingsAudit::recent( 50 );
 		echo '<section class="mowp-section-card"><div class="mowp-section-card__head"><span class="mowp-section-card__title">'
 			. esc_html__( 'Settings change log', 'moksa-points-for-woocommerce' ) . '</span><span class="mowp-section-card__chev" aria-hidden="true"></span></div><div class="mowp-section-card__body">';
+		self::render_lazy_part( 'settings_log', __( 'Show recent changes', 'moksa-points-for-woocommerce' ) );
+		echo '</div></section>';
+	}
+
+	/** The recent settings changes table (loaded on request). */
+	private static function render_settings_log(): void {
+		$log = SettingsAudit::recent( 50 );
 		if ( array() === $log ) {
 			echo '<p class="mowp-section-card__desc">' . esc_html__( 'There is no change log yet.', 'moksa-points-for-woocommerce' ) . '</p>';
 		} else {
@@ -2508,7 +2525,118 @@ final class SettingsScreen {
 			}
 			echo '</tbody></table></div>';
 		}
-		echo '</div></section>';
+	}
+
+	/**
+	 * A closed disclosure whose content is fetched only when it is opened, so the logs and reports
+	 * behind it are neither queried nor in the page until asked for.
+	 *
+	 * @param string $part  One of the parts {@see ajax_tools_part()} serves.
+	 * @param string $label The summary text.
+	 */
+	private static function render_lazy_part( string $part, string $label ): void {
+		echo '<details class="moksafopoi-lazy" data-part="' . esc_attr( $part ) . '" style="padding:6px 22px 14px">'
+			. '<summary class="button button-secondary">' . esc_html( $label ) . '</summary>'
+			. '<div class="moksafopoi-lazy__body" aria-live="polite" style="margin-top:10px"></div></details>';
+	}
+
+	/** admin-ajax: one tools-page part, rendered on request. */
+	public static function ajax_tools_part(): void {
+		check_ajax_referer( self::AJAX_PART, 'nonce' );
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_send_json_error( null, 403 );
+		}
+		$part  = isset( $_POST['part'] ) ? sanitize_key( wp_unslash( (string) $_POST['part'] ) ) : '';
+		$parts = array(
+			'balance_report' => array( self::class, 'render_balance_report' ),
+			'webhook_log'    => array( self::class, 'render_webhook_log' ),
+			'mcp_log'        => array( self::class, 'render_mcp_log' ),
+			'settings_log'   => array( self::class, 'render_settings_log' ),
+		);
+		if ( ! isset( $parts[ $part ] ) ) {
+			wp_send_json_error( null, 400 );
+		}
+		ob_start();
+		call_user_func( $parts[ $part ] );
+		wp_send_json_success( array( 'html' => (string) ob_get_clean() ) );
+	}
+
+	/**
+	 * admin-ajax: every term of a taxonomy a term picker on this screen uses, as id + name, fetched the
+	 * first time the picker is opened.
+	 */
+	public static function ajax_term_options(): void {
+		check_ajax_referer( self::AJAX_TERMS, 'nonce' );
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_send_json_error( null, 403 );
+		}
+		$taxonomy = isset( $_POST['taxonomy'] ) ? sanitize_key( wp_unslash( (string) $_POST['taxonomy'] ) ) : '';
+		$allowed  = array();
+		foreach ( self::groups() as $group ) {
+			foreach ( (array) ( $group['fields'] ?? array() ) as $field ) {
+				if ( 'term_select' === (string) ( $field['type'] ?? '' ) ) {
+					$allowed[] = (string) ( $field['taxonomy'] ?? 'product_cat' );
+				}
+			}
+		}
+		if ( ! in_array( $taxonomy, $allowed, true ) ) {
+			wp_send_json_error( null, 400 );
+		}
+		$out = array();
+		foreach ( self::terms( $taxonomy ) as $term ) {
+			$out[] = array(
+				'id'   => (string) $term->term_id,
+				'text' => $term->name,
+			);
+		}
+		wp_send_json_success( $out );
+	}
+
+	/**
+	 * Terms of a taxonomy, queried once per request.
+	 *
+	 * @param string           $taxonomy
+	 * @param array<int,mixed> $only     Term ids or slugs to limit to; empty = every term.
+	 * @return array<int,\WP_Term>
+	 */
+	private static function terms( string $taxonomy, array $only = array() ): array {
+		static $cache = array();
+		$key = $taxonomy . '|' . implode( ',', $only );
+		if ( isset( $cache[ $key ] ) ) {
+			return $cache[ $key ];
+		}
+		$queries = array();
+		if ( array() === $only ) {
+			$queries[] = array();
+		} else {
+			$ids   = array_values( array_filter( array_map( 'absint', array_filter( $only, 'is_numeric' ) ) ) );
+			$slugs = array_values( array_filter( array_map( 'strval', $only ), static fn( string $v ): bool => '' !== $v && ! is_numeric( $v ) ) );
+			if ( array() !== $ids ) {
+				$queries[] = array( 'include' => $ids );
+			}
+			if ( array() !== $slugs ) {
+				$queries[] = array( 'slug' => $slugs );
+			}
+		}
+		$out = array();
+		foreach ( $queries as $extra ) {
+			$found = get_terms(
+				array_merge(
+					array(
+						'taxonomy'   => $taxonomy,
+						'hide_empty' => false,
+					),
+					$extra
+				)
+			);
+			foreach ( is_wp_error( $found ) ? array() : (array) $found as $term ) {
+				if ( $term instanceof \WP_Term ) {
+					$out[ $term->term_id ] = $term;
+				}
+			}
+		}
+		$cache[ $key ] = array_values( $out );
+		return $cache[ $key ];
 	}
 
 	public static function enqueue_admin( string $hook = '' ): void {
@@ -2526,6 +2654,42 @@ final class SettingsScreen {
 		// .wc-enhanced-select in the DOM on ready, so no custom init is needed.
 		wp_enqueue_script( 'wc-enhanced-select' );
 		wp_enqueue_style( 'woocommerce_admin_styles' );
+
+		// Content fetched on request: tools-page logs and reports when their disclosure is opened, and the
+		// full term list the first time a term picker opens.
+		$lazy = array(
+			'ajax'    => admin_url( 'admin-ajax.php' ),
+			'part'    => array(
+				'action' => self::AJAX_PART,
+				'nonce'  => wp_create_nonce( self::AJAX_PART ),
+			),
+			'terms'   => array(
+				'action' => self::AJAX_TERMS,
+				'nonce'  => wp_create_nonce( self::AJAX_TERMS ),
+			),
+			'loading' => __( 'Loading…', 'moksa-points-for-woocommerce' ),
+			'failed'  => __( 'Could not load this. Close and open it again to retry.', 'moksa-points-for-woocommerce' ),
+		);
+		wp_add_inline_script(
+			'moksafopoi-settings-ui',
+			'(function(){var C=' . wp_json_encode( $lazy ) . ';'
+			. 'function post(data){var b=new URLSearchParams();Object.keys(data).forEach(function(k){b.append(k,data[k]);});'
+			. 'return fetch(C.ajax,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:b.toString()}).then(function(r){return r.json();});}'
+			. 'function r(f){if(document.readyState!=="loading"){f();}else{document.addEventListener("DOMContentLoaded",f);}}r(function(){'
+			. 'document.querySelectorAll("details.moksafopoi-lazy").forEach(function(d){var body=d.querySelector(".moksafopoi-lazy__body");'
+			. 'd.addEventListener("toggle",function(){if(!d.open||d.getAttribute("data-state")==="loaded"||d.getAttribute("data-state")==="loading"){return;}'
+			. 'd.setAttribute("data-state","loading");body.textContent=C.loading;'
+			. 'post({action:C.part.action,nonce:C.part.nonce,part:d.getAttribute("data-part")}).then(function(j){if(j&&j.success){body.innerHTML=j.data.html;d.setAttribute("data-state","loaded");}else{throw new Error("x");}})'
+			. '.catch(function(){body.textContent=C.failed;d.setAttribute("data-state","");});});});'
+			. 'if(!window.jQuery){return;}var $=window.jQuery;'
+			. '$(document).on("select2:opening",".moksafopoi-term-select",function(e){var sel=this;if(sel.getAttribute("data-loaded")==="1"){return;}e.preventDefault();if(sel.getAttribute("data-loaded")==="0"){return;}sel.setAttribute("data-loaded","0");'
+			. 'post({action:C.terms.action,nonce:C.terms.nonce,taxonomy:sel.getAttribute("data-taxonomy")}).then(function(j){if(!j||!j.success){throw new Error("x");}'
+			. 'var have={};Array.prototype.forEach.call(sel.options,function(o){have[o.value]=1;});'
+			. 'j.data.forEach(function(t){if(!have[t.id]){var o=document.createElement("option");o.value=t.id;o.textContent=t.text;sel.appendChild(o);}});'
+			. 'sel.setAttribute("data-loaded","1");$(sel).trigger("change.select2").select2("open");})'
+			. '.catch(function(){sel.removeAttribute("data-loaded");});});'
+			. '});})();'
+		);
 
 		// Tier and badge pictures: the media window only lists images; the chosen id is checked again on save.
 		if ( current_user_can( 'upload_files' ) ) {

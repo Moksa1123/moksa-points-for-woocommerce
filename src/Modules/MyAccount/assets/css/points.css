@@ -1,210 +1,948 @@
 /*
- * "我的點數" account-page styles. Parallel to moforcoupon's coupon-cards.css —
- * shares the same border-radius / spacing / shadow tokens so the two plugins'
- * account pages feel like one platform.
+ * My Account "My points" page and the [moksafopoi_mall] storefront.
+ *
+ * Built to sit inside any theme: type, link and button styles come from the theme, surfaces and
+ * borders are tints of the theme's own text colour, and every colour is a custom property a theme
+ * can override on .moksafopoi-account or .moksafopoi-mall. Directions use logical properties so a
+ * right-to-left site lays out mirrored.
+ *
+ * Page order: the summary (what the member has), the tabs (what they can do), then one panel at a
+ * time. Inside a panel, item tiles are the only bordered boxes; blocks are separated by space and a
+ * small heading, so the page reads as a few groups instead of a stack of equal cards.
  */
 
-.moforpoints-card {
-	border: 1px solid #e5e7eb;
-	border-radius: 10px;
-	background: #fff;
-	box-shadow: 0 1px 3px rgba( 0, 0, 0, 0.06 );
-	padding: 18px 16px;
-	margin: 16px 0 24px;
+.moksafopoi-account,
+.moksafopoi-mall {
+	/* Tints of the theme's text colour, so light and dark themes both work. */
+	--moksafopoi-border: color-mix( in srgb, currentColor 13%, transparent );
+	--moksafopoi-border-strong: color-mix( in srgb, currentColor 28%, transparent );
+	--moksafopoi-surface: color-mix( in srgb, currentColor 4%, transparent );
+	--moksafopoi-surface-strong: color-mix( in srgb, currentColor 8%, transparent );
+	--moksafopoi-muted: color-mix( in srgb, currentColor 68%, transparent );
+	/* The member's tier colour when there is one (set inline on the wrapper). */
+	--moksafopoi-accent: currentColor;
+	--moksafopoi-up: #1a7f37;
+	--moksafopoi-down: #b32d2e;
+	--moksafopoi-warn-bg: #fff8e5;
+	--moksafopoi-warn-fg: #6b4b00;
+	--moksafopoi-warn-border: #f0c33c;
+	--moksafopoi-radius: 12px;
+	--moksafopoi-radius-sm: 8px;
+	--moksafopoi-gap: 1.5rem;
+	--moksafopoi-small: 0.875em;
 }
 
-.moforpoints-card--hero {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 24px;
-	background: linear-gradient( 135deg, #f8fafc 0%, #eef2ff 100% );
-}
-
-.moforpoints-card__metric {
+.moksafopoi-account {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
-	min-width: 140px;
+	gap: var( --moksafopoi-gap );
+	line-height: 1.5;
 }
 
-.moforpoints-card__metric-label {
-	font-size: 13px;
-	color: #6b7280;
+.moksafopoi-account > *,
+.moksafopoi-panel > * {
+	margin-block: 0;
 }
 
-.moforpoints-card__metric-value {
-	font-size: 28px;
-	font-weight: 700;
-	color: #111827;
-	font-variant-numeric: tabular-nums;
+.moksafopoi-account :focus-visible,
+.moksafopoi-mall :focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
 }
 
-.moforpoints-ratio {
-	border: 1px solid #e5e7eb;
-	border-radius: 10px;
-	background: #f9fafb;
-	padding: 12px 18px;
-	margin: 0 0 24px;
-}
-
-.moforpoints-ratio__title {
-	margin: 4px 0 8px;
-	font-size: 15px;
-}
-
-.moforpoints-ratio__list {
-	margin: 0;
-	padding-left: 18px;
-	color: #374151;
-	font-size: 14px;
-	line-height: 1.8;
-}
-
-.moforpoints-history__title {
-	margin: 8px 0 12px;
-	font-size: 16px;
-}
-
-.moforpoints-history__empty {
-	padding: 16px;
-	color: #666;
-	font-style: italic;
-}
-
-.moforpoints-history.shop_table {
-	width: 100%;
-	border-collapse: collapse;
-}
-
-.moforpoints-history th,
-.moforpoints-history td {
-	padding: 10px 8px;
-	border-bottom: 1px solid #f0f0f0;
-	text-align: left;
-	font-size: 14px;
-}
-
-.moforpoints-history__delta {
-	font-variant-numeric: tabular-nums;
-	font-weight: 600;
-}
-
-.moforpoints-history__delta--up {
-	color: #059669;
-}
-
-.moforpoints-history__delta--down {
-	color: #b3261e;
-}
-
-.moforpoints-history__nav {
-	display: flex;
-	gap: 8px;
-	margin-top: 16px;
-}
-
-.moforpoints-history__nav .button {
+.moksafopoi-account .button {
+	min-height: 44px;
+	box-sizing: border-box;
 	text-decoration: none;
 }
 
-@media (max-width: 480px) {
-	.moforpoints-card--hero {
-		gap: 16px;
-	}
-
-	.moforpoints-card__metric-value {
-		font-size: 24px;
-	}
+/* Hidden but still read out. */
+.moksafopoi-account.is-tabbed .moksafopoi-panel__title,
+.moksafopoi-account.is-tabbed .moksafopoi-history__title {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect( 0 0 0 0 );
+	white-space: nowrap;
+	border: 0;
 }
 
-/* 點數商城 [moforpoints_mall] storefront grid. */
-.moforpoints-mall {
-	margin: 16px 0 24px;
+/* ------------------------------------------------------------ summary tiles */
+
+.moksafopoi-account .moksafopoi-summary__title {
+	margin: 0 0 0.75rem;
+	font-size: 1.25em;
+	line-height: 1.3;
 }
 
-.moforpoints-mall__head {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 8px;
-	margin-bottom: 12px;
-}
-
-.moforpoints-mall__title {
-	margin: 0;
-	font-size: 18px;
-}
-
-.moforpoints-mall__balance {
-	margin: 0;
-	color: #6b7280;
-	font-size: 14px;
-}
-
-.moforpoints-mall__grid {
+/* Points first and widest, then the smaller figures; the tier tile takes a full row for its bar. */
+.moksafopoi-stats {
 	display: grid;
-	grid-template-columns: repeat( var( --moforpoints-mall-cols, 3 ), minmax( 0, 1fr ) );
-	gap: 16px;
+	grid-template-columns: repeat( 4, minmax( 0, 1fr ) );
+	gap: 0.75rem;
 }
 
-.moforpoints-mall__card {
+.moksafopoi-stat {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
-	border: 1px solid #e5e7eb;
-	border-radius: 10px;
-	background: #fff;
-	box-shadow: 0 1px 3px rgba( 0, 0, 0, 0.06 );
-	padding: 16px;
+	justify-content: center;
+	gap: 0.2rem;
+	min-width: 0;
+	padding: 1rem 1.1rem;
+	border-radius: var( --moksafopoi-radius );
+	background: var( --moksafopoi-surface-strong );
 }
 
-.moforpoints-mall__card.is-disabled {
-	opacity: 0.6;
+.moksafopoi-stat--points {
+	grid-column: span 2;
 }
 
-.moforpoints-mall__card-label {
-	font-size: 15px;
+/* Two small tiles beside the points tile: points, credit, rank fill the row. With only store credit,
+   it takes both remaining columns. */
+.moksafopoi-stat--points + .moksafopoi-stat:nth-child( 2 ):nth-last-child( 1 ),
+.moksafopoi-stat--points + .moksafopoi-stat:nth-child( 2 ):nth-last-child( 2 ):has( + .moksafopoi-stat--tier ) {
+	grid-column: span 2;
+}
+
+/* Tier name on the start side, the bar to the next tier beside it. */
+.moksafopoi-stat--tier {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax( 7rem, auto ) minmax( 0, 1fr );
+	align-items: center;
+	gap: 0.5rem 2rem;
+	grid-column: 1 / -1;
+	overflow: hidden;
+	padding-block: 0.85rem;
+	padding-inline-start: 1.35rem;
+}
+
+.moksafopoi-stat__main {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+	min-width: 0;
+}
+
+.moksafopoi-stat--tier .moksafopoi-progress {
+	margin: 0;
+}
+
+.moksafopoi-stat--tier::before {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	width: 4px;
+	background: var( --moksafopoi-accent );
+}
+
+.moksafopoi-stat__label {
+	color: var( --moksafopoi-muted );
+	font-size: var( --moksafopoi-small );
+}
+
+.moksafopoi-stat__value {
+	font-size: 1.375em;
 	font-weight: 700;
-	color: #111827;
-}
-
-.moforpoints-mall__card-kind {
-	font-size: 12px;
-	color: #6b7280;
-}
-
-.moforpoints-mall__card-cost {
-	font-size: 20px;
-	font-weight: 700;
-	color: #4338ca;
+	line-height: 1.2;
 	font-variant-numeric: tabular-nums;
-	margin-top: auto;
+	overflow-wrap: anywhere;
 }
 
-.moforpoints-mall__card .button,
-.moforpoints-mall__login {
+.moksafopoi-stat--points .moksafopoi-stat__value {
+	font-size: 2.25em;
+	line-height: 1.1;
+	letter-spacing: -0.01em;
+}
+
+.moksafopoi-stat__hint {
+	color: var( --moksafopoi-muted );
+	font-size: var( --moksafopoi-small );
+}
+
+.moksafopoi-stat__tier {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	font-size: 1.125em;
+}
+
+.moksafopoi-stat__dot {
+	flex: none;
+	width: 0.7em;
+	height: 0.7em;
+	border-radius: 50%;
+	background: var( --moksafopoi-accent );
+}
+
+.moksafopoi-stat__img {
+	flex: none;
+	width: 1.6em;
+	height: 1.6em;
+	object-fit: contain;
+	border-radius: 4px;
+}
+
+.moksafopoi-progress {
+	margin-block-start: 0.5rem;
+}
+
+.moksafopoi-progress__text {
+	margin: 0 0 0.4rem;
+	font-size: var( --moksafopoi-small );
+}
+
+.moksafopoi-progress__bar {
+	height: 8px;
+	border-radius: 999px;
+	background: var( --moksafopoi-border );
+	overflow: hidden;
+}
+
+.moksafopoi-progress__fill {
+	display: block;
+	min-width: 8px;
+	height: 100%;
+	border-radius: inherit;
+	background: var( --moksafopoi-accent );
+}
+
+.moksafopoi-alert {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.6rem;
+	margin: 0.75rem 0 0;
+	padding: 0.6rem 0.9rem;
+	border: 1px solid var( --moksafopoi-warn-border );
+	border-radius: var( --moksafopoi-radius-sm );
+	background: var( --moksafopoi-warn-bg );
+	color: var( --moksafopoi-warn-fg );
+	font-size: var( --moksafopoi-small );
+}
+
+.moksafopoi-alert::before {
+	content: "";
+	flex: none;
+	width: 1.1em;
+	height: 1.1em;
+	margin-block-start: 0.15em;
+	background: currentColor;
+	-webkit-mask: url( "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E" ) center / contain no-repeat;
+	mask: url( "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E" ) center / contain no-repeat;
+}
+
+/* ------------------------------------------------------------ tabs */
+
+.moksafopoi-tabs {
+	display: flex;
+	gap: 0.25rem;
+	margin-block-end: calc( var( --moksafopoi-gap ) * -0.5 );
+	overflow-x: auto;
+	scrollbar-width: none;
+	border-block-end: 1px solid var( --moksafopoi-border );
+}
+
+.moksafopoi-tabs[hidden] {
+	display: none;
+}
+
+.moksafopoi-tabs::-webkit-scrollbar {
+	display: none;
+}
+
+/* Narrow screens: two rows of two, so no tab is cut off at the edge. */
+@media ( max-width: 600px ) {
+	.moksafopoi-tabs:not( [hidden] ) {
+		display: grid;
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+		overflow-x: visible;
+	}
+
+	.moksafopoi-account .moksafopoi-tabs__tab {
+		padding-inline: 0.5rem;
+		white-space: normal;
+		text-align: center;
+	}
+}
+
+.moksafopoi-account .moksafopoi-tabs__tab {
+	flex: none;
+	min-height: 44px;
+	margin: 0 0 -1px;
+	padding: 0.5rem 1rem;
+	border: 0;
+	border-block-end: 2px solid transparent;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: var( --moksafopoi-muted );
+	font: inherit;
+	font-weight: 600;
+	line-height: 1.3;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.moksafopoi-account .moksafopoi-tabs__tab:hover {
+	color: inherit;
+}
+
+.moksafopoi-account .moksafopoi-tabs__tab[aria-selected="true"] {
+	border-block-end-color: currentColor;
+	color: inherit;
+}
+
+.moksafopoi-account .moksafopoi-tabs__tab:focus {
+	outline: 0;
+}
+
+.moksafopoi-account .moksafopoi-tabs__tab:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
+	border-radius: 6px;
+}
+
+/* ------------------------------------------------------------ panels and the blocks inside them */
+
+.moksafopoi-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+}
+
+.moksafopoi-panel[hidden] {
+	display: none;
+}
+
+/* One heading style for the panel title (without tabs) and every block heading inside a panel,
+   whichever module printed it. */
+.moksafopoi-account .moksafopoi-panel__title {
+	margin: 0 0 -1rem;
+	font-size: 1.25em;
+	line-height: 1.3;
+}
+
+.moksafopoi-account .moksafopoi-panel h3:not( .moksafopoi-panel__title ) {
+	margin: 0 0 0.75rem;
+	font-size: 1em;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+/* Blocks from other modules: drop their own outer boxes and margins, the panel spaces them. */
+.moksafopoi-account .moksafopoi-panel > *:not( .moksafopoi-panel__title ),
+.moksafopoi-account .moksafopoi-panel .moksafopoi-tier,
+.moksafopoi-account .moksafopoi-panel .moksafopoi-tier[style] {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+
+/* ------------------------------------------------------------ use points: rewards + code */
+
+.moksafopoi-rewards,
+.moksafopoi-mall__grid {
+	display: grid;
+	grid-template-columns: repeat( auto-fill, minmax( 12rem, 1fr ) );
+	gap: 1rem;
+}
+
+.moksafopoi-mall__grid {
+	grid-template-columns: repeat( var( --moksafopoi-mall-cols, 3 ), minmax( 0, 1fr ) );
+}
+
+/* The cost sits under the name; the button is pushed to the bottom so buttons line up across a row. */
+.moksafopoi-reward,
+.moksafopoi-mall__card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	min-width: 0;
+	padding: 1rem;
+	border: 1px solid var( --moksafopoi-border );
+	border-radius: var( --moksafopoi-radius );
+}
+
+.moksafopoi-reward__kind,
+.moksafopoi-mall__card-kind {
+	align-self: flex-start;
+	padding: 0.1em 0.6em;
+	border-radius: 999px;
+	background: var( --moksafopoi-surface-strong );
+	color: var( --moksafopoi-muted );
+	font-size: 0.75em;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+}
+
+.moksafopoi-reward__label,
+.moksafopoi-mall__card-label {
+	font-weight: 600;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+.moksafopoi-reward__cost,
+.moksafopoi-mall__card-cost {
+	padding-block-start: 0.25rem;
+	font-size: 1.125em;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.moksafopoi-reward__need {
+	color: var( --moksafopoi-muted );
+	font-size: 0.8125em;
+}
+
+.moksafopoi-reward form,
+.moksafopoi-mall__card form {
+	margin: auto 0 0;
+	padding-block-start: 0.6rem;
+}
+
+.moksafopoi-reward .button,
+.moksafopoi-mall__card .button,
+.moksafopoi-mall__login {
+	display: block;
 	width: 100%;
+	min-height: 44px;
+	box-sizing: border-box;
 	text-align: center;
 	text-decoration: none;
 }
 
-@media (max-width: 768px) {
-	.moforpoints-mall__grid {
-		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
-	}
+.moksafopoi-reward.is-disabled,
+.moksafopoi-mall__card.is-disabled {
+	background: var( --moksafopoi-surface );
 }
 
-@media (max-width: 480px) {
-	.moforpoints-mall__grid {
+.moksafopoi-reward.is-disabled .moksafopoi-reward__label,
+.moksafopoi-reward.is-disabled .moksafopoi-reward__cost,
+.moksafopoi-mall__card.is-disabled .moksafopoi-mall__card-label,
+.moksafopoi-mall__card.is-disabled .moksafopoi-mall__card-cost {
+	color: var( --moksafopoi-muted );
+}
+
+.moksafopoi-reward .button:disabled,
+.moksafopoi-mall__card .button:disabled {
+	cursor: not-allowed;
+}
+
+.moksafopoi-account .moksafopoi-panel .moksafopoi-code {
+	padding: 1rem 1.25rem;
+	border-radius: var( --moksafopoi-radius );
+	background: var( --moksafopoi-surface );
+}
+
+.moksafopoi-code__form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0.75rem;
+}
+
+.moksafopoi-code__field {
+	display: flex;
+	flex: 1 1 14rem;
+	flex-direction: column;
+	gap: 0.35rem;
+	min-width: 0;
+}
+
+.moksafopoi-code__label {
+	color: var( --moksafopoi-muted );
+	font-size: var( --moksafopoi-small );
+}
+
+.moksafopoi-code__input {
+	width: 100%;
+	min-height: 44px;
+	box-sizing: border-box;
+	text-transform: uppercase;
+}
+
+.moksafopoi-code__input::placeholder {
+	text-transform: none;
+}
+
+/* ------------------------------------------------------------ history */
+
+.moksafopoi-history__empty {
+	margin: 0;
+	padding: 2.5rem 1rem;
+	border: 1px dashed var( --moksafopoi-border-strong );
+	border-radius: var( --moksafopoi-radius );
+	color: var( --moksafopoi-muted );
+	text-align: center;
+}
+
+/* Each entry is one row: what happened and when on the start side, the change and the balance after
+   on the end side. Kept as a table for screen readers. */
+.moksafopoi-account table.moksafopoi-history,
+.moksafopoi-account table.moksafopoi-history tbody {
+	display: block;
+	width: 100%;
+	margin: 0;
+	border: 0;
+	font-size: 0.9375em;
+}
+
+.moksafopoi-account table.moksafopoi-history thead {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect( 0 0 0 0 );
+	white-space: nowrap;
+}
+
+.moksafopoi-account table.moksafopoi-history tr {
+	display: grid;
+	grid-template-columns: minmax( 0, 1fr ) auto;
+	gap: 0.1rem 1.5rem;
+	padding: 0.85rem 0;
+	border-block-end: 1px solid var( --moksafopoi-border );
+}
+
+.moksafopoi-account table.moksafopoi-history tr:first-child {
+	border-block-start: 1px solid var( --moksafopoi-border );
+}
+
+.moksafopoi-account table.moksafopoi-history td {
+	display: block;
+	padding: 0;
+	border: 0;
+	background: none;
+	text-align: start;
+}
+
+.moksafopoi-account table.moksafopoi-history td::before {
+	content: none;
+}
+
+.moksafopoi-account table.moksafopoi-history .moksafopoi-history__item {
+	grid-column: 1;
+	grid-row: 1;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.moksafopoi-account table.moksafopoi-history .moksafopoi-history__date {
+	grid-column: 1;
+	grid-row: 2;
+	color: var( --moksafopoi-muted );
+	font-size: var( --moksafopoi-small );
+}
+
+.moksafopoi-account table.moksafopoi-history .moksafopoi-history__num {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+
+.moksafopoi-account table.moksafopoi-history .moksafopoi-history__points,
+.moksafopoi-account table.moksafopoi-history .moksafopoi-history__credit.is-primary {
+	grid-column: 2;
+	grid-row: 1;
+	font-size: 1.0625em;
+}
+
+.moksafopoi-account table.moksafopoi-history .moksafopoi-history__extra {
+	grid-column: 2;
+	color: var( --moksafopoi-muted );
+	font-size: var( --moksafopoi-small );
+	font-weight: 400;
+}
+
+.moksafopoi-account table.moksafopoi-history .moksafopoi-history__extra::before {
+	content: attr( data-title ) " ";
+}
+
+.moksafopoi-account table.moksafopoi-history .is-empty,
+.moksafopoi-account table.moksafopoi-history .is-zero {
+	display: none;
+}
+
+.moksafopoi-history__delta {
+	font-weight: 700;
+}
+
+.moksafopoi-history__delta--up {
+	color: var( --moksafopoi-up );
+}
+
+.moksafopoi-history__delta--down {
+	color: var( --moksafopoi-down );
+}
+
+.moksafopoi-history__nav {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin-block-start: 1rem;
+}
+
+.moksafopoi-history__next {
+	margin-inline-start: auto;
+}
+
+.moksafopoi-account .moksafopoi-panel .moksafopoi-history__legacy {
+	padding: 0.25rem 1rem;
+	border: 1px solid var( --moksafopoi-border );
+	border-radius: var( --moksafopoi-radius );
+}
+
+.moksafopoi-history__legacy > summary {
+	min-height: 44px;
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.moksafopoi-history__legacy-note {
+	color: var( --moksafopoi-muted );
+	font-size: var( --moksafopoi-small );
+}
+
+/* ------------------------------------------------------------ ways to earn */
+
+.moksafopoi-ratio__list {
+	display: grid;
+	grid-template-columns: repeat( auto-fit, minmax( 11rem, 1fr ) );
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.moksafopoi-ratio__list li {
+	margin: 0;
+	padding: 0.85rem 1rem;
+	border-radius: var( --moksafopoi-radius-sm );
+	background: var( --moksafopoi-surface );
+	font-size: 0.9375em;
+	line-height: 1.45;
+}
+
+.moksafopoi-account .moksafopoi-howto__list,
+.moksafopoi-account .moksafopoi-quests__list {
+	display: grid;
+	grid-template-columns: repeat( auto-fill, minmax( 15rem, 1fr ) );
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.moksafopoi-account .moksafopoi-howto__item,
+.moksafopoi-account .moksafopoi-quest {
+	display: flex;
+	gap: 0.75rem;
+	align-items: flex-start;
+	margin: 0;
+	padding: 0.9rem 1rem;
+	border: 1px solid var( --moksafopoi-border );
+	border-radius: var( --moksafopoi-radius-sm );
+	background: none;
+	color: inherit;
+}
+
+/* Ways to earn read as tinted tiles with an icon, quests as outlined tiles with progress. */
+.moksafopoi-account .moksafopoi-howto__item {
+	border-color: transparent;
+	background: var( --moksafopoi-surface );
+}
+
+.moksafopoi-account .moksafopoi-quest {
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.moksafopoi-account .moksafopoi-quest.is-done {
+	border-color: color-mix( in srgb, var( --moksafopoi-up ) 40%, transparent );
+	background: color-mix( in srgb, var( --moksafopoi-up ) 6%, transparent );
+}
+
+.moksafopoi-account .moksafopoi-howto__icon {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 50%;
+	background: var( --moksafopoi-surface-strong );
+	font-size: 1.1em;
+	line-height: 1;
+}
+
+.moksafopoi-account .moksafopoi-howto__name {
+	display: block;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.moksafopoi-account .moksafopoi-howto__desc,
+.moksafopoi-account .moksafopoi-quest__desc,
+.moksafopoi-account .moksafopoi-quest__state {
+	display: block;
+	margin-block-start: 0.15rem;
+	color: var( --moksafopoi-muted );
+	font-size: var( --moksafopoi-small );
+	line-height: 1.5;
+}
+
+.moksafopoi-account .moksafopoi-quest__reward {
+	color: var( --moksafopoi-up );
+	font-weight: 700;
+}
+
+.moksafopoi-account .moksafopoi-quest__bar {
+	height: 6px;
+	border-radius: 999px;
+	background: var( --moksafopoi-border );
+	overflow: hidden;
+}
+
+.moksafopoi-account .moksafopoi-quest__fill {
+	display: block;
+	height: 100%;
+	background: currentColor;
+}
+
+/* ------------------------------------------------------------ tier, badges, sharing */
+
+/* The summary already shows the current tier and the distance to the next one. */
+.moksafopoi-account.has-tier-summary .moksafopoi-tier__current,
+.moksafopoi-account.has-tier-summary .moksafopoi-tier__next,
+.moksafopoi-account.has-tier-summary .moksafopoi-tier__bar {
+	display: none;
+}
+
+.moksafopoi-account .moksafopoi-tier__basis {
+	margin: 0 0 0.75rem;
+	color: var( --moksafopoi-muted );
+	font-size: var( --moksafopoi-small );
+}
+
+.moksafopoi-account .moksafopoi-tier__list {
+	display: grid;
+	grid-template-columns: repeat( auto-fill, minmax( 9rem, 1fr ) );
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.moksafopoi-account .moksafopoi-tier__step {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+	margin: 0;
+	padding: 0.85rem 1rem;
+	border: 1px solid var( --moksafopoi-border );
+	border-radius: var( --moksafopoi-radius-sm );
+	background: none;
+	font-size: 1em;
+}
+
+.moksafopoi-account .moksafopoi-tier__step > * {
+	font-size: inherit;
+}
+
+.moksafopoi-account .moksafopoi-tier__step.is-current {
+	border-color: var( --moksafopoi-accent );
+	box-shadow: inset 0 0 0 1px var( --moksafopoi-accent );
+	background: var( --moksafopoi-surface );
+}
+
+.moksafopoi-account .moksafopoi-tier__step.is-passed {
+	color: var( --moksafopoi-muted );
+}
+
+.moksafopoi-badges__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.moksafopoi-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+	padding: 0.4em 0.9em;
+	border: 1px solid var( --moksafopoi-border );
+	border-radius: 999px;
+	font-weight: 600;
+}
+
+.moksafopoi-badge__img {
+	width: 1.5em;
+	height: 1.5em;
+	object-fit: contain;
+	border-radius: 4px;
+}
+
+.moksafopoi-badges__next,
+.moksafopoi-badges__empty {
+	margin: 0.75rem 0 0;
+	color: var( --moksafopoi-muted );
+	font-size: var( --moksafopoi-small );
+}
+
+.moksafopoi-account .moksafopoi-share__text {
+	margin: 0 0 0.75rem;
+	color: var( --moksafopoi-muted );
+}
+
+.moksafopoi-account .moksafopoi-share__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0;
+}
+
+.moksafopoi-account .moksafopoi-share__btn {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 1.1rem;
+	box-sizing: border-box;
+	border-radius: var( --moksafopoi-radius-sm );
+	font-size: 0.9375em;
+	font-weight: 600;
+}
+
+.moksafopoi-account .moksafopoi-share__btn:not( .moksafopoi-share__btn--line ):not( .moksafopoi-share__btn--fb ) {
+	border: 1px solid var( --moksafopoi-border-strong );
+	background: none;
+	color: inherit;
+}
+
+/* ------------------------------------------------------------ narrow screens */
+
+@media ( max-width: 640px ) {
+	.moksafopoi-account {
+		--moksafopoi-gap: 1.25rem;
+	}
+
+	.moksafopoi-stats {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+		gap: 0.6rem;
+	}
+
+	.moksafopoi-stat {
+		padding: 0.85rem 1rem;
+	}
+
+	.moksafopoi-stat--points .moksafopoi-stat__value {
+		font-size: 2em;
+	}
+
+	.moksafopoi-stat--tier {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+
+	.moksafopoi-account .moksafopoi-tabs__tab {
+		font-size: 0.9375em;
+	}
+
+	.moksafopoi-account .moksafopoi-tabs__tab {
+		padding-inline: 0.75rem;
+	}
+
+	.moksafopoi-rewards {
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+	}
+
+	.moksafopoi-reward {
+		padding: 0.85rem;
+	}
+
+	.moksafopoi-mall__grid {
 		grid-template-columns: 1fr;
 	}
 }
 
-.moksafopoi-badge__img {
-	width: 28px;
-	height: 28px;
-	object-fit: contain;
-	vertical-align: middle;
-	border-radius: 4px;
+@media ( max-width: 360px ) {
+	.moksafopoi-rewards {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media ( min-width: 641px ) and ( max-width: 900px ) {
+	.moksafopoi-mall__grid {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+/* ------------------------------------------------------------ mall storefront head */
+
+.moksafopoi-mall {
+	margin: 1rem 0 1.5rem;
+}
+
+.moksafopoi-mall__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin-block-end: 0.75rem;
+}
+
+.moksafopoi-mall__title {
+	margin: 0;
+	font-size: 1.125em;
+}
+
+.moksafopoi-mall__balance,
+.moksafopoi-mall__empty {
+	margin: 0;
+	color: var( --moksafopoi-muted );
+	font-size: 0.9375em;
+}
+
+/* ------------------------------------------------------------ motion and forced colours */
+
+@media ( prefers-reduced-motion: no-preference ) {
+	.moksafopoi-progress__fill {
+		transition: width 0.4s ease-out;
+	}
+
+	.moksafopoi-reward,
+	.moksafopoi-mall__card,
+	.moksafopoi-account .moksafopoi-tabs__tab {
+		transition: border-color 0.15s ease, color 0.15s ease;
+	}
+
+	.moksafopoi-reward:not( .is-disabled ):hover,
+	.moksafopoi-mall__card:not( .is-disabled ):hover {
+		border-color: var( --moksafopoi-border-strong );
+	}
+}
+
+@media ( forced-colors: active ) {
+	.moksafopoi-progress__fill,
+	.moksafopoi-stat__dot,
+	.moksafopoi-stat--tier::before,
+	.moksafopoi-account .moksafopoi-quest__fill {
+		background: CanvasText;
+	}
+
+	.moksafopoi-account .moksafopoi-tabs__tab[aria-selected="true"] {
+		border-block-end-color: Highlight;
+	}
 }

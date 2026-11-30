@@ -61,7 +61,8 @@ final class Api {
 	 * A bucket is at most REF_MAX characters (the ledger column is 64; a longer one is refused as
 	 * invalid rather than silently cut, which would break duplicate detection).
 	 *
-	 * @param array<string,mixed> $args Optional: order_id, meta (stored on the ledger row), is_refund (a
+	 * @param array<string,mixed> $args Optional: order_id, meta (stored on the ledger row), takes_back_earned
+	 *                                  (a negative amount that takes back earned points; lowers tiers), is_refund (a
 	 *                                  positive amount that returns the member's own points; not counted
 	 *                                  towards tiers).
 	 * @return array{status:string,points:int,balance:int,row_id:int}
@@ -102,7 +103,11 @@ final class Api {
 				}
 				// A positive row marked as a refund gives the member their own points back: it is kept
 				// out of the tier basis, unlike a manual addition.
-				$type = $points >= 0 ? ( ! empty( $args['is_refund'] ) ? 'refund' : 'adjust' ) : 'debit';
+				// A negative row marked as taking back earned points lowers the tier basis like any other
+				// earn claw-back.
+				$type = $points >= 0
+					? ( ! empty( $args['is_refund'] ) ? 'refund' : 'adjust' )
+					: ( ! empty( $args['takes_back_earned'] ) ? 'earn_clawback' : 'debit' );
 				$ok   = Ledger::record_once(
 					$user_id,
 					$points,

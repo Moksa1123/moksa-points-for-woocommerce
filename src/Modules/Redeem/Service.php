@@ -22,6 +22,113 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Service {
 
+	/** Points paid for a NT$0 points order, and the ledger source + reference of that payment. */
+	public const META_POINTS_PAID = '_moksafopoi_points_paid';
+	public const META_POINTS_REF  = '_moksafopoi_points_paid_ref';
+	public const META_POINTS_PAYER = '_moksafopoi_points_paid_by';
+
+	/** Give the points back when a points order is cancelled or refunded. */
+	public static function register_order_hooks(): void {
+		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'give_back_for_order' ) );
+		add_action( 'woocommerce_order_status_refunded', array( self::class, 'give_back_for_order' ) );
+		add_action( 'woocommerce_order_status_changed', array( self::class, 'on_status_changed' ), 10, 3 );
+	}
+
+	/** The member who paid for a points order. */
+	private static function payer( \WC_Order $order ): int {
+		$payer = (int) $order->get_meta( self::META_POINTS_PAYER );
+		return $payer > 0 ? $payer : (int) $order->get_customer_id();
+	}
+
+	/**
+	 * A cancelled or refunded points order made active again is paid for again with the points its
+	 * cancellation gave back (even past zero: the goods go out).
+	 *
+	 * @param int    $order_id
+	 * @param string $from
+	 * @param string $to
+	 */
+	public static function on_status_changed( $order_id, $from = '', $to = '' ): void {
+		if ( ! in_array( $from, array( 'cancelled', 'refunded' ), true ) || ! in_array( $to, array( 'pending', 'on-hold', 'processing', 'completed' ), true ) ) {
+			return;
+		}
+		$order = wc_get_order( (int) $order_id );
+		if ( ! $order instanceof \WC_Order || (int) $order->get_meta( self::META_POINTS_PAID ) <= 0 ) {
+			return;
+		}
+		$user_id = self::payer( $order );
+		if ( $user_id <= 0 ) {
+			return;
+		}
+		$work = static function () use ( $order, $user_id ): void {
+			$id    = (int) $order->get_id();
+			$given = LedgerStore::sum_for_order_source( $user_id, $id, 'points_order_refund' );
+			if ( $given <= 0 ) {
+				return;
+			}
+			$round = LedgerStore::count_ref_prefix( $user_id, 'points_order_refund', 'points_order_recharge:' . $id . ':' ) + 1;
+			Ledger::record_once(
+				$user_id,
+				-$given,
+				'redeem',
+				'points_order_refund',
+				'points_order_recharge:' . $id . ':' . $round,
+				array(
+					'order_id' => $id,
+					'note'     => __( 'Points spent again: the points order is active again', 'moksa-points-for-woocommerce' ),
+				)
+			);
+		};
+		if ( UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
+			$work();
+		}
+	}
+
+	/** Is this a NT$0 order paid with points (a points-only purchase or a gift redemption)? */
+	public static function is_points_order( \WC_Order $order ): bool {
+		return (int) $order->get_meta( self::META_POINTS_PAID ) > 0 || 'moksafopoi_redeem' === (string) $order->get_created_via();
+	}
+
+	/**
+	 * Give back the points a points order was paid with, once.
+	 *
+	 * @param int $order_id
+	 */
+	public static function give_back_for_order( $order_id ): void {
+		$order = wc_get_order( (int) $order_id );
+		if ( ! $order instanceof \WC_Order ) {
+			return;
+		}
+		$points  = (int) $order->get_meta( self::META_POINTS_PAID );
+		$user_id = self::payer( $order );
+		if ( $points <= 0 || $user_id <= 0 ) {
+			return;
+		}
+		$work = static function () use ( $order, $points, $user_id ): void {
+			$id    = (int) $order->get_id();
+			$owed  = $points - LedgerStore::sum_for_order_source( $user_id, $id, 'points_order_refund' );
+			$round = LedgerStore::count_ref_prefix( $user_id, 'points_order_refund', 'points_order_recharge:' . $id . ':' );
+			if ( $owed <= 0 ) {
+				return;
+			}
+			Ledger::record_once(
+				$user_id,
+				$owed,
+				'adjust',
+				'points_order_refund',
+				'points_order_refund:' . $id . ( $round > 0 ? ':r' . $round : '' ),
+				array(
+					'order_id' => $id,
+					'note'     => __( 'Points given back: the points order was cancelled or refunded', 'moksa-points-for-woocommerce' ),
+					'meta'     => array( 'paid_ref' => (string) $order->get_meta( self::META_POINTS_REF ) ),
+				)
+			);
+		};
+		if ( UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
+			$work();
+		}
+	}
+
 	/**
 	 * @param array<string,mixed> $args  Expects reward_id.
 	 * @return array<string,mixed>|\WP_Error
@@ -99,7 +206,10 @@ final class Service {
 					return new \WP_Error( 'moksafopoi_deduct_failed', __( 'Failed to deduct points, please try again later.', 'moksa-points-for-woocommerce' ) );
 				}
 
-				$result = self::fulfil( $kind, $payload, $user_id );
+				// A gift order records what it was paid with, so cancelling it gives the points back.
+				$payload['points_paid'] = $cost;
+				$payload['points_ref']  = 'redeem_' . $kind . '|' . $ref;
+				$result                 = self::fulfil( $kind, $payload, $user_id );
 				if ( is_wp_error( $result ) ) {
 					Ledger::record_once(
 						$user_id,
@@ -222,11 +332,13 @@ final class Service {
 	 *
 	 * @return array<string,mixed>|\WP_Error
 	 */
-	public static function build_points_order( int $product_id, int $user_id, string $note = '' ) {
+	public static function build_points_order( int $product_id, int $user_id, string $note = '', int $points_paid = 0, string $points_ref = '' ) {
 		return self::fulfil_product(
 			array(
-				'product_id' => $product_id,
-				'note'       => $note,
+				'product_id'  => $product_id,
+				'note'        => $note,
+				'points_paid' => $points_paid,
+				'points_ref'  => $points_ref,
 			),
 			$user_id
 		);
@@ -288,6 +400,11 @@ final class Service {
 			self::set_order_address( $order, $user_id );
 
 			$order->set_created_via( 'moksafopoi_redeem' );
+			if ( (int) ( $payload['points_paid'] ?? 0 ) > 0 ) {
+				$order->update_meta_data( self::META_POINTS_PAID, (string) (int) $payload['points_paid'] );
+				$order->update_meta_data( self::META_POINTS_REF, sanitize_text_field( (string) ( $payload['points_ref'] ?? '' ) ) );
+				$order->update_meta_data( self::META_POINTS_PAYER, (string) $user_id );
+			}
 			$order->calculate_totals( false );
 			$order->set_total( 0 ); // Gift: zero out any tax/shipping the calc may have added.
 
@@ -317,6 +434,9 @@ final class Service {
 	 */
 	private static function cancel_order( \WC_Order $order, string $code, string $message ): \WP_Error {
 		try {
+			// The caller gives the points back itself, so this order must not record them as paid.
+			$order->delete_meta_data( self::META_POINTS_PAID );
+			$order->delete_meta_data( self::META_POINTS_REF );
 			$order->update_status( 'failed', __( 'Failed to create the gift order; it has been canceled.', 'moksa-points-for-woocommerce' ) );
 			$order->save();
 		} catch ( \Throwable $e ) {

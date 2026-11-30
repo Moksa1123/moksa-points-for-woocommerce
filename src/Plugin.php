@@ -130,6 +130,8 @@ final class Plugin {
 		add_action( 'admin_post_' . Settings\SettingsScreen::ACTION, array( Settings\SettingsScreen::class, 'handle' ) );
 		add_action( 'admin_post_moksafopoi_export_settings', array( Settings\SettingsScreen::class, 'handle_export' ) );
 		add_action( 'admin_enqueue_scripts', array( Settings\SettingsScreen::class, 'enqueue_admin' ) );
+		add_action( 'wp_ajax_' . Settings\SettingsScreen::AJAX_PART, array( Settings\SettingsScreen::class, 'ajax_tools_part' ) );
+		add_action( 'wp_ajax_' . Settings\SettingsScreen::AJAX_TERMS, array( Settings\SettingsScreen::class, 'ajax_term_options' ) );
 		// Fall back to the WooCommerce submenu unless an independent AdminMenu module is BOTH enabled
 		// AND actually built — otherwise the settings page is orphaned when the toggle is on but the
 		// module class was never shipped.

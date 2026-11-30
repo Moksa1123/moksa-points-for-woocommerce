@@ -21,6 +21,16 @@ final class CheckoutGuard {
 	private const ROUTE_EXCEPTION = '\Automattic\WooCommerce\StoreApi\Exceptions\RouteException';
 
 	/**
+	 * An order whose payment failed and that is being placed again goes back to pending first, so a
+	 * second failed payment is a new move to failed and gives the deduction back again.
+	 */
+	public static function resume( \WC_Order $order ): void {
+		if ( 'failed' === $order->get_status() ) {
+			$order->update_status( 'pending', __( 'Placed again after a failed payment.', 'moksa-points-for-woocommerce' ) );
+		}
+	}
+
+	/**
 	 * Cancel the order and abort the checkout request.
 	 *
 	 * @param \WC_Order $order   The order being checked out.

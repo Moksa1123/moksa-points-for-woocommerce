@@ -9,6 +9,7 @@ use Moksafopoi\Support\LedgerStore;
 use Moksafopoi\Api;
 use Moksafopoi\Support\Input;
 use Moksafopoi\Support\ImageField;
+use Moksafopoi\Support\Label;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,6 +31,9 @@ final class Endpoint {
 
 	/** Asset handle for the account-page card CSS. */
 	private const HANDLE = 'moksafopoi-card';
+
+	/** Script that turns the panels into tabs (no file: an inline script on an empty handle). */
+	private const TABS_HANDLE = 'moksafopoi-account-tabs';
 
 	public static function add_endpoint(): void {
 		add_rewrite_endpoint( self::SLUG, EP_ROOT | EP_PAGES );
@@ -65,9 +69,22 @@ final class Endpoint {
 
 		$points = Api::get_points( $user_id );
 		$credit = Api::get_balance( $user_id );
+		$tier   = self::tier_status( $user_id );
+
+		// The tier colour is set on the wrapper so the summary, the progress bar and the tier card share it.
+		$color = null !== $tier && is_array( $tier['tier'] ) ? ImageField::color( $tier['tier']['color'] ?? '' ) : '';
+		echo '<div class="moksafopoi-account' . ( null !== $tier ? ' has-tier-summary' : '' ) . '"'
+			. ( '' !== $color ? ' style="' . esc_attr( '--moksafopoi-accent:' . $color ) . '"' : '' ) . '>';
 
 		self::render_notice( $user_id );
-		self::render_hero( $points, $credit );
+		self::render_hero( $user_id, $points, $credit, $tier );
+
+		// The plugin's own blocks that hang on the hook below go into the tabs instead; anything else
+		// on the hook (the shop's account message, other plugins) still prints right after the summary.
+		$quests = self::take( array( \Moksafopoi\Modules\Quests\Module::class, 'render_account' ) );
+		$howto  = self::take( array( \Moksafopoi\Modules\Engage\HowToEarn::class, 'render_account' ) );
+		$share  = self::take( array( \Moksafopoi\Modules\Engage\Share::class, 'render_account' ) );
+		$ladder = self::take( array( \Moksafopoi\Modules\TierLadder\Module::class, 'render_account' ) );
 
 		/**
 		 * Fires right after the balance hero on the「我的點數」page. The Display layer hangs the
@@ -77,35 +94,142 @@ final class Endpoint {
 		 */
 		do_action( 'moksafopoi_after_account_hero', $points );
 
-		self::render_rank( $user_id );
-		self::render_badges( $user_id );
-		self::render_next_expiry( $user_id, $points );
-		self::render_ratio_summary( $points );
-		self::render_rewards( $user_id, $points );
-		RedeemCode::render( $user_id );
-		self::render_history( $user_id );
-		self::render_legacy_history( $user_id );
+		$panels = array(
+			'rewards' => array(
+				__( 'Use points', 'moksa-points-for-woocommerce' ),
+				self::capture(
+					static function () use ( $user_id, $points ): void {
+						self::render_rewards( $user_id, $points );
+						RedeemCode::render( $user_id );
+					}
+				),
+			),
+			'history' => array(
+				__( 'History', 'moksa-points-for-woocommerce' ),
+				self::capture(
+					static function () use ( $user_id ): void {
+						self::render_history( $user_id );
+						self::render_legacy_history( $user_id );
+					}
+				),
+			),
+			'earn'    => array(
+				__( 'Ways to earn', 'moksa-points-for-woocommerce' ),
+				self::capture(
+					static function () use ( $quests, $howto ): void {
+						self::render_ratio_summary();
+						echo wp_kses( $quests . $howto, self::allowed_html() );
+					}
+				),
+			),
+			'status'  => array(
+				__( 'Tier & badges', 'moksa-points-for-woocommerce' ),
+				self::capture(
+					static function () use ( $user_id, $ladder, $share ): void {
+						echo wp_kses( $ladder, self::allowed_html() );
+						self::render_badges( $user_id );
+						echo wp_kses( $share, self::allowed_html() );
+					}
+				),
+			),
+		);
+		self::render_tabs( array_filter( $panels, static fn( array $p ): bool => '' !== trim( $p[1] ) ) );
+
+		echo '</div>';
 	}
 
 	/**
-	 * "我的排名:第 X 名" — only when the Leaderboard module is enabled and the member actually
-	 * ranks (has earned points). Uses the bounded rank query, never a full-table scan.
+	 * Run one of the plugin's own callbacks on the after-hero hook here instead, and return what it
+	 * printed ('' when it is not hooked, because its module is off).
+	 *
+	 * @param array{0:class-string,1:string} $callback
 	 */
-	private static function render_rank( int $user_id ): void {
+	private static function take( array $callback ): string {
+		$priority = has_action( 'moksafopoi_after_account_hero', $callback );
+		if ( false === $priority ) {
+			return '';
+		}
+		remove_action( 'moksafopoi_after_account_hero', $callback, (int) $priority );
+		return self::capture(
+			static function () use ( $callback ): void {
+				call_user_func( $callback );
+			}
+		);
+	}
+
+	/**
+	 * Post HTML plus the form fields the page's blocks print (redeem buttons, the code form).
+	 *
+	 * @return array<string,array<string,bool>>
+	 */
+	private static function allowed_html(): array {
+		return \Moksafopoi\Modules\Blocks\Module::allowed_html();
+	}
+
+	/** What a renderer prints, as a string. */
+	private static function capture( callable $render ): string {
+		ob_start();
+		$render();
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The panels under the summary. With scripts on they become tabs (the first open, or the one named in
+	 * the address after #); without scripts every panel shows in turn under its own heading.
+	 *
+	 * @param array<string,array{0:string,1:string}> $panels key => [ label, html ]
+	 */
+	private static function render_tabs( array $panels ): void {
+		if ( array() === $panels ) {
+			return;
+		}
+		$tabbed = count( $panels ) > 1;
+		if ( $tabbed ) {
+			wp_enqueue_script( self::TABS_HANDLE );
+			echo '<div class="moksafopoi-tabs" role="tablist" aria-label="' . esc_attr__( 'My points sections', 'moksa-points-for-woocommerce' ) . '" hidden>';
+			$first = true;
+			foreach ( $panels as $key => $panel ) {
+				echo '<button type="button" class="moksafopoi-tabs__tab" role="tab" id="' . esc_attr( 'moksafopoi-tab-' . $key ) . '"'
+					. ' aria-controls="' . esc_attr( 'moksafopoi-panel-' . $key ) . '" aria-selected="' . ( $first ? 'true' : 'false' ) . '"'
+					. ( $first ? '' : ' tabindex="-1"' ) . '>' . esc_html( $panel[0] ) . '</button>';
+				$first = false;
+			}
+			echo '</div>';
+		}
+		foreach ( $panels as $key => $panel ) {
+			echo '<section class="moksafopoi-panel" id="' . esc_attr( 'moksafopoi-panel-' . $key ) . '"'
+				. ( $tabbed ? ' role="tabpanel" aria-labelledby="' . esc_attr( 'moksafopoi-tab-' . $key ) . '"' : '' ) . '>';
+			echo '<h3 class="moksafopoi-panel__title">' . esc_html( $panel[0] ) . '</h3>';
+			echo wp_kses( $panel[1], self::allowed_html() );
+			echo '</section>';
+		}
+	}
+
+	/**
+	 * The member's rank on the all-time leaderboard, or 0 when the Leaderboard module is off or the
+	 * member does not rank. Uses the bounded rank query, never a full-table scan.
+	 */
+	private static function rank( int $user_id ): int {
 		if ( ! self::module_on( 'leaderboard' ) || ! class_exists( \Moksafopoi\Modules\Leaderboard\Module::class ) ) {
-			return;
+			return 0;
 		}
-		$rank = \Moksafopoi\Modules\Leaderboard\Module::rank_for_user( $user_id, 'all' );
-		if ( $rank <= 0 ) {
-			return;
+		return max( 0, (int) \Moksafopoi\Modules\Leaderboard\Module::rank_for_user( $user_id, 'all' ) );
+	}
+
+	/**
+	 * Tier status for the summary card, or null when the tier module is off or there is no ladder.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private static function tier_status( int $user_id ): ?array {
+		if ( ! self::module_on( 'tierladder' ) ) {
+			return null;
 		}
-		echo '<p class="moksafopoi-rank">' . esc_html(
-			sprintf(
-				/* translators: %s: rank position, e.g. "3". */
-				__( 'My rank: No. %s', 'moksa-points-for-woocommerce' ),
-				number_format( $rank )
-			)
-		) . '</p>';
+		$status = \Moksafopoi\Support\Tiers::status( $user_id );
+		if ( null === $status || ( null === $status['tier'] && null === $status['next'] ) ) {
+			return null;
+		}
+		return $status;
 	}
 
 	/**
@@ -124,8 +248,8 @@ final class Endpoint {
 			return; // No ladder configured / nothing to show.
 		}
 
-		echo '<div class="moksafopoi-badges">';
-		echo '<h3 class="moksafopoi-badges__title">' . esc_html__( 'My achievement badges', 'moksa-points-for-woocommerce' ) . '</h3>';
+		echo '<section class="moksafopoi-badges moksafopoi-card">';
+		echo '<h3 class="moksafopoi-section__title moksafopoi-badges__title">' . esc_html__( 'My achievement badges', 'moksa-points-for-woocommerce' ) . '</h3>';
 
 		if ( array() === $earned ) {
 			echo '<p class="moksafopoi-badges__empty">' . esc_html__( 'No badges earned yet — keep earning points to unlock them!', 'moksa-points-for-woocommerce' ) . '</p>';
@@ -165,7 +289,7 @@ final class Endpoint {
 			) . '</p>';
 		}
 
-		echo '</div>';
+		echo '</section>';
 	}
 
 	/** Whether a sibling module's enable option is on (without coupling to ModuleRegistry). */
@@ -197,7 +321,7 @@ final class Endpoint {
 			return;
 		}
 
-		echo '<p class="moksafopoi-next-expiry">' . esc_html(
+		echo '<p class="moksafopoi-alert moksafopoi-next-expiry">' . esc_html(
 			sprintf(
 				/* translators: 1: points amount (e.g. "300 點"), 2: expiry date (e.g. "2026-07-14"). */
 				__( 'Expiring soon: %1$s will expire on %2$s', 'moksa-points-for-woocommerce' ),
@@ -212,7 +336,7 @@ final class Endpoint {
 	 * (e.g.「消費 NT$1 得 1 點」「100 點 = NT$1」「滿 100 點可折」). All values are options, read
 	 * directly (no dependency on the CheckoutRedeem module being on).
 	 */
-	private static function render_ratio_summary( int $points ): void {
+	private static function render_ratio_summary(): void {
 		$per_currency = \Moksafopoi\Support\Rates::earn_rate();
 		$redeem_rate  = \Moksafopoi\Support\Rates::redeem_rate();
 		$min_points   = max( 0, (int) get_option( 'moksafopoi_redeem_min_points', 100 ) );
@@ -229,8 +353,8 @@ final class Endpoint {
 			self::points_label( $redeem_rate )
 		);
 
-		echo '<div class="moksafopoi-ratio">';
-		echo '<h3 class="moksafopoi-ratio__title">' . esc_html__( 'Earning / redemption rate', 'moksa-points-for-woocommerce' ) . '</h3>';
+		echo '<section class="moksafopoi-ratio">';
+		echo '<h3 class="moksafopoi-section__title moksafopoi-ratio__title">' . esc_html__( 'Earning / redemption rate', 'moksa-points-for-woocommerce' ) . '</h3>';
 		echo '<ul class="moksafopoi-ratio__list">';
 		echo '<li>' . esc_html( $earn_text ) . '</li>';
 		echo '<li>' . esc_html( $redeem_text ) . '</li>';
@@ -243,20 +367,8 @@ final class Endpoint {
 				)
 			) . '</li>';
 		}
-		// Show the member their own current points expressed as money.
-		$worth = floor( (float) $points / $redeem_rate );
-		if ( $worth > 0 ) {
-			echo '<li>' . esc_html(
-				sprintf(
-					/* translators: 1: member points (with unit, e.g.「500 點」); 2: their cash value. */
-					__( 'Your current %1$s is worth about %2$s', 'moksa-points-for-woocommerce' ),
-					self::points_label( $points ),
-					'NT$' . number_format( $worth )
-				)
-			) . '</li>';
-		}
 		echo '</ul>';
-		echo '</div>';
+		echo '</section>';
 	}
 
 	/** Drop a trailing ".00" so an integer rate reads cleanly while decimals survive. */
@@ -286,15 +398,29 @@ final class Endpoint {
 		if ( empty( $rewards ) ) {
 			return;
 		}
-		echo '<h3 class="moksafopoi-rewards__title">' . esc_html__( 'Points redemption', 'moksa-points-for-woocommerce' ) . '</h3>';
+		echo '<section class="moksafopoi-rewards-section">';
+		echo '<h3 class="moksafopoi-section__title moksafopoi-rewards__title">' . esc_html__( 'Points redemption', 'moksa-points-for-woocommerce' ) . '</h3>';
 		echo '<div class="moksafopoi-rewards">';
 		foreach ( $rewards as $r ) {
 			$cost   = (int) $r['cost_points'];
 			$afford = $points >= $cost;
 			$out    = 0 === (int) $r['stock'];
+			$kind   = Mall::kind_label( (string) ( $r['kind'] ?? '' ) );
 			echo '<div class="moksafopoi-reward' . ( $afford && ! $out ? '' : ' is-disabled' ) . '">';
+			if ( '' !== $kind ) {
+				echo '<span class="moksafopoi-reward__kind">' . esc_html( $kind ) . '</span>';
+			}
 			echo '<div class="moksafopoi-reward__label">' . esc_html( (string) $r['label'] ) . '</div>';
 			echo '<div class="moksafopoi-reward__cost">' . esc_html( self::points_label( $cost ) ) . '</div>';
+			if ( ! $afford && ! $out ) {
+				echo '<div class="moksafopoi-reward__need">' . esc_html(
+					sprintf(
+						/* translators: %s: points still needed for this reward, with unit. */
+						__( '%s more needed', 'moksa-points-for-woocommerce' ),
+						self::points_label( $cost - $points )
+					)
+				) . '</div>';
+			}
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 			echo '<input type="hidden" name="action" value="moksafopoi_redeem">';
 			echo '<input type="hidden" name="reward_id" value="' . esc_attr( (string) $r['id'] ) . '">';
@@ -305,6 +431,7 @@ final class Endpoint {
 			echo '</div>';
 		}
 		echo '</div>';
+		echo '</section>';
 	}
 
 	/**
@@ -385,17 +512,106 @@ final class Endpoint {
 		return __( 'Redemption successful!', 'moksa-points-for-woocommerce' );
 	}
 
-	/** Hero card: current points + currency store-credit. */
-	private static function render_hero( int $points, float $credit ): void {
-		echo '<div class="moksafopoi-card moksafopoi-card--hero">';
-		echo '<div class="moksafopoi-card__metric">';
-		echo '<span class="moksafopoi-card__metric-label">' . esc_html__( 'Current points', 'moksa-points-for-woocommerce' ) . '</span>';
-		echo '<span class="moksafopoi-card__metric-value">' . esc_html( self::points_label( $points ) ) . '</span>';
+	/**
+	 * Summary tiles: points with their checkout value, store credit, rank, the member's tier with the
+	 * distance to the next one, then the next expiry.
+	 *
+	 * @param array<string,mixed>|null $tier Tier status, or null when tiers are not shown.
+	 */
+	private static function render_hero( int $user_id, int $points, float $credit, ?array $tier ): void {
+		echo '<section class="moksafopoi-summary" aria-labelledby="moksafopoi-summary-title">';
+		echo '<h3 id="moksafopoi-summary-title" class="moksafopoi-summary__title">' . esc_html__( 'My points', 'moksa-points-for-woocommerce' ) . '</h3>';
+		echo '<div class="moksafopoi-stats">';
+
+		echo '<div class="moksafopoi-stat moksafopoi-stat--points">';
+		echo '<span class="moksafopoi-stat__label">' . esc_html__( 'Current points', 'moksa-points-for-woocommerce' ) . '</span>';
+		echo '<span class="moksafopoi-stat__value">' . esc_html( self::points_label( $points ) ) . '</span>';
+		$worth = floor( (float) $points / max( 1, \Moksafopoi\Support\Rates::redeem_rate() ) );
+		if ( $worth > 0 ) {
+			echo '<span class="moksafopoi-stat__hint">' . esc_html(
+				sprintf(
+					/* translators: %s: what the member's points take off at checkout, e.g. "NT$25". */
+					__( 'Worth about %s at checkout', 'moksa-points-for-woocommerce' ),
+					'NT$' . number_format( $worth )
+				)
+			) . '</span>';
+		}
 		echo '</div>';
-		echo '<div class="moksafopoi-card__metric">';
-		echo '<span class="moksafopoi-card__metric-label">' . esc_html__( 'Store credit balance', 'moksa-points-for-woocommerce' ) . '</span>';
-		echo '<span class="moksafopoi-card__metric-value">' . esc_html( self::money_label( $credit ) ) . '</span>';
+
+		echo '<div class="moksafopoi-stat">';
+		echo '<span class="moksafopoi-stat__label">' . esc_html__( 'Store credit', 'moksa-points-for-woocommerce' ) . '</span>';
+		echo '<span class="moksafopoi-stat__value">' . esc_html( self::money_label( $credit ) ) . '</span>';
 		echo '</div>';
+
+		$rank = self::rank( $user_id );
+		if ( $rank > 0 ) {
+			echo '<div class="moksafopoi-stat">';
+			echo '<span class="moksafopoi-stat__label">' . esc_html__( 'Leaderboard', 'moksa-points-for-woocommerce' ) . '</span>';
+			echo '<span class="moksafopoi-stat__value">' . esc_html(
+				sprintf(
+					/* translators: %s: rank position, e.g. "3". */
+					__( 'No. %s', 'moksa-points-for-woocommerce' ),
+					number_format( $rank )
+				)
+			) . '</span>';
+			echo '</div>';
+		}
+
+		if ( null !== $tier ) {
+			echo '<div class="moksafopoi-stat moksafopoi-stat--tier">';
+			echo '<div class="moksafopoi-stat__main">';
+			echo '<span class="moksafopoi-stat__label">' . esc_html__( 'Tier', 'moksa-points-for-woocommerce' ) . '</span>';
+			if ( is_array( $tier['tier'] ) ) {
+				$image = ImageField::html( (int) ( $tier['tier']['image_id'] ?? 0 ), '', 'moksafopoi-stat__img' );
+				echo '<span class="moksafopoi-stat__value moksafopoi-stat__tier">';
+				echo '' !== $image ? wp_kses_post( $image ) : '<span class="moksafopoi-stat__dot" aria-hidden="true"></span>';
+				echo '<span>' . esc_html( (string) $tier['tier']['label'] ) . '</span></span>';
+			}
+			echo '</div>';
+			self::render_tier_progress( $tier );
+			echo '</div>';
+		}
+
+		echo '</div>';
+		self::render_next_expiry( $user_id, $points );
+		echo '</section>';
+	}
+
+	/**
+	 * The line and bar toward the next tier inside the summary card.
+	 *
+	 * @param array<string,mixed> $tier
+	 */
+	private static function render_tier_progress( array $tier ): void {
+		echo '<div class="moksafopoi-progress">';
+		if ( ! empty( $tier['top'] ) ) {
+			echo '<p class="moksafopoi-progress__text">' . esc_html__( 'You have reached the highest tier — thank you!', 'moksa-points-for-woocommerce' ) . '</p>';
+			echo '</div>';
+			return;
+		}
+		$next = (array) $tier['next'];
+		if ( null === $tier['remaining'] ) {
+			// The membership plugin decides the tier, so only the next rung is named.
+			echo '<p class="moksafopoi-progress__text">' . esc_html(
+				sprintf(
+					/* translators: %s: the next tier name. */
+					__( 'Next tier: %s', 'moksa-points-for-woocommerce' ),
+					(string) ( $next['label'] ?? '' )
+				)
+			) . '</p>';
+			echo '</div>';
+			return;
+		}
+		$text    = sprintf(
+			/* translators: 1: points still needed, with unit, e.g.「2,400 點」; 2: the next tier name. */
+			__( '%1$s to go until %2$s', 'moksa-points-for-woocommerce' ),
+			Label::format( (int) $tier['remaining'] ),
+			(string) ( $next['label'] ?? '' )
+		);
+		$percent = max( 0, min( 100, (int) round( (float) ( $tier['progress'] ?? 0.0 ) * 100 ) ) );
+		echo '<p class="moksafopoi-progress__text" id="moksafopoi-tier-progress">' . esc_html( $text ) . '</p>';
+		echo '<div class="moksafopoi-progress__bar" role="progressbar" aria-labelledby="moksafopoi-tier-progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . esc_attr( (string) $percent ) . '">'
+			. '<span class="moksafopoi-progress__fill" style="' . esc_attr( 'width:' . $percent . '%' ) . '"></span></div>';
 		echo '</div>';
 	}
 
@@ -408,20 +624,22 @@ final class Endpoint {
 		$has_next = count( $rows ) > self::PER_PAGE;
 		$rows  = array_slice( $rows, 0, self::PER_PAGE );
 
-		echo '<h3 class="moksafopoi-history__title">' . esc_html__( 'Points history', 'moksa-points-for-woocommerce' ) . '</h3>';
+		echo '<section class="moksafopoi-history-section">';
+		echo '<h3 class="moksafopoi-section__title moksafopoi-history__title">' . esc_html__( 'Points history', 'moksa-points-for-woocommerce' ) . '</h3>';
 
 		if ( array() === $rows ) {
-			echo '<p class="moksafopoi-history__empty">' . esc_html__( 'No points history yet.', 'moksa-points-for-woocommerce' ) . '</p>';
+			echo '<p class="moksafopoi-history__empty">' . esc_html__( 'No points history yet. Points you earn and spend will be listed here.', 'moksa-points-for-woocommerce' ) . '</p>';
+			echo '</section>';
 			return;
 		}
 
-		echo '<table class="moksafopoi-history shop_table shop_table_responsive">';
+		echo '<table class="moksafopoi-history shop_table">';
 		echo '<thead><tr>';
-		echo '<th>' . esc_html__( 'Date', 'moksa-points-for-woocommerce' ) . '</th>';
-		echo '<th>' . esc_html__( 'Item', 'moksa-points-for-woocommerce' ) . '</th>';
-		echo '<th>' . esc_html__( 'Points', 'moksa-points-for-woocommerce' ) . '</th>';
-		echo '<th>' . esc_html__( 'Store credit', 'moksa-points-for-woocommerce' ) . '</th>';
-		echo '<th>' . esc_html__( 'Balance', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th scope="col">' . esc_html__( 'Date', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th scope="col">' . esc_html__( 'Item', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th scope="col" class="moksafopoi-history__num">' . esc_html__( 'Points', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th scope="col" class="moksafopoi-history__num">' . esc_html__( 'Store credit', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th scope="col" class="moksafopoi-history__num">' . esc_html__( 'Balance', 'moksa-points-for-woocommerce' ) . '</th>';
 		echo '</tr></thead><tbody>';
 
 		foreach ( $rows as $row ) {
@@ -431,19 +649,24 @@ final class Endpoint {
 			$note         = isset( $row['note'] ) && '' !== (string) $row['note']
 				? (string) $row['note']
 				: self::source_label( (string) ( $row['source'] ?? '' ), (string) ( $row['type'] ?? '' ) );
+			$money        = (int) round( $amount_delta );
+			// A store-credit row moves no points: on a narrow screen its credit change takes the
+			// headline spot instead of a "0".
+			$credit_only  = 0 === $points_delta && 0 !== $money;
 
 			echo '<tr>';
-			echo '<td data-title="' . esc_attr__( 'Date', 'moksa-points-for-woocommerce' ) . '">' . esc_html( self::format_date( (string) ( $row['created_at'] ?? '' ) ) ) . '</td>';
-			echo '<td data-title="' . esc_attr__( 'Item', 'moksa-points-for-woocommerce' ) . '">' . esc_html( $note ) . '</td>';
-			echo '<td data-title="' . esc_attr__( 'Points', 'moksa-points-for-woocommerce' ) . '" class="' . esc_attr( self::delta_class( $points_delta ) ) . '">' . esc_html( self::signed_points( $points_delta ) ) . '</td>';
-			echo '<td data-title="' . esc_attr__( 'Store credit', 'moksa-points-for-woocommerce' ) . '" class="' . esc_attr( self::delta_class( (int) round( $amount_delta ) ) ) . '">' . esc_html( self::signed_money( $amount_delta ) ) . '</td>';
-			echo '<td data-title="' . esc_attr__( 'Balance', 'moksa-points-for-woocommerce' ) . '">' . esc_html( self::points_label( $balance ) ) . '</td>';
+			echo '<td class="moksafopoi-history__date" data-title="' . esc_attr__( 'Date', 'moksa-points-for-woocommerce' ) . '">' . esc_html( self::format_date( (string) ( $row['created_at'] ?? '' ) ) ) . '</td>';
+			echo '<td class="moksafopoi-history__item" data-title="' . esc_attr__( 'Item', 'moksa-points-for-woocommerce' ) . '">' . esc_html( $note ) . '</td>';
+			echo '<td data-title="' . esc_attr__( 'Points', 'moksa-points-for-woocommerce' ) . '" class="' . esc_attr( self::delta_class( $points_delta ) . ' moksafopoi-history__num moksafopoi-history__points' . ( $credit_only ? ' is-zero' : '' ) ) . '">' . esc_html( self::signed_points( $points_delta ) ) . '</td>';
+			echo '<td data-title="' . esc_attr__( 'Store credit', 'moksa-points-for-woocommerce' ) . '" class="' . esc_attr( self::delta_class( $money ) . ' moksafopoi-history__num moksafopoi-history__credit' . ( $credit_only ? ' is-primary' : ' moksafopoi-history__extra' ) . ( 0 === $money ? ' is-empty' : '' ) ) . '">' . esc_html( self::signed_money( $amount_delta ) ) . '</td>';
+			echo '<td class="moksafopoi-history__num moksafopoi-history__extra" data-title="' . esc_attr__( 'Balance', 'moksa-points-for-woocommerce' ) . '">' . esc_html( self::points_label( $balance ) ) . '</td>';
 			echo '</tr>';
 		}
 
 		echo '</tbody></table>';
 
 		self::render_pagination( $paged, $has_next );
+		echo '</section>';
 	}
 
 	/**
@@ -457,10 +680,10 @@ final class Endpoint {
 		}
 		echo '<details class="moksafopoi-history__legacy"><summary>' . esc_html__( 'Earlier points records', 'moksa-points-for-woocommerce' ) . '</summary>';
 		echo '<p class="moksafopoi-history__legacy-note">' . esc_html__( 'Records from the points system this shop used before. Your balance already includes them.', 'moksa-points-for-woocommerce' ) . '</p>';
-		echo '<table class="moksafopoi-history shop_table shop_table_responsive"><thead><tr>';
-		echo '<th>' . esc_html__( 'Date', 'moksa-points-for-woocommerce' ) . '</th>';
-		echo '<th>' . esc_html__( 'Item', 'moksa-points-for-woocommerce' ) . '</th>';
-		echo '<th>' . esc_html__( 'Points', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<table class="moksafopoi-history shop_table"><thead><tr>';
+		echo '<th scope="col">' . esc_html__( 'Date', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th scope="col">' . esc_html__( 'Item', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th scope="col" class="moksafopoi-history__num">' . esc_html__( 'Points', 'moksa-points-for-woocommerce' ) . '</th>';
 		echo '</tr></thead><tbody>';
 		foreach ( $rows as $row ) {
 			$note = '' !== $row['note'] ? $row['note'] : self::source_label( '', $row['type'] );
@@ -469,9 +692,9 @@ final class Endpoint {
 				$note .= ' ' . sprintf( __( '(order #%d)', 'moksa-points-for-woocommerce' ), $row['order_id'] );
 			}
 			echo '<tr>';
-			echo '<td data-title="' . esc_attr__( 'Date', 'moksa-points-for-woocommerce' ) . '">' . esc_html( self::format_date( $row['date'] ) ) . '</td>';
-			echo '<td data-title="' . esc_attr__( 'Item', 'moksa-points-for-woocommerce' ) . '">' . esc_html( $note ) . '</td>';
-			echo '<td data-title="' . esc_attr__( 'Points', 'moksa-points-for-woocommerce' ) . '" class="' . esc_attr( self::delta_class( $row['points'] ) ) . '">' . esc_html( self::signed_points( $row['points'] ) ) . '</td>';
+			echo '<td class="moksafopoi-history__date" data-title="' . esc_attr__( 'Date', 'moksa-points-for-woocommerce' ) . '">' . esc_html( self::format_date( $row['date'] ) ) . '</td>';
+			echo '<td class="moksafopoi-history__item" data-title="' . esc_attr__( 'Item', 'moksa-points-for-woocommerce' ) . '">' . esc_html( $note ) . '</td>';
+			echo '<td data-title="' . esc_attr__( 'Points', 'moksa-points-for-woocommerce' ) . '" class="' . esc_attr( self::delta_class( $row['points'] ) . ' moksafopoi-history__num moksafopoi-history__points' ) . '">' . esc_html( self::signed_points( $row['points'] ) ) . '</td>';
 			echo '</tr>';
 		}
 		echo '</tbody></table></details>';
@@ -484,16 +707,16 @@ final class Endpoint {
 		}
 		$base = wc_get_account_endpoint_url( self::SLUG );
 
-		echo '<div class="moksafopoi-history__nav">';
+		echo '<nav class="moksafopoi-history__nav" aria-label="' . esc_attr__( 'Points history pages', 'moksa-points-for-woocommerce' ) . '">';
 		if ( $paged > 1 ) {
 			$prev = 2 === $paged ? $base : add_query_arg( 'mp_page', $paged - 1, $base );
-			echo '<a class="button moksafopoi-history__prev" href="' . esc_url( $prev ) . '">' . esc_html__( 'Previous', 'moksa-points-for-woocommerce' ) . '</a>';
+			echo '<a class="button moksafopoi-history__prev" href="' . esc_url( $prev . '#moksafopoi-panel-history' ) . '">' . esc_html__( 'Previous', 'moksa-points-for-woocommerce' ) . '</a>';
 		}
 		if ( $has_next ) {
 			$next = add_query_arg( 'mp_page', $paged + 1, $base );
-			echo '<a class="button moksafopoi-history__next" href="' . esc_url( $next ) . '">' . esc_html__( 'Next', 'moksa-points-for-woocommerce' ) . '</a>';
+			echo '<a class="button moksafopoi-history__next" href="' . esc_url( $next . '#moksafopoi-panel-history' ) . '">' . esc_html__( 'Next', 'moksa-points-for-woocommerce' ) . '</a>';
 		}
-		echo '</div>';
+		echo '</nav>';
 	}
 
 	private static function current_page(): int {
@@ -507,6 +730,30 @@ final class Endpoint {
 			return;
 		}
 		self::enqueue_card_styles();
+		// Registered here, enqueued by render_tabs() only when there is more than one panel.
+		wp_register_script( self::TABS_HANDLE, false, array(), MOKSAFOPOI_VERSION, true );
+		wp_add_inline_script( self::TABS_HANDLE, self::tabs_js() );
+	}
+
+	/**
+	 * Tabs for the panels: arrow keys, Home and End move between tabs, the open tab is kept in the address
+	 * after # so a reload or the history pages come back to it.
+	 */
+	private static function tabs_js(): string {
+		return '(function(){var list=document.querySelector(".moksafopoi-tabs");if(!list){return;}'
+			. 'var root=list.closest(".moksafopoi-account");var tabs=[].slice.call(list.querySelectorAll("[role=tab]"));'
+			. 'function panel(t){return document.getElementById(t.getAttribute("aria-controls"));}'
+			. 'function open(t,focus,remember){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on?"true":"false");'
+			. 'x.tabIndex=on?0:-1;panel(x).hidden=!on;});if(focus){t.focus();}if(remember&&t.scrollIntoView){t.scrollIntoView({block:"nearest",inline:"nearest"});}'
+			. 'if(remember&&window.history&&history.replaceState){history.replaceState(null,"","#"+t.getAttribute("aria-controls"));}}'
+			. 'list.hidden=false;root.classList.add("is-tabbed");'
+			. 'var start=tabs[0];tabs.forEach(function(t){if(location.hash==="#"+t.getAttribute("aria-controls")){start=t;}});open(start,false,false);'
+			. 'list.addEventListener("click",function(e){var t=e.target.closest("[role=tab]");if(t){open(t,false,true);}});'
+			. 'list.addEventListener("keydown",function(e){var i=tabs.indexOf(document.activeElement);if(i<0){return;}'
+			. 'var rtl=getComputedStyle(list).direction==="rtl";var k=e.key;var n=null;'
+			. 'if(k==="ArrowRight"){n=rtl?i-1:i+1;}else if(k==="ArrowLeft"){n=rtl?i+1:i-1;}else if(k==="Home"){n=0;}else if(k==="End"){n=tabs.length-1;}'
+			. 'if(null===n){return;}e.preventDefault();n=(n+tabs.length)%tabs.length;open(tabs[n],true,true);});'
+			. '})();';
 	}
 
 	/**

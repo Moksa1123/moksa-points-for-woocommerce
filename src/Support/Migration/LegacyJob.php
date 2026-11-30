@@ -163,6 +163,10 @@ final class LegacyJob {
 		$t = &$job['totals'];
 		if ( 'undo' === $mode ) {
 			$removed = LegacyImporter::undo( $user_id );
+			if ( $removed < 0 ) {
+				self::flag( $job, $user_id, 'undo_busy' );
+				return;
+			}
 			if ( $removed > 0 ) {
 				++$t['members'];
 				$t['rows'] += $removed;
@@ -232,7 +236,8 @@ final class LegacyJob {
 				update_option( LegacyOrders::OPT_SWITCH_AT, (int) $job['started'], false );
 			}
 		}
-		if ( 'undo' === $job['mode'] && 'done' === $state ) {
+		// A member left busy still holds imported points, so the switch moment stays until a clean undo.
+		if ( 'undo' === $job['mode'] && 'done' === $state && empty( $job['totals']['flags']['undo_busy'] ) ) {
 			delete_option( LegacyOrders::OPT_SWITCH_AT );
 		}
 		update_option( self::OPTION, $job, false );

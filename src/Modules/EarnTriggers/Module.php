@@ -178,14 +178,19 @@ final class Module extends AbstractModule {
 			return;
 		}
 
-		// The stable ref is per-user, so whichever paid order fires first wins and the rest no-op.
+		// The stable ref is per-user, so whichever paid order fires first wins and the rest no-op. The
+		// gift is earned on that order, so its cancel or refund takes the gift back with the order's
+		// other points; it is not paid again on a later order.
 		Ledger::record_once(
 			$user_id,
 			$points,
 			'earn',
 			'first_order',
 			'firstorder_' . $user_id,
-			array( 'note' => __( 'First-purchase gift', 'moksa-points-for-woocommerce' ) )
+			array(
+				'order_id' => (int) $order_id,
+				'note'     => __( 'First-purchase gift', 'moksa-points-for-woocommerce' ),
+			)
 		);
 	}
 

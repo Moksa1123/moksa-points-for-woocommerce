@@ -254,7 +254,7 @@ final class LedgerStore {
 	public static function rows_chronological( int $user_id ): array {
 		global $wpdb;
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( 'SELECT points_delta, expires_at FROM %i WHERE user_id = %d ORDER BY created_at ASC, id ASC', self::table(), $user_id ),
+			$wpdb->prepare( 'SELECT points_delta, expires_at, type, order_id, created_at FROM %i WHERE user_id = %d ORDER BY created_at ASC, id ASC', self::table(), $user_id ),
 			ARRAY_A
 		);
 		return is_array( $rows ) ? $rows : array();
@@ -366,6 +366,20 @@ final class LedgerStore {
 		);
 	}
 
+	/** Rows of a member from one source whose source_ref starts with $prefix. */
+	public static function count_ref_prefix( int $user_id, string $source, string $prefix ): int {
+		global $wpdb;
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT COUNT(*) FROM %i WHERE user_id = %d AND source = %s AND source_ref LIKE %s',
+				self::table(),
+				$user_id,
+				$source,
+				$wpdb->esc_like( $prefix ) . '%'
+			)
+		);
+	}
+
 	/** Rows with an exact source + source_ref for a member (balance import "already booked"). */
 	public static function count_ref( int $user_id, string $source, string $source_ref ): int {
 		global $wpdb;
@@ -392,7 +406,7 @@ final class LedgerStore {
 		// is a hash of the exact text), so "INV-1" and "inv-1" are different: match exactly in PHP.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT id, points_delta, amount_delta, type, order_id, created_at, source_ref, meta FROM %i WHERE user_id = %d AND source = %s AND source_ref = %s ORDER BY id ASC LIMIT 20',
+				'SELECT id, points_delta, amount_delta, type, order_id, created_at, expires_at, source_ref, meta FROM %i WHERE user_id = %d AND source = %s AND source_ref = %s ORDER BY id ASC LIMIT 20',
 				self::table(),
 				$user_id,
 				$source,
@@ -414,6 +428,33 @@ final class LedgerStore {
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT COALESCE(SUM(points_delta),0) FROM %i WHERE user_id = %d AND order_id = %d AND source = %s',
+				self::table(),
+				$user_id,
+				$order_id,
+				$source
+			)
+		);
+	}
+
+	/** The member of the first ledger row booked on an order from one source (0 when there is none). */
+	public static function member_for_order_source( int $order_id, string $source ): int {
+		global $wpdb;
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT user_id FROM %i WHERE order_id = %d AND source = %s ORDER BY id ASC LIMIT 1',
+				self::table(),
+				$order_id,
+				$source
+			)
+		);
+	}
+
+	/** Net store credit of one member on one order from one source. */
+	public static function credit_for_order_source( int $user_id, int $order_id, string $source ): float {
+		global $wpdb;
+		return (float) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT COALESCE(SUM(amount_delta),0) FROM %i WHERE user_id = %d AND order_id = %d AND source = %s',
 				self::table(),
 				$user_id,
 				$order_id,
@@ -671,8 +712,8 @@ final class LedgerStore {
 		global $wpdb;
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT user_id, SUM(points_delta) AS earned FROM %i WHERE points_delta > 0 AND created_at >= %s AND created_at < %s
-					GROUP BY user_id ORDER BY earned DESC, user_id ASC LIMIT %d',
+				"SELECT user_id, SUM(points_delta) AS earned FROM %i WHERE ( ( type = 'earn' AND source <> 'transfer_in' ) OR type = 'earn_clawback' ) AND created_at >= %s AND created_at < %s
+					GROUP BY user_id HAVING earned > 0 ORDER BY earned DESC, user_id ASC LIMIT %d",
 				self::table(),
 				$start,
 				$end,
@@ -683,12 +724,12 @@ final class LedgerStore {
 		return is_array( $rows ) ? $rows : null;
 	}
 
-	/** Leaderboard: one member's earned points in [start, end). */
+	/** Leaderboard: one member's earned points in [start, end), net of earn claw-backs; transfers in and refunds do not count. */
 	public static function earned_between( int $user_id, string $start, string $end ): int {
 		global $wpdb;
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				'SELECT SUM(points_delta) FROM %i WHERE user_id = %d AND points_delta > 0 AND created_at >= %s AND created_at < %s',
+				"SELECT SUM(points_delta) FROM %i WHERE user_id = %d AND ( ( type = 'earn' AND source <> 'transfer_in' ) OR type = 'earn_clawback' ) AND created_at >= %s AND created_at < %s",
 				self::table(),
 				$user_id,
 				$start,
@@ -702,8 +743,8 @@ final class LedgerStore {
 		global $wpdb;
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				'SELECT COUNT(*) FROM ( SELECT user_id FROM %i WHERE points_delta > 0 AND created_at >= %s AND created_at < %s
-					GROUP BY user_id HAVING SUM(points_delta) > %d ) t',
+				"SELECT COUNT(*) FROM ( SELECT user_id FROM %i WHERE ( ( type = 'earn' AND source <> 'transfer_in' ) OR type = 'earn_clawback' ) AND created_at >= %s AND created_at < %s
+					GROUP BY user_id HAVING SUM(points_delta) > %d ) t",
 				self::table(),
 				$start,
 				$end,
@@ -813,7 +854,7 @@ final class LedgerStore {
 	/** @return array<string,mixed>|null One row for the reversal action. */
 	public static function row_for_reversal( int $id ): ?array {
 		global $wpdb;
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT id, user_id, points_delta, source_ref FROM %i WHERE id = %d', self::table(), $id ), ARRAY_A );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT id, user_id, points_delta, source_ref, order_id, type FROM %i WHERE id = %d', self::table(), $id ), ARRAY_A );
 		return is_array( $row ) ? $row : null;
 	}
 

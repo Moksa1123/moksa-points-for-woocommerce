@@ -49,5 +49,37 @@ final class RefundShare {
 		return max( 0.0, min( 1.0, $refunded / $subtotal ) );
 	}
 
+	/**
+	 * Share of the goods refunded, measured on the product lines the refunds named: the basis for
+	 * points earned on goods only. Null when no refund names a product line (a refund by amount
+	 * only), so the caller falls back to fraction().
+	 */
+	public static function goods_fraction( \WC_Order $order ): ?float {
+		$lines = array();
+		$goods = 0.0;
+		foreach ( $order->get_items() as $id => $item ) {
+			if ( $item instanceof \WC_Order_Item_Product ) {
+				$lines[ (int) $id ] = (float) $item->get_total();
+				$goods             += (float) $item->get_total();
+			}
+		}
+		if ( $goods <= 0 ) {
+			return null;
+		}
+		$refunded = 0.0;
+		$named    = false;
+		foreach ( $order->get_refunds() as $refund ) {
+			// A refund of shipping or a fee line names a line too, and takes back no goods.
+			foreach ( $refund->get_items( array( 'line_item', 'shipping', 'fee' ) ) as $item ) {
+				$named = true;
+				$orig  = (int) $item->get_meta( '_refunded_item_id', true );
+				if ( isset( $lines[ $orig ] ) ) {
+					$refunded += abs( (float) $item->get_total() );
+				}
+			}
+		}
+		return $named ? max( 0.0, min( 1.0, $refunded / $goods ) ) : null;
+	}
+
 	private function __construct() {}
 }

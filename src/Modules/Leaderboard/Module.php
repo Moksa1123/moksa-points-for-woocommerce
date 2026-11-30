@@ -203,27 +203,30 @@ final class Module extends AbstractModule {
 	}
 
 	/**
-	 * UTC [start, end] datetimes for a period; null = unbounded on that side. Week honours the site's
-	 * start_of_week; last_month is a closed [firstOfLastMonth, firstOfThisMonth) range.
+	 * UTC [start, end] datetimes for a period; null = unbounded on that side. Days, weeks and months
+	 * start at midnight on the shop's own calendar. Week honours the site's start_of_week; last_month is
+	 * a closed [firstOfLastMonth, firstOfThisMonth) range.
 	 *
 	 * @return array{0:?string,1:?string}
 	 */
 	private static function period_bounds( string $period ): array {
-		$now = time();
+		$today = ( new \DateTimeImmutable( 'now', wp_timezone() ) )->setTime( 0, 0 );
+		$utc   = static function ( \DateTimeImmutable $local ): string {
+			return $local->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+		};
 		switch ( $period ) {
 			case 'today':
-				return array( gmdate( 'Y-m-d 00:00:00', $now ), null );
+				return array( $utc( $today ), null );
 			case 'week':
 				$sow  = (int) get_option( 'start_of_week', 1 ); // 0=Sun … 6=Sat.
-				$dow  = (int) gmdate( 'w', $now );              // 0=Sun … 6=Sat.
+				$dow  = (int) $today->format( 'w' );            // 0=Sun … 6=Sat.
 				$diff = ( $dow - $sow + 7 ) % 7;
-				return array( gmdate( 'Y-m-d 00:00:00', $now - $diff * DAY_IN_SECONDS ), null );
+				return array( $utc( $today->modify( '-' . $diff . ' days' ) ), null );
 			case 'month':
-				return array( gmdate( 'Y-m-01 00:00:00', $now ), null );
+				return array( $utc( $today->modify( 'first day of this month' ) ), null );
 			case 'last_month':
-				$first_this = gmdate( 'Y-m-01 00:00:00', $now );
-				$last_start = gmdate( 'Y-m-01 00:00:00', (int) strtotime( $first_this . ' UTC -1 month' ) );
-				return array( $last_start, $first_this );
+				$first_this = $today->modify( 'first day of this month' );
+				return array( $utc( $first_this->modify( '-1 month' ) ), $utc( $first_this ) );
 			case 'all':
 			default:
 				return array( null, null );

@@ -101,6 +101,7 @@ final class BalanceImporter {
 
 		$map = null;
 		$row_number = 0;
+		$seen       = array(); // Rows per member so far: a member's later rows get their own reference.
 
 		while ( ! $file->eof() ) {
 			$row = $file->fgetcsv( ',' );
@@ -149,7 +150,11 @@ final class BalanceImporter {
 			$user_id = (int) $parsed['user_id'];
 			$points  = (int) $parsed['points'];
 			$credit  = (float) $parsed['credit'];
-			$ref     = $batch . ':' . $user_id;
+			// A member's first row keeps the plain reference, so a file imported before stays a no-op;
+			// each further row of the same member is numbered in file order.
+			$nth              = $seen[ $user_id ] ?? 0;
+			$seen[ $user_id ] = $nth + 1;
+			$ref              = $batch . ':' . $user_id . ( $nth > 0 ? ':' . ( $nth + 1 ) : '' );
 
 			if ( $dry_run ) {
 				// Preview must not lie about idempotency: a row already booked under this batch would
@@ -306,7 +311,7 @@ final class BalanceImporter {
 		return $user ? (int) $user->ID : 0;
 	}
 
-	/** Normalise a date cell to 'Y-m-d 23:59:59' (points expire at the end of their last day). */
+	/** Normalise a date cell to the end of that day in the shop's timezone, as UTC 'Y-m-d H:i:s'. */
 	private static function parse_date( string $value ): string {
 		if ( 1 !== preg_match( '/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/', trim( $value ), $m ) ) {
 			return '';
@@ -317,7 +322,8 @@ final class BalanceImporter {
 		if ( ! checkdate( $month, $day, $year ) ) {
 			return '';
 		}
-		return sprintf( '%04d-%02d-%02d 23:59:59', $year, $month, $day );
+		// The date is a day on the shop's calendar; the ledger compares expiry in UTC.
+		return get_gmt_from_date( sprintf( '%04d-%02d-%02d 23:59:59', $year, $month, $day ), 'Y-m-d H:i:s' );
 	}
 
 	/** Has this batch already booked a row for this member? (drives the dry-run's skip count) */

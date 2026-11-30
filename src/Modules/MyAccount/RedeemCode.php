@@ -40,19 +40,24 @@ final class RedeemCode {
 
 		self::render_flash( $user_id );
 
-		echo '<h3 class="moksafopoi-code__title">' . esc_html__( 'Enter a redemption code', 'moksa-points-for-woocommerce' ) . '</h3>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px">';
+		echo '<section class="moksafopoi-code moksafopoi-card">';
+		echo '<h3 class="moksafopoi-section__title moksafopoi-code__title">' . esc_html__( 'Enter a redemption code', 'moksa-points-for-woocommerce' ) . '</h3>';
+		echo '<form class="moksafopoi-code__form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">';
 		wp_nonce_field( self::NONCE );
-		echo '<input type="text" name="mfp_code" required maxlength="60" placeholder="' . esc_attr__( 'Enter a code, e.g. SUMMER100', 'moksa-points-for-woocommerce' ) . '" style="min-width:220px">';
+		echo '<div class="moksafopoi-code__field">';
+		echo '<label class="moksafopoi-code__label" for="moksafopoi-code-input">' . esc_html__( 'Code from a card, a live stream or a message', 'moksa-points-for-woocommerce' ) . '</label>';
+		echo '<input class="moksafopoi-code__input input-text" id="moksafopoi-code-input" type="text" name="mfp_code" required maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="' . esc_attr__( 'Enter a code, e.g. SUMMER100', 'moksa-points-for-woocommerce' ) . '">';
+		echo '</div>';
 		echo '<button type="submit" class="button">' . esc_html__( 'Redeem points', 'moksa-points-for-woocommerce' ) . '</button>';
 		echo '</form>';
+		echo '</section>';
 	}
 
 	/** admin_post handler (logged-in only). */
 	public static function handle(): void {
 		if ( ! is_user_logged_in() ) {
-			wp_die( esc_html__( 'Please log in before redeeming.', 'moksa-points-for-woocommerce' ) );
+			wp_die( esc_html__( 'Please log in before redeeming.', 'moksa-points-for-woocommerce' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( self::NONCE );
 

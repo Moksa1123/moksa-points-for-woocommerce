@@ -181,7 +181,7 @@ final class Module extends AbstractModule {
 
 	public static function handle_batch(): void {
 		if ( ! current_user_can( self::CAP ) ) {
-			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ) );
+			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( self::NONCE );
 
@@ -217,7 +217,7 @@ final class Module extends AbstractModule {
 
 	public static function handle_single(): void {
 		if ( ! current_user_can( self::CAP ) ) {
-			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ) );
+			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( self::NONCE );
 

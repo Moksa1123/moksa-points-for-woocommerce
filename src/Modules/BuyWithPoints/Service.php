@@ -95,7 +95,7 @@ final class Service {
 
 				// NT$0 order with an explicit tax note — this is a points redemption, not a taxable sale.
 				$tax_note = __( 'Points-only redemption, NT$0, not a sales transaction; handle invoices / tax per points-redemption rules.', 'moksa-points-for-woocommerce' );
-				$order    = RedeemService::build_points_order( $product_id, $user_id, $tax_note );
+				$order    = RedeemService::build_points_order( $product_id, $user_id, $tax_note, $cost, 'buy_product|' . $ref );
 				if ( is_wp_error( $order ) ) {
 					Ledger::record_once(
 						$user_id,

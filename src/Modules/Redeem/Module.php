@@ -38,7 +38,9 @@ final class Module extends AbstractModule {
 
 	public function boot(): void {
 		// Redemption is invoked on demand (Api::redeem / ability / My Account form), so there is
-		// no always-on hook to wire here; presence of the class + the toggle is the gate.
+		// no always-on hook to wire here; presence of the class + the toggle is the gate. Gift orders it
+		// built give their points back when cancelled or refunded.
+		Service::register_order_hooks();
 		do_action( 'moksafopoi_redeem_booted' );
 	}
 }

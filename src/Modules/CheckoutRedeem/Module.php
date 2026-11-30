@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Moksafopoi\Modules\CheckoutRedeem;
 
+use Moksafopoi\Support\OrderMember;
 use Moksafopoi\Api;
 use Moksafopoi\Modules\AbstractModule;
 use Moksafopoi\Modules\Ledger\Ledger;
@@ -92,6 +93,9 @@ final class Module extends AbstractModule {
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( self::class, 'commit' ), 20, 1 );
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'refund' ) );
 		add_action( 'woocommerce_order_status_refunded', array( self::class, 'refund' ) );
+		// A failed payment gives the deduction back; paying later or placing the order again spends it again.
+		add_action( 'woocommerce_order_status_failed', array( self::class, 'refund' ) );
+		add_action( 'woocommerce_order_status_changed', array( self::class, 'on_status_changed' ), 10, 3 );
 		// A partial refund gives back the same share of the points spent on the order.
 		add_action( 'woocommerce_order_refunded', array( self::class, 'on_refunded' ), 10, 2 );
 
@@ -240,6 +244,10 @@ final class Module extends AbstractModule {
 		$max_points_by_cap = (int) floor( $max_discount * self::redeem_rate() );
 		if ( $points > $max_points_by_cap ) {
 			$points = intdiv( $max_points_by_cap, $step ) * $step;
+		}
+		// The minimum holds after the cap too: a small cart whose cap is under it cannot use points.
+		if ( $points < self::min_points() ) {
+			return 0;
 		}
 
 		return max( 0, $points );
@@ -482,8 +490,10 @@ final class Module extends AbstractModule {
 		$points = self::$fee_points >= 0
 			? self::$fee_points
 			: self::clamp_points( (int) WC()->session->get( self::SESSION_KEY, 0 ), Api::get_points( $user_id ) );
-		if ( $points > 0 ) {
-			$order->update_meta_data( self::PENDING_META, (string) $points );
+		// Also stamped as 0 over an earlier attempt: an order placed again (WooCommerce reuses one whose
+		// payment or validation failed) must replace what that attempt chose, not keep it.
+		if ( $points > 0 || '' !== (string) $order->get_meta( self::PENDING_META ) || '' !== (string) $order->get_meta( self::ORDER_META ) ) {
+			$order->update_meta_data( self::PENDING_META, (string) max( 0, $points ) );
 		}
 	}
 
@@ -504,8 +514,13 @@ final class Module extends AbstractModule {
 		if ( $user_id <= 0 ) {
 			return;
 		}
-		// Idempotent: already committed (order-meta marker, complementing the ledger UNIQUE ref).
+		// Already committed: a replay does nothing; an order placed again settles the difference.
 		if ( '' !== (string) $order->get_meta( self::ORDER_META ) ) {
+			if ( '' !== (string) $order->get_meta( self::PENDING_META ) ) {
+				CheckoutGuard::resume( $order );
+				$fresh = wc_get_order( $order->get_id() ); // The status change above may have settled meta on its own copy.
+				self::recommit( $fresh instanceof \WC_Order ? $fresh : $order );
+			}
 			return;
 		}
 
@@ -528,6 +543,14 @@ final class Module extends AbstractModule {
 		$result = UserLock::with(
 			$user_id,
 			static function () use ( $order, $order_id, $user_id, $points ): string {
+				// Read the order again inside the lock: another request may have settled it while this one waited.
+				$fresh = wc_get_order( $order_id );
+				if ( $fresh instanceof \WC_Order ) {
+					$order = $fresh;
+				}
+				if ( '' !== (string) $order->get_meta( self::ORDER_META ) ) {
+					return 'applied';
+				}
 				if ( Api::get_points( $user_id ) < $points ) {
 					return 'insufficient';
 				}
@@ -587,6 +610,85 @@ final class Module extends AbstractModule {
 	}
 
 	/**
+	 * An order placed again after its points were already deducted (WooCommerce reuses an order whose
+	 * payment failed): deduct or give back the difference so the points spent match the discount the
+	 * order now carries.
+	 */
+	/** Reference for spending given-back points again: the next number after those already booked. */
+	private static function recharge_ref( int $user_id, int $order_id ): string {
+		return 'checkout_recharge:' . $order_id . ':' . ( LedgerStore::count_ref_prefix( $user_id, 'checkout_redeem_refund', 'checkout_recharge:' . $order_id . ':' ) + 1 );
+	}
+
+	private static function recommit( \WC_Order $order ): void {
+		$order_id = (int) $order->get_id();
+		$user_id  = (int) $order->get_customer_id();
+		$result   = UserLock::with(
+			$user_id,
+			static function () use ( $order, $order_id, $user_id ): string {
+				// Decided from the ledger, which every request reads afresh; the order object may be a copy
+				// read before another request settled the same submission. Requests for the same state
+				// compute the same references, so only one of them books.
+				$want  = max( 0, (int) $order->get_meta( self::PENDING_META ) );
+				$spent = -LedgerStore::sum_for_order_source( $user_id, $order_id, 'checkout_redeem' );
+				$delta = $want - $spent;
+				// Points a failed payment gave back are spent again first, so the order's give-backs net
+				// to zero and a later cancellation gives back what this attempt spent.
+				$given = max( 0, LedgerStore::sum_for_order_source( $user_id, $order_id, 'checkout_redeem_refund' ) );
+				if ( $given + max( 0, $delta ) > 0 && Api::get_points( $user_id ) < $given + max( 0, $delta ) ) {
+					return 'insufficient';
+				}
+				if ( $given > 0 ) {
+					Ledger::record_once(
+						$user_id,
+						-$given,
+						'redeem',
+						'checkout_redeem_refund',
+						self::recharge_ref( $user_id, $order_id ),
+						array(
+							'order_id' => $order_id,
+							'note'     => __( 'Points spent again: the order was placed again', 'moksa-points-for-woocommerce' ),
+						)
+					);
+					$order->update_meta_data( self::RESTORED_META, '0' );
+				}
+				if ( 0 !== $delta ) {
+					$ref = 'checkout:' . $order_id . ':' . ( LedgerStore::count_ref_prefix( $user_id, 'checkout_redeem', 'checkout:' . $order_id . ':' ) + 1 );
+					$ok    = Ledger::record_once(
+						$user_id,
+						-$delta,
+						'redeem',
+						'checkout_redeem',
+						$ref,
+						array(
+							'order_id' => $order_id,
+							'note'     => __( 'Checkout points redemption changed when the order was placed again', 'moksa-points-for-woocommerce' ),
+							'meta'     => array( 'discount' => self::discount_for( $want ) ),
+						)
+					);
+					if ( ! $ok && null === LedgerStore::row_for_ref( $user_id, 'checkout_redeem', $ref ) ) {
+						return 'failed';
+					}
+				}
+				$order->update_meta_data( self::ORDER_META, (string) $want );
+				$order->delete_meta_data( self::PENDING_META );
+				$order->save();
+				return 'applied';
+			}
+		);
+		if ( 'applied' === $result ) {
+			return;
+		}
+		CheckoutGuard::reject(
+			$order,
+			'insufficient' === $result ? 'moksafopoi_points_insufficient' : 'moksafopoi_points_unavailable',
+			'insufficient' === $result
+				? __( 'Your points balance has changed and no longer covers the points discount. Please check your points and place the order again.', 'moksa-points-for-woocommerce' )
+				: __( 'Your points could not be used just now. Please try placing the order again.', 'moksa-points-for-woocommerce' ),
+			__( 'Cancelled at checkout: the change in points used when the order was placed again could not be deducted.', 'moksa-points-for-woocommerce' )
+		);
+	}
+
+	/**
 	 * Name of the discount line on the cart, order and invoice. A shop can fix it in settings so reports
 	 * or an ERP that match on the line name keep working whatever the site language or translation.
 	 * `{points}` in the setting is replaced by the number of points used (plain digits, no separators,
@@ -598,6 +700,56 @@ final class Module extends AbstractModule {
 			return __( 'Points redemption', 'moksa-points-for-woocommerce' );
 		}
 		return str_replace( '{points}', (string) max( 0, $points ), $label );
+	}
+
+	/**
+	 * A cancelled order put back to an active status keeps its points discount, so the points its
+	 * cancellation gave back are spent again (even past zero: the order already carries the discount).
+	 *
+	 * @param int    $order_id
+	 * @param string $from
+	 * @param string $to
+	 */
+	public static function on_status_changed( $order_id, $from = '', $to = '' ): void {
+		if ( ! in_array( $from, array( 'cancelled', 'failed' ), true ) || ! in_array( $to, array( 'pending', 'on-hold', 'processing', 'completed' ), true ) ) {
+			return;
+		}
+		$order = wc_get_order( (int) $order_id );
+		if ( ! $order instanceof \WC_Order ) {
+			return;
+		}
+		$user_id = OrderMember::of( $order, array( 'checkout_redeem' ) );
+		if ( $user_id <= 0 ) {
+			return;
+		}
+		$work = static function () use ( $order, $user_id ): void {
+			$order_id = (int) $order->get_id();
+			$given    = LedgerStore::sum_for_order_source( $user_id, $order_id, 'checkout_redeem_refund' );
+			// What the order's refunds gave back stays given back; only the cancellation's part is spent again.
+			$keep  = min( max( 0, $given ), (int) round( (int) $order->get_meta( self::ORDER_META ) * \Moksafopoi\Support\RefundShare::fraction( $order ) ) );
+			$spend = $given - $keep;
+			if ( $spend <= 0 ) {
+				return;
+			}
+			$ok = Ledger::record_once(
+				$user_id,
+				-$spend,
+				'redeem',
+				'checkout_redeem_refund',
+				self::recharge_ref( $user_id, $order_id ),
+				array(
+					'order_id' => $order_id,
+					'note'     => __( 'Points spent again: the cancelled order is active again', 'moksa-points-for-woocommerce' ),
+				)
+			);
+			if ( $ok ) {
+				$order->update_meta_data( self::RESTORED_META, (string) $keep );
+				$order->save();
+			}
+		};
+		if ( UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
+			$work();
+		}
 	}
 
 	/** Give back all the points spent on the order when it is cancelled / fully refunded (idempotent). */
@@ -630,21 +782,24 @@ final class Module extends AbstractModule {
 			return;
 		}
 		$points  = (int) $order->get_meta( self::ORDER_META );
-		$user_id = (int) $order->get_customer_id();
+		$user_id = OrderMember::of( $order, array( 'checkout_redeem' ) );
 		if ( $points <= 0 || $user_id <= 0 || ! \Moksafopoi\Support\ExternalOrders::restores_spent( $order ) ) {
 			return;
 		}
 		// An order already given everything back under the single, order-wide ref is finished.
-		if ( LedgerStore::count_ref( $user_id, 'checkout_redeem_refund', 'checkout_refund:' . $order_id ) > 0 ) {
+		// Each time the points were spent again starts a new round of give-back references.
+		$round = LedgerStore::count_ref_prefix( $user_id, 'checkout_redeem_refund', 'checkout_recharge:' . $order_id . ':' );
+		if ( 0 === $round && LedgerStore::count_ref( $user_id, 'checkout_redeem_refund', 'checkout_refund:' . $order_id ) > 0 ) {
 			return;
 		}
+		$suffix = $round > 0 ? ':r' . $round : '';
 
 		$fraction = max( 0.0, min( 1.0, $fraction ) );
 		$target   = (int) round( $points * $fraction );
 
 		// Read what was already given back from the ledger, under the member's lock, so two refunds of
 		// the same order processed at once cannot both see "nothing given back yet".
-		$work = static function () use ( $order, $order_id, $user_id, $points, $fraction, $target ): void {
+		$work = static function () use ( $order, $order_id, $user_id, $points, $fraction, $target, $suffix ): void {
 				// The ledger is the record; the order meta is a floor in case old rows were ever removed.
 				$already = max(
 					LedgerStore::sum_for_order_source( $user_id, $order_id, 'checkout_redeem_refund' ),
@@ -659,7 +814,7 @@ final class Module extends AbstractModule {
 					$delta,
 					'adjust',
 					'checkout_redeem_refund',
-					'checkout_refund:' . $order_id . ':' . $target,
+					'checkout_refund:' . $order_id . ':' . $target . $suffix,
 					array(
 						'order_id' => $order_id,
 						'note'     => __( 'Checkout points redemption reversal', 'moksa-points-for-woocommerce' ),

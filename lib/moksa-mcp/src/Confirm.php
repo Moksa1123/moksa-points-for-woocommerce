@@ -198,7 +198,11 @@ final class Confirm {
 		// sees what execution will see. Input that cannot be prepared is checked as given.
 		$input = $args;
 		if ( method_exists( $ability, 'prepare_input' ) ) {
-			$prepared = $ability->prepare_input( $args );
+			try {
+				$prepared = $ability->prepare_input( $args );
+			} catch ( \Throwable $e ) {
+				return false;
+			}
 			if ( ! is_wp_error( $prepared ) ) {
 				$input = $prepared;
 			}

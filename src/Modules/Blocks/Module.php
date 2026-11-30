@@ -141,10 +141,61 @@ final class Module extends AbstractModule {
 						if ( ! shortcode_exists( $spec['shortcode'] ) ) {
 							return '';
 						}
-						return wp_kses_post( (string) do_shortcode( '[' . $spec['shortcode'] . ']' ) );
+						return wp_kses( (string) do_shortcode( '[' . $spec['shortcode'] . ']' ), self::allowed_html() );
 					},
 				)
 			);
 		}
+	}
+
+	/**
+	 * Post HTML plus the form fields the shortcodes print (redeem buttons and their hidden fields).
+	 *
+	 * @return array<string,array<string,bool>>
+	 */
+	public static function allowed_html(): array {
+		$tags          = wp_kses_allowed_html( 'post' );
+		$field         = array(
+			'type'        => true,
+			'name'        => true,
+			'value'       => true,
+			'id'          => true,
+			'class'       => true,
+			'min'         => true,
+			'max'         => true,
+			'step'        => true,
+			'required'    => true,
+			'readonly'    => true,
+			'disabled'    => true,
+			'checked'     => true,
+			'placeholder' => true,
+			'inputmode'   => true,
+			'autocomplete' => true,
+			'maxlength'    => true,
+			'autocapitalize' => true,
+			'spellcheck'   => true,
+			'aria-label'  => true,
+			'data-*'      => true,
+		);
+		$tags['form']  = array_merge(
+			$tags['form'] ?? array(),
+			array(
+				'action' => true,
+				'method' => true,
+				'class'  => true,
+				'id'     => true,
+			)
+		);
+		$tags['input'] = $field;
+		$tags['select'] = array_merge( $tags['select'] ?? array(), $field );
+		$tags['option'] = array_merge(
+			$tags['option'] ?? array(),
+			array(
+				'value'    => true,
+				'selected' => true,
+			)
+		);
+		$tags['button'] = array_merge( $tags['button'] ?? array(), $field );
+		return $tags;
 	}
 }

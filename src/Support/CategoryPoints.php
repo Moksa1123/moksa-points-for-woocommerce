@@ -36,6 +36,15 @@ final class CategoryPoints {
 		return self::clamp( (float) $raw );
 	}
 
+	/** Does this category set its own multiplier? */
+	public static function has_multiplier( int $term_id ): bool {
+		if ( $term_id <= 0 ) {
+			return false;
+		}
+		$raw = get_term_meta( $term_id, self::META_MULTIPLIER, true );
+		return '' !== $raw && null !== $raw && false !== $raw;
+	}
+
 	/**
 	 * The multiplier to apply to a product's earn line: the MAX category multiplier across every
 	 * `product_cat` the product belongs to (variations inherit from the parent). Defaults to 1.0
@@ -55,15 +64,22 @@ final class CategoryPoints {
 			return 1.0;
 		}
 
-		$best = 1.0;
+		// Only categories with their own multiplier take part, so a category set below 1 lowers the
+		// line instead of losing to the 1.0 default of the product's other categories.
+		$best = null;
 		foreach ( $term_ids as $term_id ) {
-			$best = max( $best, self::term_multiplier( (int) $term_id ) );
+			if ( ! self::has_multiplier( (int) $term_id ) ) {
+				continue;
+			}
+			$mult = self::term_multiplier( (int) $term_id );
+			$best = null === $best ? $mult : max( $best, $mult );
 		}
+		$best = $best ?? 1.0;
 
 		/**
 		 * Filter the resolved per-product category multiplier.
 		 *
-		 * @param float $best       The MAX category multiplier (>=1.0, clamped).
+		 * @param float $best       The highest multiplier among categories that set one (1.0 when none do).
 		 * @param int   $product_id The looked-up product id.
 		 */
 		return self::clamp( (float) apply_filters( 'moksafopoi_category_multiplier', $best, $product_id ) );

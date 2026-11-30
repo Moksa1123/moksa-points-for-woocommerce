@@ -33,45 +33,22 @@ final class Expiry {
 				continue;
 			}
 
-			// True FIFO lot accounting: replay this user's ledger chronologically, building a queue of
-			// earn "lots" (each with its own expires_at). Every debit — a spend, a prior expiry, a negative
-			// adjustment — consumes from the OLDEST lots first. What is left in lots whose expires_at has
-			// now passed is exactly the still-unspent expired portion. This never re-burns points that were
-			// already spent or already expired (the old flat "sum of expired earn rows" over-burned when a
-			// later non-expiring lot propped the balance up to the ceiling).
-			$rows = LedgerStore::rows_chronological( $user_id );
-
-			$lots = array();
-			foreach ( $rows as $r ) {
-				$delta = (int) $r['points_delta'];
-				if ( $delta > 0 ) {
-					$lots[] = array(
-						'remaining' => $delta,
-						'expires_at' => $r['expires_at'],
-					);
-				} elseif ( $delta < 0 ) {
-					$need = -$delta;
-					foreach ( $lots as $k => $lot ) {
-						if ( $need <= 0 ) {
-							break;
-						}
-						if ( $lots[ $k ]['remaining'] <= 0 ) {
-							continue;
-						}
-						$take                     = min( (int) $lots[ $k ]['remaining'], $need );
-						$lots[ $k ]['remaining'] -= $take;
-						$need                    -= $take;
-					}
-				}
-			}
+			// Lot accounting: replay this user's ledger chronologically, building a queue of earn "lots"
+			// (each with its own expires_at and order). Each debit consumes the lots it belongs to first:
+			// an expiry row the lots that had expired when it was written, an order clawback the lots
+			// earned on that order. Everything else, and any remainder, consumes the oldest lots first.
+			// What is left in lots whose expires_at has now passed is the still-unspent expired portion,
+			// so points already spent, clawed back or expired are never burned again, and points that do
+			// not expire are never burned in place of ones that do.
+			$lots = self::replay( LedgerStore::rows_chronological( $user_id ) );
 
 			$burn = 0;
 			foreach ( $lots as $lot ) {
-				$exp = (string) ( $lot['expires_at'] ?? '' );
-				if ( (int) $lot['remaining'] > 0 && '' !== $exp && $exp > '1971-01-01 00:00:00' && $exp <= $now ) {
-					$burn += (int) $lot['remaining'];
+				if ( $lot['remaining'] > 0 && self::has_expired( $lot['expires_at'], $now ) ) {
+					$burn += $lot['remaining'];
 				}
 			}
+			$burn = min( $burn, Ledger::points( $user_id ) ); // Never more than the member holds.
 			if ( $burn <= 0 ) {
 				continue;
 			}
@@ -87,5 +64,83 @@ final class Expiry {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Remaining points per earn lot after replaying every debit.
+	 *
+	 * @param array<int,array<string,mixed>> $rows Oldest first.
+	 * @return array<int,array{remaining:int,expires_at:string,order_id:int}>
+	 */
+	public static function replay( array $rows ): array {
+		$lots = array();
+		foreach ( $rows as $r ) {
+			$delta = (int) $r['points_delta'];
+			if ( $delta > 0 ) {
+				$lots[] = array(
+					'remaining'  => $delta,
+					'expires_at' => (string) ( $r['expires_at'] ?? '' ),
+					'order_id'   => (int) ( $r['order_id'] ?? 0 ),
+				);
+				continue;
+			}
+			if ( $delta >= 0 ) {
+				continue;
+			}
+			$need    = -$delta;
+			$order   = (int) ( $r['order_id'] ?? 0 );
+			$created = (string) ( $r['created_at'] ?? '' );
+			if ( 'expire' === (string) ( $r['type'] ?? '' ) ) {
+				$need = self::consume(
+					$lots,
+					$need,
+					static function ( array $lot ) use ( $created ): bool {
+						return self::has_expired( $lot['expires_at'], $created );
+					}
+				);
+			} elseif ( $order > 0 && 'earn_clawback' === (string) ( $r['type'] ?? '' ) ) {
+				$need = self::consume(
+					$lots,
+					$need,
+					static function ( array $lot ) use ( $order ): bool {
+						return $lot['order_id'] === $order;
+					}
+				);
+			}
+			self::consume(
+				$lots,
+				$need,
+				static function (): bool {
+					return true;
+				}
+			);
+		}
+		return $lots;
+	}
+
+	/**
+	 * Take up to $need points from matching lots, oldest first.
+	 *
+	 * @param array<int,array{remaining:int,expires_at:string,order_id:int}> $lots
+	 * @return int What is still needed.
+	 */
+	private static function consume( array &$lots, int $need, callable $match ): int {
+		foreach ( $lots as $k => $lot ) {
+			if ( $need <= 0 ) {
+				break;
+			}
+			if ( $lot['remaining'] <= 0 || ! $match( $lot ) ) {
+				continue;
+			}
+			$take                     = min( $lot['remaining'], $need );
+			$lots[ $k ]['remaining'] -= $take;
+			$need                    -= $take;
+		}
+		return $need;
+	}
+
+	/** Has a lot with this expires_at expired at $when (both UTC Y-m-d H:i:s)? */
+	private static function has_expired( string $expires_at, string $when ): bool {
+		return '' !== $expires_at && $expires_at > '1971-01-01 00:00:00' && $expires_at <= $when;
 	}
 }

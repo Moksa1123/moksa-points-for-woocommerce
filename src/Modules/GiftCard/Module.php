@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Moksafopoi\Modules\GiftCard;
 
+use Moksafopoi\Support\OrderMember;
 use Moksafopoi\Modules\AbstractModule;
 use Moksafopoi\Modules\Ledger\Ledger;
 use Moksafopoi\Support\LedgerStore;
@@ -83,6 +84,7 @@ final class Module extends AbstractModule {
 		// Reverse the top-up if the order is later cancelled / refunded (idempotent).
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'reverse_order' ) );
 		add_action( 'woocommerce_order_status_refunded', array( self::class, 'reverse_order' ) );
+		add_action( 'woocommerce_order_refunded', array( self::class, 'on_refunded' ), 20, 1 ); // After the earn claw-back, so the cap sees the balance it leaves.
 	}
 
 	/* ------------------------------------------------------------------ admin product fields */
@@ -184,8 +186,9 @@ final class Module extends AbstractModule {
 		if ( $fixed > 0 ) {
 			return round( $fixed * $factor, 2 );
 		}
-		$qty = max( 1, (int) $item->get_quantity() );
-		return max( 0.0, round( (float) $item->get_total() * $factor / $qty, 2 ) ); // ex-tax line price / qty.
+		$qty  = max( 1, (int) $item->get_quantity() );
+		$paid = \Moksafopoi\Support\Rates::to_base( (float) $item->get_total(), $order ); // Store credit is in the base currency.
+		return max( 0.0, round( $paid * $factor / $qty, 2 ) ); // ex-tax line price / qty.
 	}
 
 	/**
@@ -243,7 +246,11 @@ final class Module extends AbstractModule {
 				continue;
 			}
 			$product_id = (int) $item->get_product_id();
-			$quantity   = max( 1, (int) $item->get_quantity() );
+			// Units refunded before the top-up is paid are not credited.
+			$quantity = max( 0, (int) $item->get_quantity() - abs( (int) $order->get_qty_refunded_for_item( (int) $item_id ) ) );
+			if ( $quantity <= 0 ) {
+				continue;
+			}
 
 			if ( self::is_gift_card( $product_id ) ) {
 				$value = self::unit_value( $product_id, $item, $order ) * $quantity;
@@ -258,7 +265,10 @@ final class Module extends AbstractModule {
 							'amount_delta' => $value,
 							'order_id'     => $order_id,
 							'note'         => __( 'Gift card top-up', 'moksa-points-for-woocommerce' ),
-							'meta'         => array( 'product_id' => $product_id ),
+							'meta'         => array(
+								'product_id' => $product_id,
+								'units'      => $quantity,
+							),
 						)
 					);
 					$credited = $credited || $ok;
@@ -278,7 +288,10 @@ final class Module extends AbstractModule {
 					array(
 						'order_id' => $order_id,
 						'note'     => __( 'Points pack purchase', 'moksa-points-for-woocommerce' ),
-						'meta'     => array( 'product_id' => $product_id ),
+						'meta'     => array(
+							'product_id' => $product_id,
+							'units'      => $quantity,
+						),
 					)
 				);
 				$credited = $credited || $ok;
@@ -298,6 +311,28 @@ final class Module extends AbstractModule {
 	 * @param int $order_id
 	 */
 	public static function reverse_order( int $order_id ): void {
+		self::settle( (int) $order_id, true );
+	}
+
+	/**
+	 * Partial refund: take back the gift cards and points packs the refund returned.
+	 *
+	 * @param int $order_id
+	 */
+	public static function on_refunded( $order_id ): void {
+		self::settle( (int) $order_id, false );
+	}
+
+	/**
+	 * Take back what the order's gift-card and points-pack lines credited, in proportion to what was
+	 * returned (all of it when $all), never more than the member still holds.
+	 *
+	 * Amounts come from the ledger rows the credit wrote (not recomputed from today's product settings).
+	 * What was already taken back is read from the ledger under the member's lock, so each refund books
+	 * only the new part; a top-up that was already spent is taken back only as far as the balance
+	 * allows, and the shortfall is kept on the reversal row so the shop can see it.
+	 */
+	private static function settle( int $order_id, bool $all ): void {
 		$order = wc_get_order( $order_id );
 		if ( ! $order instanceof \WC_Order ) {
 			return;
@@ -305,88 +340,106 @@ final class Module extends AbstractModule {
 		if ( '1' !== (string) $order->get_meta( self::ORDER_MARK ) ) {
 			return; // nothing was credited for this order.
 		}
-		$user_id = (int) $order->get_customer_id();
+		$user_id = OrderMember::of( $order, array( 'giftcard', 'pointspack' ) );
 		if ( $user_id <= 0 ) {
 			return;
 		}
+		// Refunds by amount alone name no line; their share of the order total applies to every line.
+		$by_amount = 0.0;
+		$total     = (float) $order->get_total();
+		foreach ( $order->get_refunds() as $refund ) {
+			if ( 0 === count( $refund->get_items( array( 'line_item', 'shipping', 'fee' ) ) ) && $total > 0 ) {
+				$by_amount += abs( (float) $refund->get_amount() ) / $total;
+			}
+		}
+
+		$target = array(
+			'giftcard'   => 0.0,
+			'pointspack' => 0.0,
+		);
 		foreach ( $order->get_items() as $item_id => $item ) {
 			if ( ! $item instanceof \WC_Order_Item_Product ) {
 				continue;
 			}
-			$product_id = (int) $item->get_product_id();
-			$quantity   = max( 1, (int) $item->get_quantity() );
+			foreach ( array( 'giftcard', 'pointspack' ) as $source ) {
+				$row = LedgerStore::row_for_ref( $user_id, $source, $source . ':' . $order_id . ':' . (int) $item_id );
+				if ( null === $row ) {
+					continue;
+				}
+				$granted = 'giftcard' === $source ? (float) $row['amount_delta'] : (float) $row['points_delta'];
+				$part    = 1.0;
+				if ( ! $all ) {
+					// Units credited (units refunded before the credit were left out), and units refunded since.
+					$meta     = json_decode( (string) $row['meta'], true );
+					$ordered  = max( 1, (int) $item->get_quantity() );
+					$units    = is_array( $meta ) && isset( $meta['units'] ) ? max( 1, (int) $meta['units'] ) : $ordered;
+					$returned = abs( (int) $order->get_qty_refunded_for_item( (int) $item_id ) ) - ( $ordered - $units );
+					$part     = min( 1.0, max( 0, $returned ) / $units + $by_amount );
+				}
+				$target[ $source ] += max( 0.0, $granted ) * $part;
+			}
+		}
 
-			if ( self::is_gift_card( $product_id ) ) {
-				self::reverse_line( $user_id, $order_id, (int) $item_id, 'giftcard' );
-			}
-			if ( self::is_points_pack( $product_id ) ) {
-				self::reverse_line( $user_id, $order_id, (int) $item_id, 'pointspack' );
-			}
+		// If the lock stays busy, still take back; the reference advancing with the target keeps a
+		// replay from booking twice.
+		$work = static function () use ( $user_id, $order_id, $target ): void {
+			self::take_back( $user_id, $order_id, true, round( $target['giftcard'], 2 ) );
+			self::take_back( $user_id, $order_id, false, (float) floor( $target['pointspack'] ) );
+		};
+		if ( UserLock::with( $user_id, $work ) instanceof \WP_Error ) {
+			$work();
 		}
 	}
 
-	/**
-	 * Take back what one line actually credited, never more than the member still holds.
-	 *
-	 * The amount comes from the ledger row the credit wrote (not recomputed from today's product
-	 * settings), and the balance is read under the member's lock, so a top-up that has already been
-	 * spent is taken back only as far as the balance allows instead of going negative. The shortfall is
-	 * kept on the reversal row so the shop can see it.
-	 */
-	private static function reverse_line( int $user_id, int $order_id, int $item_id, string $kind ): void {
-		$is_card = 'giftcard' === $kind;
-		$source  = $is_card ? 'giftcard' : 'pointspack';
-		$ref     = $source . ':' . $order_id . ':' . $item_id;
-
-		UserLock::with(
+	/** Book the part of $target not yet taken back, capped by what the member holds. */
+	private static function take_back( int $user_id, int $order_id, bool $is_card, float $target ): void {
+		if ( $target <= 0 ) {
+			return;
+		}
+		$already = $is_card
+			? -LedgerStore::credit_for_order_source( $user_id, $order_id, 'giftcard_refund' )
+			: (float) -LedgerStore::sum_for_order_source( $user_id, $order_id, 'pointspack_refund' );
+		$owed    = round( $target - $already, 2 );
+		if ( $owed <= 0 ) {
+			return;
+		}
+		$held  = $is_card ? Ledger::credit( $user_id ) : (float) Ledger::points( $user_id );
+		$taken = $is_card ? round( min( $owed, max( 0.0, $held ) ), 2 ) : (float) floor( min( $owed, max( 0.0, $held ) ) );
+		if ( $taken <= 0 ) {
+			return;
+		}
+		$meta = array(
+			'owed'      => $owed,
+			'shortfall' => round( $owed - $taken, 2 ),
+		);
+		$key  = (int) round( $target * 100 );
+		if ( $is_card ) {
+			Ledger::record_once(
+				$user_id,
+				0,
+				'giftcard_reverse',
+				'giftcard_refund',
+				'giftcard_refund:' . $order_id . ':t' . $key,
+				array(
+					'amount_delta' => -$taken,
+					'order_id'     => $order_id,
+					'note'         => __( 'Gift card top-up reversal', 'moksa-points-for-woocommerce' ),
+					'meta'         => $meta,
+				)
+			);
+			return;
+		}
+		Ledger::record_once(
 			$user_id,
-			static function () use ( $user_id, $order_id, $item_id, $is_card, $source, $ref ): void {
-				$row = LedgerStore::row_for_ref( $user_id, $source, $ref );
-				if ( null === $row ) {
-					return; // This line was never credited.
-				}
-				$granted = $is_card ? (float) $row['amount_delta'] : (float) $row['points_delta'];
-				if ( $granted <= 0 ) {
-					return;
-				}
-				$held  = $is_card ? Ledger::credit( $user_id ) : (float) Ledger::points( $user_id );
-				$taken = min( $granted, max( 0.0, $held ) );
-				$meta  = array(
-					'granted'   => $granted,
-					'shortfall' => round( $granted - $taken, 2 ),
-				);
-				if ( $taken <= 0 ) {
-					return;
-				}
-				if ( $is_card ) {
-					Ledger::record_once(
-						$user_id,
-						0,
-						'giftcard_reverse',
-						'giftcard_refund',
-						'giftcard_refund:' . $order_id . ':' . $item_id,
-						array(
-							'amount_delta' => -round( $taken, 2 ),
-							'order_id'     => $order_id,
-							'note'         => __( 'Gift card top-up reversal', 'moksa-points-for-woocommerce' ),
-							'meta'         => $meta,
-						)
-					);
-					return;
-				}
-				Ledger::record_once(
-					$user_id,
-					- (int) $taken,
-					'topup_reverse',
-					'pointspack_refund',
-					'pointspack_refund:' . $order_id . ':' . $item_id,
-					array(
-						'order_id' => $order_id,
-						'note'     => __( 'Points pack purchase reversal', 'moksa-points-for-woocommerce' ),
-						'meta'     => $meta,
-					)
-				);
-			}
+			- (int) $taken,
+			'topup_reverse',
+			'pointspack_refund',
+			'pointspack_refund:' . $order_id . ':t' . $key,
+			array(
+				'order_id' => $order_id,
+				'note'     => __( 'Points pack purchase reversal', 'moksa-points-for-woocommerce' ),
+				'meta'     => $meta,
+			)
 		);
 	}
 }

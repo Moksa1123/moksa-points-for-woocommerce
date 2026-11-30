@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -107,6 +107,19 @@ Yes, up to 1.0.5. When a customer used points or store credit at checkout, the p
 Yes. All points, wallet and reward features work on a standard WooCommerce store with no AI configuration. Abilities are registered out of the box (each one capability-checked) so an agent *can* read the programme, but nothing reaches an AI service until you configure a provider in WordPress's AI Client, and the external MCP server is off entirely.
 
 == Changelog ==
+
+= 1.1.2 =
+* New: redesigned "My points" page: summary tiles (points, what they are worth at checkout, store credit, leaderboard place, tier progress, points expiring soon) and tabs for using points, history, ways to earn, and tier and badges. Works with any theme, on phones, with the keyboard and without JavaScript.
+* Change: points expiry counts calendar months, and a sweep only ever burns points that have expired and that the member still holds.
+* Change: refunds and cancellations settle in proportion: partial refunds take back the same share of earned points, the first-purchase gift, cashback, gift cards and points packs, measured on the goods refunded; anything refunded before the points or credit were paid is left out of them.
+* Change: a cancelled or failed order made active again gets back the points its cancellation took and spends again the points and store credit it gave back; a failed payment gives the points and store credit back at once, and placing the order again spends them again.
+* Change: orders paid with points (points-only purchases and gift redemptions) give the points back when cancelled or refunded, and earn no points.
+* Change: settling an order always books against the member who paid, even if the order's customer was changed.
+* Change: the first-purchase referral reward runs the same checks as the sign-up reward, and only the order that earned a referral reward takes it back.
+* Change: campaign multipliers follow the time the order was placed; category multipliers below 1 apply; the leaderboard counts earned points on the shop's calendar.
+* Change: store credit covers only what the points discount leaves, is used only in the shop's base currency, and gift cards bought in another currency are credited in the base currency.
+* Change: the CSV balance import writes every row of a member and reads dates in the shop's timezone; the ledger browser no longer reverses rows that belong to an order, and reversing earned points lowers the tier total.
+* Change: refused admin requests answer 403; the tools page loads logs and reports when opened.
 
 = 1.1.1 =
 * New: birthday field for members on My Account → Account details, and optionally at checkout (classic and block checkout) and on the admin user screen. It is saved in the birthday user meta key the birthday gift reads. Choose whether a filled-in birthday can still be changed; a member who changes it gets no birthday gift for the rest of that year, and a newly entered birthday earns the gift only from 30 days after it was entered. Hidden when Moksa Member already collects birthdays.

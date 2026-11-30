@@ -23,6 +23,9 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Module extends AbstractModule {
 
+	/** Share of the order already refunded when its points were paid (0..1); later claw-backs use the rest. */
+	public const META_REFUNDED_AT_EARN = '_moksafopoi_refunded_at_earn';
+
 	public function slug(): string {
 		return 'spendrules';
 	}
@@ -68,6 +71,9 @@ final class Module extends AbstractModule {
 		}
 		if ( \Moksafopoi\Support\Migration\LegacyOrders::earned_there( $order ) > 0 ) {
 			return; // The previous points plugin already paid this order; those points were imported.
+		}
+		if ( \Moksafopoi\Modules\Redeem\Service::is_points_order( $order ) ) {
+			return; // Paid with points: spending points does not earn points.
 		}
 
 		// Currency-aware: a multi-currency shop hands us an order total in the CUSTOMER's currency,
@@ -122,7 +128,14 @@ final class Module extends AbstractModule {
 		$gross_base  = 0.0;
 		$net_factor  = self::net_of_fees_factor( $order );
 
-		foreach ( $order->get_items() as $item ) {
+		// Goods refunded before the points are paid (a shop that pays on completion) earn nothing. The
+		// share already refunded is kept on the order so later refunds claw back only their own part.
+		if ( array() !== $order->get_refunds() ) {
+			$order->update_meta_data( self::META_REFUNDED_AT_EARN, (string) ( \Moksafopoi\Support\RefundShare::goods_fraction( $order ) ?? \Moksafopoi\Support\RefundShare::fraction( $order ) ) );
+			$order->save();
+		}
+
+		foreach ( $order->get_items() as $item_id => $item ) {
 			if ( ! $item instanceof \WC_Order_Item_Product ) {
 				continue;
 			}
@@ -131,7 +144,7 @@ final class Module extends AbstractModule {
 				continue;
 			}
 			$product_id = (int) $item->get_product_id();
-			$qty        = (int) $item->get_quantity();
+			$qty        = max( 0, (int) $item->get_quantity() - abs( (int) $order->get_qty_refunded_for_item( (int) $item_id ) ) );
 
 			if ( ProductPoints::no_earn( $product_id ) ) {
 				continue; // Excluded product — its spend never counts.
@@ -142,7 +155,8 @@ final class Module extends AbstractModule {
 
 			// After line-level coupon discounts, then this line's share of any order-level negative fee
 			// (points / store-credit redemption), so points follow what the customer actually paid.
-			$line_total  = (float) $item->get_total() * $net_factor;
+			$line_paid   = max( 0.0, (float) $item->get_total() - abs( (float) $order->get_total_refunded_for_item( (int) $item_id ) ) );
+			$line_total  = $line_paid * $net_factor;
 			$gross_base += $line_total;
 
 			$cat_mult = CategoryPoints::product_multiplier( $product_id );
@@ -359,6 +373,9 @@ final class Module extends AbstractModule {
 		if ( $months <= 0 ) {
 			return null;
 		}
-		return gmdate( 'Y-m-d H:i:s', time() + $months * MONTH_IN_SECONDS );
+		// Calendar months: 12 months from today is the same date next year, not 360 days.
+		return ( new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) ) )
+			->add( new \DateInterval( 'P' . $months . 'M' ) )
+			->format( 'Y-m-d H:i:s' );
 	}
 }

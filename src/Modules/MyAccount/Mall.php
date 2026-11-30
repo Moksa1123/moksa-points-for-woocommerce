@@ -99,8 +99,11 @@ final class Mall {
 		$disabled = $out || ( $user_id > 0 && ! $afford );
 
 		echo '<div class="moksafopoi-mall__card' . ( $disabled ? ' is-disabled' : '' ) . '">';
+		$kind = self::kind_label( (string) ( $reward['kind'] ?? '' ) );
+		if ( '' !== $kind ) {
+			echo '<span class="moksafopoi-mall__card-kind">' . esc_html( $kind ) . '</span>';
+		}
 		echo '<div class="moksafopoi-mall__card-label">' . esc_html( (string) ( $reward['label'] ?? '' ) ) . '</div>';
-		echo '<div class="moksafopoi-mall__card-kind">' . esc_html( self::kind_label( (string) ( $reward['kind'] ?? '' ) ) ) . '</div>';
 		echo '<div class="moksafopoi-mall__card-cost">' . esc_html( self::points_label( $cost ) ) . '</div>';
 
 		if ( $user_id <= 0 ) {
@@ -166,12 +169,13 @@ final class Mall {
 		return wp_login_url( self::current_url() );
 	}
 
-	private static function kind_label( string $kind ): string {
+	/** Shopper-facing name of a reward kind (empty for an unknown kind). */
+	public static function kind_label( string $kind ): string {
 		$map = array(
 			'coupon'  => __( 'Coupon', 'moksa-points-for-woocommerce' ),
 			'product' => __( 'Physical gift', 'moksa-points-for-woocommerce' ),
 		);
-		return $map[ $kind ] ?? $kind;
+		return $map[ $kind ] ?? '';
 	}
 
 	private static function points_label( int $points ): string {

@@ -61,7 +61,7 @@ final class ImportScreen {
 
 	public static function handle(): void {
 		if ( ! self::allowed() ) {
-			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ) );
+			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ), '', array( 'response' => 403 ) );
 		}
 		$do = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( (string) $_POST['do'] ) ) : '';
 		check_admin_referer( self::ACTION . '_' . $do );
@@ -417,6 +417,7 @@ final class ImportScreen {
 			'level_unmapped'         => __( 'A tier reached there has no matching tier here', 'moksa-points-for-woocommerce' ),
 			'reference_too_long'     => __( 'Store-system reference longer than 60 characters (not recorded)', 'moksa-points-for-woocommerce' ),
 			'apply_busy'             => __( 'Member was busy; run the import again', 'moksa-points-for-woocommerce' ),
+			'undo_busy'              => __( 'Member was busy; run the undo again', 'moksa-points-for-woocommerce' ),
 			'reconcile_balance_diff' => __( 'Balance differs', 'moksa-points-for-woocommerce' ),
 			'reconcile_tier_diff'    => __( 'Lifetime total differs', 'moksa-points-for-woocommerce' ),
 			'reconcile_history_diff' => __( 'History count differs', 'moksa-points-for-woocommerce' ),

@@ -297,7 +297,7 @@ final class Screen {
 	 */
 	public static function handle(): void {
 		if ( ! current_user_can( Module::CAP ) ) {
-			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ) );
+			wp_die( esc_html__( 'You do not have permission to do this.', 'moksa-points-for-woocommerce' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( Module::NONCE );
 

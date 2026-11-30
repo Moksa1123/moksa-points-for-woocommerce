@@ -123,15 +123,23 @@ final class Ledger {
 			);
 		};
 
-		$locked = \Moksafopoi\Support\UserLock::with( $user_id, $do_insert );
-		$rows   = ( $locked instanceof \WP_Error ) ? $do_insert() : (int) $locked;
+		// The cached balance is recomputed inside the same lock as the insert, so a slower writer can
+		// never store a sum that misses a row another writer added meanwhile.
+		$row_id = 0;
+		$write  = static function () use ( $do_insert, $user_id, &$row_id ): int {
+			$n = (int) $do_insert();
+			if ( 1 === $n ) {
+				$row_id = LedgerStore::last_insert_id();
+				self::recompute( $user_id );
+			}
+			return $n;
+		};
+		$locked = \Moksafopoi\Support\UserLock::with( $user_id, $write );
+		$rows   = ( $locked instanceof \WP_Error ) ? $write() : (int) $locked;
 
 		if ( 1 !== $rows ) {
 			return false; // Duplicate — already recorded.
 		}
-		$row_id = LedgerStore::last_insert_id();
-
-		self::recompute( $user_id );
 
 		// Rows brought over from a previous points system are history, not something that just
 		// happened: no "you earned" e-mail, LINE message, webhook or badge for them.

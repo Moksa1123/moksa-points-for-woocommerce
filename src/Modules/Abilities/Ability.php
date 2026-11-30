@@ -1330,23 +1330,44 @@ final class Ability {
 		$user_id = isset( $input['user_id'] ) ? (int) $input['user_id'] : 0;
 		$amount  = isset( $input['amount'] ) ? (float) $input['amount'] : 0.0;
 		$note    = isset( $input['note'] ) ? sanitize_text_field( (string) $input['note'] ) : __( 'Manual store-credit adjustment', 'moksa-points-for-woocommerce' );
-		$bucket  = isset( $input['bucket'] ) ? sanitize_text_field( (string) $input['bucket'] ) : (string) time();
+		$bucket  = isset( $input['bucket'] ) ? sanitize_text_field( (string) $input['bucket'] ) : '';
+		if ( '' === $bucket ) {
+			// No caller key: every call is its own adjustment.
+			$bucket = wp_generate_uuid4();
+		}
 		if ( $user_id <= 0 || 0.0 === $amount ) {
 			return array( 'summary' => __( 'A valid user_id and a non-zero amount are required.', 'moksa-points-for-woocommerce' ) );
 		}
-		$ok = \Moksafopoi\Modules\Ledger\Ledger::record_once(
+		// The balance check and the write share the member's lock, so two deductions at once cannot
+		// both pass the check.
+		$status = \Moksafopoi\Support\UserLock::with(
 			$user_id,
-			0,
-			'adjust',
-			'manual_credit',
-			$bucket,
-			array(
-				'amount_delta' => $amount,
-				'note' => $note,
-				'created_by' => get_current_user_id(),
-			)
+			static function () use ( $user_id, $amount, $bucket, $note ): string {
+				if ( $amount < 0 && Api::get_balance( $user_id ) + $amount < 0 ) {
+					return 'insufficient';
+				}
+				$ok = \Moksafopoi\Modules\Ledger\Ledger::record_once(
+					$user_id,
+					0,
+					'adjust',
+					'manual_credit',
+					$bucket,
+					array(
+						'amount_delta' => $amount,
+						'note'         => $note,
+						'created_by'   => get_current_user_id(),
+					)
+				);
+				return $ok ? 'applied' : 'duplicate';
+			}
 		);
-		if ( ! $ok ) {
+		if ( $status instanceof \WP_Error ) {
+			return array( 'summary' => __( 'This member is busy; please try again in a moment.', 'moksa-points-for-woocommerce' ) );
+		}
+		if ( 'insufficient' === $status ) {
+			return array( 'summary' => __( 'The store-credit balance is not enough for this deduction.', 'moksa-points-for-woocommerce' ) );
+		}
+		if ( 'duplicate' === $status ) {
 			return array( 'summary' => __( 'This store-credit adjustment was already recorded (idempotent).', 'moksa-points-for-woocommerce' ) );
 		}
 		return array(

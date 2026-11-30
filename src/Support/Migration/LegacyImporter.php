@@ -283,9 +283,13 @@ final class LegacyImporter {
 		return $result;
 	}
 
-	/** Remove everything the import wrote for one member. Returns the number of ledger rows removed. */
+	/**
+	 * Remove everything the import wrote for one member.
+	 *
+	 * @return int Ledger rows removed, or -1 when the member stayed busy and nothing was removed.
+	 */
 	public static function undo( int $user_id ): int {
-		$removed = (int) UserLock::with(
+		$removed = UserLock::with(
 			$user_id,
 			static function () use ( $user_id ): int {
 				$n = LedgerStore::delete_legacy_import( $user_id );
@@ -296,7 +300,7 @@ final class LegacyImporter {
 			},
 			10
 		);
-		return $removed;
+		return $removed instanceof \WP_Error ? -1 : (int) $removed;
 	}
 
 	/**
