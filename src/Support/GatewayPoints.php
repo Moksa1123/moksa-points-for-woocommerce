@@ -94,6 +94,16 @@ final class GatewayPoints {
 	 * @param array<string,mixed> $rows
 	 */
 	public static function save( array $rows ): void {
+		update_option( self::OPTION, self::encode( $rows ) );
+	}
+
+	/**
+	 * The stored JSON of a submitted map: only entries that change something, capped at the ceiling;
+	 * '' when nothing is left.
+	 *
+	 * @param array<string,mixed> $rows
+	 */
+	public static function encode( array $rows ): string {
 		$out = array();
 		foreach ( $rows as $gateway => $multiplier ) {
 			$gateway = sanitize_key( (string) $gateway );
@@ -106,7 +116,7 @@ final class GatewayPoints {
 			}
 			$out[ $gateway ] = min( self::MAX_MULTIPLIER, $multiplier );
 		}
-		update_option( self::OPTION, array() === $out ? '' : (string) wp_json_encode( $out ) );
+		return array() === $out ? '' : (string) wp_json_encode( $out );
 	}
 
 	/**

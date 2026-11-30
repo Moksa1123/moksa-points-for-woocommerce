@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.1.3
+Stable tag: 1.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -108,6 +108,17 @@ Yes. All points, wallet and reward features work on a standard WooCommerce store
 
 == Changelog ==
 
+= 1.2.0 =
+* New: the settings pages save only what you changed, without reloading, and show how many changes are not saved yet; the save button stays in view. If someone else saved the same setting after you opened the page, you choose whose value to keep. Without JavaScript the form still saves, with the same checks.
+* New: only settings you changed are checked when saving, so a stored value that today's rules no longer accept (for example from an old import) never blocks saving the others; the page points such values out and leaves them as they are. When a change is refused, nothing is saved and each refused setting is named, linked and marked.
+* New: search box and a list of the page's sections; each section shows how many of its switches are on, or whether its settings differ from the defaults, also while folded.
+* New: rates and limits read as one sentence ("100 points = NT$1 off"); settings that belong to a switch sit under it and fade while it is off.
+* Change: role multipliers, spend thresholds, payment-method multipliers, currency rates, tiers, badges and quests are edited as lists you add rows to and remove rows from; rows that only hold the default are not listed. Stored settings keep the same format, so nothing needs migrating.
+* Change: the "Earn points" tab is ordered from rates to bonuses, referrals and limits, and the referral switch moved into the referral section.
+* Change: the tools page logs and reports, and the full category list of the "Limit redeemable categories" picker, load from the plugin's REST route when opened; the admin-ajax actions for them are gone.
+* Change: only administrators can choose which MCP change tools are switched on.
+* Fix: importing settings keeps the "Limit redeemable categories" list, and saving the settings keeps categories in it that were deleted since.
+
 = 1.1.3 =
 * Change: when a member is busy with another request, settling an order's points or store credit (refund, cancellation, made active again) writes nothing and runs again a few minutes later, only while the order is still in that status; after five tries the order is listed on the admin screens for the shop to settle by hand.
 * Change: a cancelled order made active again also gives back the cashback, gift-card credit, points-pack points and referral reward its cancellation took; what its refunds took stays taken.
@@ -205,6 +216,9 @@ Yes. All points, wallet and reward features work on a standard WooCommerce store
 * Fully internationalised; translations are served from translate.wordpress.org.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+New settings pages: save only what changed, search, section list, row lists for tables. Your settings stay as they are.
 
 = 1.1.1 =
 Adds a birthday field, tier and badge pictures, a completed profile bonus and a referral sign-up reward. All are off until you switch them on.

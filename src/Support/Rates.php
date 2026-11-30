@@ -119,6 +119,15 @@ final class Rates {
 	 * @param array<string,array<string,mixed>> $rows
 	 */
 	public static function save( array $rows ): void {
+		update_option( self::OPTION, self::encode( $rows ) );
+	}
+
+	/**
+	 * The stored JSON of a submitted override map ('' when nothing is set).
+	 *
+	 * @param array<string,array<string,mixed>> $rows
+	 */
+	public static function encode( array $rows ): string {
 		$clean = array();
 		foreach ( $rows as $currency => $row ) {
 			$currency = strtoupper( sanitize_text_field( (string) $currency ) );
@@ -138,7 +147,7 @@ final class Rates {
 				$clean[ $currency ] = $entry;
 			}
 		}
-		update_option( self::OPTION, array() === $clean ? '' : (string) wp_json_encode( $clean ) );
+		return array() === $clean ? '' : (string) wp_json_encode( $clean );
 	}
 
 	/** An amount in the order's currency, in the base currency (store credit is held in the base currency). */

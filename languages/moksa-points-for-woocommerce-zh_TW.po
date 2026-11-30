@@ -7058,3 +7058,323 @@ msgstr "會員等級"
 #: src/Modules/MyAccount/Endpoint.php
 msgid "My points sections"
 msgstr "我的點數分頁"
+
+#: src/Modules/Abilities/Ability.php
+msgid "This member is busy; please try again in a moment."
+msgstr "這位會員正在處理其他操作，請稍後再試。"
+
+#: src/Modules/Cashback/Module.php
+msgid "Purchase cashback given back: the cancelled order is active again"
+msgstr "消費回饋已重新發放：已取消的訂單恢復有效"
+
+#: src/Modules/GiftCard/Module.php
+msgid "Given back: the cancelled order is active again"
+msgstr "已重新發放：已取消的訂單恢復有效"
+
+#: src/Modules/Redeem/Service.php
+msgid "Points spent again: the points order is active again"
+msgstr "點數重新扣除：點數訂單恢復有效"
+
+#: src/Modules/Referral/Module.php
+msgid "Referral reward given back: the cancelled order is active again"
+msgstr "推薦獎勵已重新發放：已取消的訂單恢復有效"
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "%1$s points for every NT$1 spent"
+msgstr "每消費 NT$1 給 %1$s 點"
+
+#: src/Settings/SettingsScreen.php
+msgid "Points per transfer"
+msgstr "每次轉贈點數"
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "From %1$s to %2$s points per transfer"
+msgstr "每次轉贈 %1$s 到 %2$s 點"
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"Minimum points for a single transfer (default 1); maximum 0 = no limit."
+msgstr "單次轉贈的最低點數（預設 1）；上限填 0 表示不限。"
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "%1$s points = NT$1 off"
+msgstr "%1$s 點折抵 NT$1"
+
+#: src/Settings/SettingsScreen.php
+msgid "Minimum and step"
+msgstr "最低點數與級距"
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "At least %1$s points, in steps of %2$s points"
+msgstr "至少 %1$s 點，每次以 %2$s 點為單位"
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"Below the minimum, redemption cannot be used; each redemption applies points"
+" in whole steps (default 100 and 100)."
+msgstr "低於最低點數時不能折抵；每次折抵以整個級距計算（預設 100 和 100）。"
+
+#: src/Settings/SettingsScreen.php
+msgid "Discount cap"
+msgstr "折抵上限"
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "At most %1$s percent of the subtotal and NT$%2$s per order"
+msgstr "最多折抵小計的 %1$s ％，每筆訂單最多 NT$%2$s"
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"The share of the redeemable subtotal points can offset (default 100), and "
+"the most per order (0 = no limit)."
+msgstr "點數可折抵的小計比例（預設 100），以及每筆訂單的上限（0 表示不限）。"
+
+#: src/Settings/SettingsScreen.php
+msgid "Referral cap"
+msgstr "推薦獎勵次數上限"
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "At most %1$s rewarded referrals per referrer, %2$s"
+msgstr "每位推薦人最多獎勵 %1$s 次，期間：%2$s"
+
+#: src/Settings/SettingsScreen.php
+msgid "Cashback"
+msgstr "消費回饋"
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "Give back %1$s percent of the %2$s as store credit"
+msgstr "以%2$s的 %1$s ％ 回饋為購物金"
+
+#: src/Settings/SettingsScreen.php
+msgid "Search settings"
+msgstr "搜尋設定"
+
+#: src/Settings/SettingsScreen.php
+msgid "No settings match your search."
+msgstr "找不到符合的設定。"
+
+#: src/Settings/SettingsScreen.php
+msgid "On this page"
+msgstr "這一頁的區塊"
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"Settings were not saved: a value was not accepted. Nothing was changed."
+msgstr "設定沒有儲存：有一個值不被接受，所有設定都沒有變更。"
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "%1$d of %2$d on"
+msgstr "開啟 %1$d／%2$d"
+
+#: src/Settings/SettingsScreen.php
+msgid "Default settings"
+msgstr "預設值"
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "%d setting changed"
+msgid_plural "%d settings changed"
+msgstr[0] "已改 %d 項"
+
+#: src/Settings/SettingsScreen.php
+msgid "Read more"
+msgstr "了解更多"
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a role"
+msgstr "新增角色"
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a threshold"
+msgstr "新增門檻"
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a tier"
+msgstr "新增等級"
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a badge"
+msgstr "新增徽章"
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a quest"
+msgstr "新增任務"
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a payment method"
+msgstr "新增付款方式"
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a currency"
+msgstr "新增幣別"
+
+#: src/Settings/SettingsScreen.php
+msgid "— Choose —"
+msgstr "— 請選擇 —"
+
+#: src/Settings/SettingsScreen.php
+msgid "Role"
+msgstr "角色"
+
+#: src/Settings/SettingsScreen.php
+msgid "Show the last import report"
+msgstr "顯示上次匯入報告"
+
+#: src/Settings/SettingsScreen.php
+msgid "Show recent deliveries"
+msgstr "顯示最近的傳送紀錄"
+
+#: src/Settings/SettingsScreen.php
+msgid "Only administrators can change these."
+msgstr "只有管理員可以變更這些項目。"
+
+#: src/Settings/SettingsScreen.php
+msgid "Show recent calls"
+msgstr "顯示最近的呼叫"
+
+#: src/Settings/SettingsScreen.php
+msgid "No import report. A report is kept for 5 minutes after an upload."
+msgstr "沒有匯入報告。上傳後報告只保留 5 分鐘。"
+
+#: src/Settings/SettingsScreen.php
+msgid "Show recent changes"
+msgstr "顯示最近的變更"
+
+#: src/Settings/SettingsScreen.php
+msgid "Settings saved. Reload the page to see every change."
+msgstr "設定已儲存。重新整理頁面才會看到全部變更。"
+
+#: src/Settings/SettingsScreen.php
+msgid "Reload"
+msgstr "重新整理"
+
+#: src/Settings/SettingsScreen.php
+msgid "1 unsaved change"
+msgstr "1 項未儲存"
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "%d unsaved changes"
+msgstr "%d 項未儲存"
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"Some values were not accepted. Check the highlighted settings; nothing was "
+"saved."
+msgstr "有些值不被接受，請檢查標示的設定；這次沒有儲存任何東西。"
+
+#: src/Settings/SettingsScreen.php
+msgid "These settings were changed by someone else"
+msgstr "這些設定剛被別人改過"
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"They were saved after you opened this page. Nothing has been saved yet."
+msgstr "對方是在你開啟這個頁面之後儲存的。你的變更還沒有儲存。"
+
+#: src/Settings/SettingsScreen.php
+msgid "now saved as:"
+msgstr "目前儲存的值："
+
+#: src/Settings/SettingsScreen.php
+msgid "On"
+msgstr "開"
+
+#: src/Settings/SettingsScreen.php
+msgid "(empty)"
+msgstr "（空白）"
+
+#: src/Settings/SettingsScreen.php
+msgid "replaced by someone else"
+msgstr "已被別人更換"
+
+#: src/Settings/SettingsScreen.php
+msgid "Keep my changes"
+msgstr "用我的變更覆蓋"
+
+#: src/Settings/SettingsScreen.php
+msgid "Use the saved values"
+msgstr "改用已儲存的值"
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"Your login has expired. Log in again, then save; your changes are still on "
+"this page."
+msgstr "登入已逾時。請重新登入後再儲存，你的變更還留在這個頁面上。"
+
+#: src/Settings/SettingsScreen.php
+msgid "Could not save. Check your connection and try again."
+msgstr "無法儲存，請檢查網路連線後再試一次。"
+
+#: src/Settings/SettingsScreen.php
+msgid "Try again"
+msgstr "再試一次"
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "Saved · %s"
+msgstr "已儲存 · %s"
+
+#: src/Settings/SettingsScreen.php
+msgid "Loading…"
+msgstr "載入中…"
+
+#: src/Settings/SettingsScreen.php
+msgid "Could not load this section."
+msgstr "無法載入這個區塊。"
+
+#: src/Settings/SettingsScreen.php
+msgid "This setting cannot be empty."
+msgstr "這個設定不能空白。"
+
+#: src/Settings/SettingsScreen.php
+msgid "Choose one of the listed options."
+msgstr "請從選項中選一個。"
+
+#: src/Settings/SettingsScreen.php
+msgid "The value is out of the allowed range."
+msgstr "這個值超出允許的範圍。"
+
+#: src/Settings/SettingsScreen.php
+msgid "The value is too long."
+msgstr "這個值太長了。"
+
+#: src/Settings/SettingsScreen.php
+msgid "The value is not in a valid format."
+msgstr "這個值的格式不正確。"
+
+#: src/Support/CheckoutGuard.php
+msgid "Placed again after a failed payment."
+msgstr "付款失敗後重新下單。"
+
+#: src/Support/SettleRetry.php
+#, php-format
+msgid ""
+"Moksa Points could not settle the points or store credit of %d order: the "
+"member was busy every time it tried. Check the order and adjust by hand."
+msgid_plural ""
+"Moksa Points could not settle the points or store credit of %d orders: the "
+"member was busy every time it tried. Check the orders and adjust by hand."
+msgstr[0] "M"
+
+#: src/Support/SettleRetry.php
+msgid "Settled by hand — clear this list"
+msgstr "已手動處理，清除這份清單"
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"Settings were not saved: these changes were not accepted. Nothing was "
+"changed."
+msgstr "設定沒有儲存：下列變更不被接受，所有設定都沒有變更。"
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"The current value is not one of the allowed values; please choose again."
+msgstr "目前的值不在允許的範圍內，請重新選擇。"

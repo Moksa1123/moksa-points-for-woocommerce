@@ -98,6 +98,9 @@ final class OptionRegistry {
 			'moksafopoi_mcp_destructive_tools',
 			'moksafopoi_webhook_log',
 			'moksafopoi_settings_audit_log',
+			// Version tokens of the secrets, written by the settings screen (moksa-kit).
+			'moksafopoi_line_token_rev',
+			'moksafopoi_webhook_secret_rev',
 			'moksafopoi_rewards_storage',
 			'moksafopoi_rewards_legacy_fp',
 			'moksafopoi_rewards_migration_errors',

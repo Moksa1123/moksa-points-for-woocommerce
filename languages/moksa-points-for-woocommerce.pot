@@ -6960,3 +6960,325 @@ msgstr ""
 #: src/Modules/MyAccount/Endpoint.php
 msgid "My points sections"
 msgstr ""
+
+#: src/Modules/Abilities/Ability.php
+msgid "This member is busy; please try again in a moment."
+msgstr ""
+
+#: src/Modules/Cashback/Module.php
+msgid "Purchase cashback given back: the cancelled order is active again"
+msgstr ""
+
+#: src/Modules/GiftCard/Module.php
+msgid "Given back: the cancelled order is active again"
+msgstr ""
+
+#: src/Modules/Redeem/Service.php
+msgid "Points spent again: the points order is active again"
+msgstr ""
+
+#: src/Modules/Referral/Module.php
+msgid "Referral reward given back: the cancelled order is active again"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "%1$s points for every NT$1 spent"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Points per transfer"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "From %1$s to %2$s points per transfer"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"Minimum points for a single transfer (default 1); maximum 0 = no limit."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "%1$s points = NT$1 off"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Minimum and step"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "At least %1$s points, in steps of %2$s points"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"Below the minimum, redemption cannot be used; each redemption applies points"
+" in whole steps (default 100 and 100)."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Discount cap"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "At most %1$s percent of the subtotal and NT$%2$s per order"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"The share of the redeemable subtotal points can offset (default 100), and "
+"the most per order (0 = no limit)."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Referral cap"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "At most %1$s rewarded referrals per referrer, %2$s"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Cashback"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "Give back %1$s percent of the %2$s as store credit"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Search settings"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "No settings match your search."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "On this page"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"Settings were not saved: a value was not accepted. Nothing was changed."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "%1$d of %2$d on"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Default settings"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "%d setting changed"
+msgid_plural "%d settings changed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Read more"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a role"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a threshold"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a tier"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a badge"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a quest"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a payment method"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Add a currency"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "— Choose —"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Role"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Show the last import report"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Show recent deliveries"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Only administrators can change these."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Show recent calls"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "No import report. A report is kept for 5 minutes after an upload."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Show recent changes"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Settings saved. Reload the page to see every change."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Reload"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "1 unsaved change"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "%d unsaved changes"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"Some values were not accepted. Check the highlighted settings; nothing was "
+"saved."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "These settings were changed by someone else"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"They were saved after you opened this page. Nothing has been saved yet."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "now saved as:"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "On"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "(empty)"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "replaced by someone else"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Keep my changes"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Use the saved values"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"Your login has expired. Log in again, then save; your changes are still on "
+"this page."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Could not save. Check your connection and try again."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Try again"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+#, php-format
+msgid "Saved · %s"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Loading…"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Could not load this section."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "This setting cannot be empty."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "Choose one of the listed options."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "The value is out of the allowed range."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "The value is too long."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid "The value is not in a valid format."
+msgstr ""
+
+#: src/Support/CheckoutGuard.php
+msgid "Placed again after a failed payment."
+msgstr ""
+
+#: src/Support/SettleRetry.php
+#, php-format
+msgid ""
+"Moksa Points could not settle the points or store credit of %d order: the "
+"member was busy every time it tried. Check the order and adjust by hand."
+msgid_plural ""
+"Moksa Points could not settle the points or store credit of %d orders: the "
+"member was busy every time it tried. Check the orders and adjust by hand."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Support/SettleRetry.php
+msgid "Settled by hand — clear this list"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"Settings were not saved: these changes were not accepted. Nothing was "
+"changed."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php
+msgid ""
+"The current value is not one of the allowed values; please choose again."
+msgstr ""
