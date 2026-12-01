@@ -106,7 +106,8 @@ final class Module extends AbstractModule {
 			__( 'Marketing campaigns', 'moksa-points-for-woocommerce' ),
 			self::CAP,
 			self::PAGE,
-			array( Screen::class, 'render' )
+			array( Screen::class, 'render' ),
+			30
 		);
 	}
 

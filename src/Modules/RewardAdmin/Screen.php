@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Moksafopoi\Modules\RewardAdmin;
 
+use Moksafopoi\Support\AdminShell;
 use Moksafopoi\Support\Input;
 use Moksafopoi\Support\RedirectNotice;
 
@@ -30,11 +31,12 @@ final class Screen {
 		echo '<div class="wrap"><div class="mowp-shell" data-ns="moksa-points-for-woocommerce">';
 		echo '<div class="mowp-intro">';
 		echo '<h1>' . esc_html__( 'Redemption catalog', 'moksa-points-for-woocommerce' ) . '</h1>';
+		echo '<p>' . esc_html__( 'Items members can redeem with their points: coupons, physical gifts, store credit or redemption codes. Stock -1 means unlimited; a coupon item copies an existing coupon, so enter that coupon\'s code or ID.', 'moksa-points-for-woocommerce' ) . '</p>';
 
 		if ( 'edit' === $view ) {
-			echo '<p><a href="' . esc_url( Module::page_url() ) . '" class="button">' . esc_html__( 'Back to list', 'moksa-points-for-woocommerce' ) . '</a></p>';
+			echo '<a href="' . esc_url( Module::page_url() ) . '" class="button">' . esc_html__( 'Back to list', 'moksa-points-for-woocommerce' ) . '</a>';
 		} else {
-			echo '<p><a href="' . esc_url( add_query_arg( 'view', 'edit', Module::page_url() ) ) . '" class="button button-primary">' . esc_html__( 'Add redemption item', 'moksa-points-for-woocommerce' ) . '</a></p>';
+			echo '<a href="' . esc_url( add_query_arg( 'view', 'edit', Module::page_url() ) ) . '" class="button button-primary">' . esc_html__( 'Add redemption item', 'moksa-points-for-woocommerce' ) . '</a>';
 		}
 		echo '</div>';
 
@@ -71,6 +73,7 @@ final class Screen {
 	private static function render_list(): void {
 		$rewards = Rewards::all();
 
+		echo '<div class="mowp-panel mowp-panel--wide"><div class="mowp-panel__head">' . esc_html__( 'Redemption items', 'moksa-points-for-woocommerce' ) . '</div><div class="mowp-panel__body moksafopoi-flush">';
 		echo '<table class="wp-list-table widefat fixed striped">';
 		echo '<thead><tr>';
 		echo '<th>' . esc_html__( 'Name', 'moksa-points-for-woocommerce' ) . '</th>';
@@ -148,10 +151,7 @@ final class Screen {
 		}
 
 		echo '</tbody></table>';
-
-		echo '<p class="description" style="margin-top:12px">'
-			. esc_html__( 'Redemption items are used by the "Points redemption" module: stock -1 means unlimited; the template coupon must be an existing moforcoupon coupon code or ID.', 'moksa-points-for-woocommerce' )
-			. '</p>';
+		echo '</div></div>';
 	}
 
 	private static function render_form(): void {
@@ -197,7 +197,7 @@ final class Screen {
 		echo '<option value="cart_discount"' . selected( 'cart_discount', $kind, false ) . '>' . esc_html__( 'Store-credit discount (redeem points for store credit)', 'moksa-points-for-woocommerce' ) . '</option>';
 		echo '<option value="code"' . selected( 'code', $kind, false ) . '>' . esc_html__( 'Redemption code (member enters a code to claim points)', 'moksa-points-for-woocommerce' ) . '</option>';
 		echo '</select>';
-		echo '<p class="description">' . esc_html__( 'Coupon: copy a moforcoupon template coupon to the customer. Physical gift: after deducting points, create an order with a total of 0 for the customer, pending shipment.', 'moksa-points-for-woocommerce' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Coupon: copy an existing coupon to the customer. Physical gift: after deducting points, create an order with a total of 0 for the customer, pending shipment.', 'moksa-points-for-woocommerce' ) . '</p>';
 		echo '</td></tr>';
 
 		// Cost.
@@ -208,7 +208,7 @@ final class Screen {
 		// Payload: template (coupon kind).
 		echo '<tr class="moksafopoi-kind-coupon"><th scope="row"><label for="moksafopoi-reward-template">' . esc_html__( 'Template coupon', 'moksa-points-for-woocommerce' ) . '</label></th><td>';
 		echo '<input name="payload_template" id="moksafopoi-reward-template" type="text" class="regular-text" value="' . esc_attr( $template ) . '">';
-		echo '<p class="description">' . esc_html__( 'The template coupon code or ID (issued by moforcoupon) to copy to the customer.', 'moksa-points-for-woocommerce' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'The coupon code or ID of an existing coupon to copy to the customer.', 'moksa-points-for-woocommerce' ) . '</p>';
 		echo '</td></tr>';
 
 		// Payload: prefix (coupon kind).
@@ -440,21 +440,20 @@ final class Screen {
 	}
 
 	/**
-	 * Enqueue the badge styles on the rewards page only. Must run on admin_enqueue_scripts — the
+	 * Enqueue the shared Moksa admin look and the badge styles on the rewards page only. Must run on admin_enqueue_scripts — the
 	 * 'common' stylesheet is already printed to <head> by the time the page callback renders, so a
 	 * wp_add_inline_style() inside render() never reaches the output.
 	 */
 	public static function enqueue_admin(): void {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || false === strpos( (string) $screen->id, Module::PAGE ) ) {
+		$shown = AdminShell::enqueue_on(
+			Module::PAGE,
+			'.mowp-shell .moksafopoi-badge{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11px;line-height:18px}'
+			. '.mowp-shell .moksafopoi-badge.on{background:#e6f4ea;color:#137333}'
+			. '.mowp-shell .moksafopoi-badge.off{background:#f1f1f1;color:#777}'
+		);
+		if ( ! $shown ) {
 			return;
 		}
-		wp_add_inline_style(
-			'common',
-			'.moksafopoi-badge{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11px;line-height:18px}'
-			. '.moksafopoi-badge.on{background:#e6f4ea;color:#137333}'
-			. '.moksafopoi-badge.off{background:#f1f1f1;color:#777}'
-		);
 
 		// Show only the payload rows that belong to the selected reward kind. Vanilla JS, attached
 		// to a core handle so no <script> is echoed. Defaults to coupon when nothing is selected yet.

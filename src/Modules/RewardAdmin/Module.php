@@ -72,7 +72,8 @@ final class Module extends AbstractModule {
 			__( 'Redemption catalog', 'moksa-points-for-woocommerce' ),
 			self::CAP,
 			self::PAGE,
-			array( Screen::class, 'render' )
+			array( Screen::class, 'render' ),
+			20
 		);
 	}
 

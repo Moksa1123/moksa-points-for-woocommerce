@@ -48,6 +48,19 @@ final class YithSettingsMap {
 	);
 
 	/**
+	 * Whether the previous plugin's settings are stored on this site. Reads only the options it leaves
+	 * behind, so the answer is the same whether that plugin is active, inactive or a different edition.
+	 */
+	public static function detected(): bool {
+		foreach ( array( 'ywpar_earn_points_conversion_rate', 'ywpar_rewards_conversion_rate', 'ywpar_enable_points_upon_sales' ) as $name ) {
+			if ( null !== get_option( $name, null ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * One row per setting.
 	 *
 	 * `value` is the proposed value for option `key` (null = cannot be copied; see `note`).

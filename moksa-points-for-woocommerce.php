@@ -3,7 +3,7 @@
  * Plugin Name:        Moksa Points for WooCommerce
  * Plugin URI:         https://github.com/Moksa1123/moksa-points-for-woocommerce
  * Description:        The value engine for the Moksa platform: an idempotent points / store-credit ledger, earn rules, redeem, a checkout wallet, and Abilities/MCP. The single source of truth for customer balance — companion plugins read it, never store their own.
- * Version:            1.2.1
+ * Version:            1.3.0
  * Requires at least:  7.0
  * Requires PHP:       8.2
  * Requires Plugins:   woocommerce
@@ -24,7 +24,7 @@ declare( strict_types=1 );
 defined( 'ABSPATH' ) || exit;
 
 /* Constants */
-const MOKSAFOPOI_VERSION    = '1.2.1';
+const MOKSAFOPOI_VERSION    = '1.3.0';
 const MOKSAFOPOI_DB_VERSION = '1';
 const MOKSAFOPOI_MIN_PHP    = '8.2';
 const MOKSAFOPOI_MIN_WP     = '7.0';
@@ -109,7 +109,9 @@ add_action(
 	5
 );
 
-// i18n: translations load just-in-time (WP 4.6+) for wordpress.org-hosted plugins; textdomain matches the slug.
+// i18n: translations load just-in-time; a translate.wordpress.org language pack wins, and the files in
+// languages/ fill in when there is none. Registered before any string is translated.
+\Moksafopoi\Support\BundledTranslations::init();
 
 /* Activation: create tables + seed safe defaults. Deactivation: clear cron. */
 register_activation_hook(

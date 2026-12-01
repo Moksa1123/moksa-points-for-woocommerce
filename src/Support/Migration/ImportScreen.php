@@ -40,12 +40,13 @@ final class ImportScreen {
 
 	public static function menu(): void {
 		add_submenu_page(
-			'woocommerce',
+			\Moksafopoi\Support\AdminNav::parent(),
 			__( 'Import points from another plugin', 'moksa-points-for-woocommerce' ),
-			__( 'Import points', 'moksa-points-for-woocommerce' ),
+			YithSettingsMap::detected() ? __( 'Import from YITH', 'moksa-points-for-woocommerce' ) : __( 'Import points', 'moksa-points-for-woocommerce' ),
 			LegacyJob::CAP_A,
 			self::PAGE,
-			array( self::class, 'render' )
+			array( self::class, 'render' ),
+			40
 		);
 	}
 
@@ -236,7 +237,7 @@ final class ImportScreen {
 		echo '<p><strong>' . esc_html( $source->label() ) . '</strong> — ';
 		echo $source->available()
 			? esc_html__( 'active, can be read.', 'moksa-points-for-woocommerce' )
-			: esc_html__( 'not active. Activate it to preview or import (undo and the reconciliation of what was already imported still work).', 'moksa-points-for-woocommerce' );
+			: esc_html__( 'its points cannot be read right now. Importing members\' points needs YITH Points and Rewards Premium active; its settings can still be copied below, and undo and the reconciliation of what was already imported still work.', 'moksa-points-for-woocommerce' );
 		echo '</p>';
 		$days = $source->available() ? $source->expiry_days() : 0;
 		if ( $days > 0 ) {
@@ -251,11 +252,14 @@ final class ImportScreen {
 		self::render_settings();
 		echo '</div></div>';
 
+		// Settings are copied from the options the previous plugin left behind, so this works while
+		// it is inactive too; points and tiers need its code to read them.
+		if ( $source instanceof YithSource && YithSettingsMap::detected() ) {
+			self::render_yith_settings();
+		}
 		if ( $source->available() ) {
 			self::render_levels( $importer );
-			if ( $source instanceof YithSource ) {
-				self::render_yith_settings();
-			} else {
+			if ( ! $source instanceof YithSource ) {
 				self::render_settings_summary( $source );
 			}
 		}

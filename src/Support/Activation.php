@@ -7,11 +7,10 @@ namespace Moksafopoi\Support;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * First-run defaults. Every module is opt-in (off); on the very first activation we seed
- * the safe, additive core so a fresh install is immediately useful: the ledger itself,
- * the admin menu, the "My points" account page, and the earn-on-coupon + spend earn engines.
- * Value-moving modules that take over checkout (wallet) or absorb another plugin's state
- * stay OFF until the operator runs the takeover sequence (see ARCHITECTURE.md §8).
+ * First-run defaults. Every module is opt-in (off); on the very first activation only the core
+ * is switched on ({@see \Moksafopoi\Modules\AdminMenu\Recommended::CORE}) so a fresh install
+ * shows a short settings page. Value-moving modules that take over checkout (wallet) or absorb
+ * another plugin's state stay OFF until the operator runs the takeover sequence.
  *
  * Uses add_option (never overwrites a prior choice) gated by a one-time sentinel.
  */
@@ -19,8 +18,13 @@ final class Activation {
 
 	private const SENTINEL = 'moksafopoi_defaults_seeded';
 
-	/** @var array<int,string> */
-	private const DEFAULTS = array( 'ledger', 'adminmenu', 'myaccount', 'engage', 'tierladder', 'leaderboard', 'badges', 'expiryreminder', 'abilities', 'earncoupon', 'earntriggers', 'spendrules', 'productpoints', 'categorypoints', 'rewardadmin', 'pointsadmin', 'campaign' );
+	/**
+	 * Only the core: giving points on purchases, using them at checkout, taking them back on refunds,
+	 * the My Account page, the menu and staff adjustments. Everything else is switched on by the owner.
+	 *
+	 * @var array<int,string>
+	 */
+	private const DEFAULTS = \Moksafopoi\Modules\AdminMenu\Recommended::CORE;
 
 	public static function on_activate(): void {
 		if ( 'yes' === get_option( self::SENTINEL ) ) {

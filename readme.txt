@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -18,7 +18,7 @@ Moksa Points for WooCommerce is the value engine of the Moksa platform: a single
 
 Every balance change is written once through a de-duplicated ledger entry keyed by a stable reference, so a retried checkout, a double-fired hook or a concurrent request can never mint or double-spend value. Redemption and checkout debits are guarded by a per-user lock, and refunds and cancellations proportionally reverse the points and credit they originally granted.
 
-Points is modular — enable only what you need from the plugin's own "Moksa Points → Settings" screen. On first install a **safe additive core** is enabled: the ledger, the "My points" account page with its tier / badges / leaderboard display, purchase and coupon earning, campaigns, and **WordPress Ability registration** (every ability is capability-checked against `manage_woocommerce`). Two groups stay **off until you turn them on**: anything that **moves value at checkout** (points and store-credit redemption, cashback, gift cards) and anything that **opens an outside interface** (the external MCP server, outbound webhooks, LINE notifications, the customer REST API). The in-dashboard AI assistant is bundled but does nothing until you configure a provider in WordPress's AI Client. The plugin is HPOS and Block Checkout compatible and, on uninstall, removes only its own `moksafopoi_` prefixed data.
+Points is modular — enable only what you need from the plugin's own "Moksa Points → Settings" screen. On first install only the **core** is enabled: the ledger, points on purchases, using points at checkout, taking points back on refunds, the "My points" account page, the points menu and staff adjustments. Everything else stays **off until you turn it on**, including tiers, badges, the leaderboard, campaigns, store credit, cashback, gift cards, **WordPress Ability registration** and anything that **opens an outside interface** (the external MCP server, outbound webhooks, LINE notifications, the customer REST API). Sites that already run the plugin keep their own switches. The in-dashboard AI assistant is bundled but does nothing until you configure a provider in WordPress's AI Client. The plugin is HPOS and Block Checkout compatible and, on uninstall, removes only its own `moksafopoi_` prefixed data.
 
 = Earning and spending =
 
@@ -58,7 +58,7 @@ Points is modular — enable only what you need from the plugin's own "Moksa Poi
 
 Every read and value action is registered as a capability-checked WordPress Ability, reachable from the WordPress Abilities API, an in-dashboard AI assistant (WordPress 7.0 AI Client) and the optional Moksa MCP endpoint shared by every Moksa plugin (`/wp-json/moksa/v1/mcp`; the older `/wp-json/moksafopoi/v1/mcp` still works and lists points tools only).
 
-Ability registration is **on** out of the box, so an agent working inside your dashboard can read and act on the programme; every ability and REST route checks the current user's `manage_woocommerce` capability, so it can never do more than the logged-in user could do by hand. The AI assistant stays inert until you configure a provider, and the **MCP server is off entirely**. Over MCP, a change-making tool (add / deduct points, redeem, expire …) is offered only after you tick that tool in the settings; none are ticked by default, and changing settings is never offered. A ticked tool runs in two steps: the call returns a summary and a one-time token, and the change is carried out only when the AI tool sends that token back (valid for 10 minutes, usable once). Each step re-checks an administrator-level capability, changes are capped per account per hour, and every call is logged with a fingerprint of its arguments, never their content. Create the application password for AI tools on a dedicated account, and note that an AI tool set to approve tool calls automatically can confirm a ticked change by itself.
+Once you switch Ability registration on, an agent working inside your dashboard can read and act on the programme; every ability and REST route checks the current user's `manage_woocommerce` capability, so it can never do more than the logged-in user could do by hand. The AI assistant stays inert until you configure a provider, and the **MCP server is off entirely**. Over MCP, a change-making tool (add / deduct points, redeem, expire …) is offered only after you tick that tool in the settings; none are ticked by default, and changing settings is never offered. A ticked tool runs in two steps: the call returns a summary and a one-time token, and the change is carried out only when the AI tool sends that token back (valid for 10 minutes, usable once). Each step re-checks an administrator-level capability, changes are capped per account per hour, and every call is logged with a fingerprint of its arguments, never their content. Create the application password for AI tools on a dedicated account, and note that an AI tool set to approve tool calls automatically can confirm a ticked change by itself.
 
 == External services ==
 
@@ -104,7 +104,7 @@ Yes, up to 1.0.5. When a customer used points or store credit at checkout, the p
 
 = Does it work without the AI features? =
 
-Yes. All points, wallet and reward features work on a standard WooCommerce store with no AI configuration. Abilities are registered out of the box (each one capability-checked) so an agent *can* read the programme, but nothing reaches an AI service until you configure a provider in WordPress's AI Client, and the external MCP server is off entirely.
+Yes. All points, wallet and reward features work on a standard WooCommerce store with no AI configuration. Abilities are registered only after you switch them on (each one capability-checked), and nothing reaches an AI service until you configure a provider in WordPress's AI Client, and the external MCP server is off entirely.
 
 = Can points only be used above a certain order amount? =
 
@@ -112,9 +112,21 @@ Yes. Set "Minimum order" on the Redeem tab (0, the default, means no minimum). T
 
 = Can I bring my settings over from another points plugin? =
 
-If YITH WooCommerce Points and Rewards is active, WooCommerce > Import points lists its settings next to the matching settings here. Tick the ones to copy: the previous value of each copied setting is saved, and one button puts those back without touching anything else. The other plugin's settings are only read, never changed. Settings with no equivalent here, or with a value this plugin does not allow, are listed with a note and not copied.
+When YITH WooCommerce Points and Rewards settings are stored on the site (the plugin can be active or not), Moksa Points > Import from YITH lists its settings next to the matching settings here. Tick the ones to copy: the previous value of each copied setting is saved, and one button puts those back without touching anything else. The other plugin's settings are only read, never changed. Settings with no equivalent here, or with a value this plugin does not allow, are listed with a note and not copied.
 
 == Changelog ==
+
+= 1.3.0 =
+* Change: a shorter admin menu: Overview, Settings, Member points and Import, plus the redemption catalog and campaigns when those features are on. The display, tools and add / deduct screens are reached from links at the top of the screen they belong to; every screen keeps its address.
+* Change: the first settings tab now holds the switches most stores need and both rates (earning and redemption); leaderboard, badges, tiers and quests have their own "Tiers and gamification" tab.
+* Change: the import screen moved from WooCommerce into the points menu. Settings from YITH Points and Rewards can be copied whenever they are stored on the site, also while that plugin is inactive; the overview shows a "Bring over from YITH" card.
+* Change: a new install switches on only the core (purchase points, checkout redemption, refunds, My Account, staff adjustments). Existing sites keep their switches; the overview offers a "Recommended set-up" that lists what it would switch off, asks first and can switch everything back.
+* Change: the add / deduct, records, redemption catalog and campaign screens share the same card layout as the settings.
+* Fix: the default notification email text showed "\n" instead of line breaks.
+
+= 1.2.2 =
+* Change: settings descriptions on the General, Redeem, Advanced, Display and Email tabs are shorter and plainer; details sit under "Read more".
+* Change: if the settings save route is unavailable (for example blocked by a firewall), saving falls back to the classic form instead of failing; server errors and lost connections still offer "Try again" without sending twice.
 
 = 1.2.1 =
 * New: copy settings from YITH WooCommerce Points and Rewards on the import screen, with a side-by-side comparison, a backup taken first and a one-click restore.
@@ -228,6 +240,12 @@ If YITH WooCommerce Points and Rewards is active, WooCommerce > Import points li
 * Fully internationalised; translations are served from translate.wordpress.org.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+A shorter admin menu, a first settings tab with the everyday switches, and the YITH import inside the points menu. Your settings and switches stay as they are.
+
+= 1.2.2 =
+Clearer settings descriptions, and saving still works when the settings REST route is blocked. Your settings stay as they are.
 
 = 1.2.1 =
 Copy settings from YITH Points and Rewards, and an optional minimum order for using points. Nothing changes until you use them.

@@ -46,28 +46,22 @@ final class Menu {
 		// Rename the auto-generated first submenu (slug === parent) to「儀表板」.
 		add_submenu_page(
 			self::TOPLEVEL,
-			__( 'Dashboard', 'moksa-points-for-woocommerce' ),
-			__( 'Dashboard', 'moksa-points-for-woocommerce' ),
+			__( 'Points overview', 'moksa-points-for-woocommerce' ),
+			__( 'Overview', 'moksa-points-for-woocommerce' ),
 			self::CAP,
 			self::TOPLEVEL,
 			array( Dashboard::class, 'render' ),
 			0
 		);
 
-		// Settings sub-pages (基本設定 / 顯示與信件 / 工具 / 紀錄) — one submenu item each so no
-		// single page has to carry every tab. Labels/slugs/callbacks come from SettingsScreen::pages().
-		$position = 5;
-		foreach ( SettingsScreen::pages() as $spec ) {
-			add_submenu_page(
-				self::TOPLEVEL,
-				(string) $spec['label'],
-				(string) $spec['menu'],
-				self::CAP,
-				(string) $spec['slug'],
-				$spec['cb'],
-				$position
-			);
-			++$position;
+		// One menu item for settings; the display and tools pages are reached from the links at the
+		// top of each settings page.
+		foreach ( SettingsScreen::pages() as $key => $spec ) {
+			if ( 'main' === $key ) {
+				add_submenu_page( self::TOPLEVEL, (string) $spec['label'], (string) $spec['menu'], self::CAP, (string) $spec['slug'], $spec['cb'], 5 );
+				continue;
+			}
+			\Moksafopoi\Support\AdminNav::hidden_page( (string) $spec['label'], self::CAP, (string) $spec['slug'], $spec['cb'] );
 		}
 	}
 }

@@ -129,6 +129,9 @@ final class Plugin {
 			Support\AdminOrderInfo::register();
 		}
 
+		// Screens without their own menu item still highlight the item they belong to.
+		Support\AdminNav::boot();
+
 		// Always-on: the settings screen save handler + (when our menu is off) a fallback menu.
 		add_action( 'admin_post_' . Settings\SettingsScreen::ACTION, array( Settings\SettingsScreen::class, 'handle' ) );
 		add_action( 'admin_post_moksafopoi_export_settings', array( Settings\SettingsScreen::class, 'handle_export' ) );

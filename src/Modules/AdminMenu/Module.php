@@ -40,6 +40,9 @@ final class Module extends AbstractModule {
 		// Build the top-level menu before the sibling sub-pages (RewardAdmin runs at priority 20).
 		add_action( 'admin_menu', array( Menu::class, 'register' ), 9 );
 
+		// The "recommended set-up" switch on the overview.
+		Recommended::boot();
+
 		// Style the hub dashboard landing page.
 		add_action( 'admin_enqueue_scripts', array( Dashboard::class, 'enqueue_admin' ) );
 

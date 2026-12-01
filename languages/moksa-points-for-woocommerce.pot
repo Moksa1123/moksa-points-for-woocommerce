@@ -1392,20 +1392,16 @@ msgid ""
 " 10)."
 msgstr ""
 
-#: src/Modules/Campaign/Screen.php:205
-msgid ""
-"The commission multiplier read by the affiliate plugin (moforaffiliate) (1 ="
-" no boost, max 10)."
+#: src/Modules/Campaign/Screen.php:206
+msgid "The commission multiplier read by a compatible affiliate plugin (1 = no boost, max 10)."
 msgstr ""
 
 #: src/Modules/Campaign/Screen.php:209
 msgid "Member discount %"
 msgstr ""
 
-#: src/Modules/Campaign/Screen.php:211
-msgid ""
-"The extra campaign discount percentage read by the member plugin "
-"(moformember) (0–90)."
+#: src/Modules/Campaign/Screen.php:212
+msgid "The extra campaign discount percentage read by a compatible membership plugin (0–90)."
 msgstr ""
 
 #: src/Modules/Campaign/Screen.php:216
@@ -1779,14 +1775,14 @@ msgstr ""
 
 #: src/Modules/EmailNotices/Module.php:194
 msgid ""
-"Hi {name},\\nYou just used {points} points and now have {balance} points "
-"left.\\nThank you for your support!"
+"Hi {name},\nYou just used {points} points and now have {balance} points "
+"left.\nThank you for your support!"
 msgstr ""
 
 #: src/Modules/EmailNotices/Module.php:195
 msgid ""
-"Hi {name},\\nYou just earned {points} points ({note}) and now have {balance}"
-" points total.\\nThank you for your support!"
+"Hi {name},\nYou just earned {points} points ({note}) and now have {balance}"
+" points total.\nThank you for your support!"
 msgstr ""
 
 #. translators: 1: points earned per NT$1 spent; 2: the points unit, e.g.「點」.
@@ -3145,11 +3141,8 @@ msgstr ""
 msgid "Are you sure you want to delete this redemption item?"
 msgstr ""
 
-#: src/Modules/RewardAdmin/Screen.php:153
-msgid ""
-"Redemption items are used by the \"Points redemption\" module: stock -1 "
-"means unlimited; the template coupon must be an existing moforcoupon coupon "
-"code or ID."
+#: src/Modules/RewardAdmin/Screen.php:34
+msgid "Items members can redeem with their points: coupons, physical gifts, store credit or redemption codes. Stock -1 means unlimited; a coupon item copies an existing coupon, so enter that coupon's code or ID."
 msgstr ""
 
 #: src/Modules/RewardAdmin/Screen.php:175
@@ -3176,17 +3169,12 @@ msgstr ""
 msgid "Redemption code (member enters a code to claim points)"
 msgstr ""
 
-#: src/Modules/RewardAdmin/Screen.php:200
-msgid ""
-"Coupon: copy a moforcoupon template coupon to the customer. Physical gift: "
-"after deducting points, create an order with a total of 0 for the customer, "
-"pending shipment."
+#: src/Modules/RewardAdmin/Screen.php:199
+msgid "Coupon: copy an existing coupon to the customer. Physical gift: after deducting points, create an order with a total of 0 for the customer, pending shipment."
 msgstr ""
 
-#: src/Modules/RewardAdmin/Screen.php:211
-msgid ""
-"The template coupon code or ID (issued by moforcoupon) to copy to the "
-"customer."
+#: src/Modules/RewardAdmin/Screen.php:210
+msgid "The coupon code or ID of an existing coupon to copy to the customer."
 msgstr ""
 
 #: src/Modules/RewardAdmin/Screen.php:215
@@ -7281,4 +7269,134 @@ msgstr ""
 #: src/Settings/SettingsScreen.php
 msgid ""
 "The current value is not one of the allowed values; please choose again."
+msgstr ""
+
+#: src/Modules/PointsAdmin/Module.php:113
+msgid "Add or deduct points for many members at once, or correct a single member's balance. Every change is kept in the points records."
+msgstr ""
+
+#: src/Modules/Campaign/Screen.php:80
+msgid "Campaigns"
+msgstr ""
+
+msgid "Add or deduct points"
+msgstr ""
+
+msgid "Basics"
+msgstr ""
+
+msgid "Bring over from YITH"
+msgstr ""
+
+msgid "Gamification and campaigns"
+msgstr ""
+
+msgid "Import from YITH"
+msgstr ""
+
+msgid "Member points"
+msgstr ""
+
+msgid "Moving from YITH Points and Rewards"
+msgstr ""
+
+msgid "Pages in this section"
+msgstr ""
+
+msgid "Recommended set-up"
+msgstr ""
+
+msgid "See what would be switched off"
+msgstr ""
+
+msgid "Switch them back on"
+msgstr ""
+
+msgid "Switch these off"
+msgstr ""
+
+msgid "Switched off by the recommended set-up:"
+msgstr ""
+
+msgid "The features are switched back to how they were."
+msgstr ""
+
+msgid "The recommended set-up is in use. The features listed were switched off; you can put them back below."
+msgstr ""
+
+msgid "The switches most stores need: keep the points ledger on (every other points feature reads and writes balances through it), give points on purchases and let customers use them at checkout. The rates below decide how many points an order earns and what a point is worth."
+msgstr ""
+
+msgid "These features will be switched off. Their settings and every member's points stay as they are, and you can switch them back on with one click."
+msgstr ""
+
+msgid "Tiers and gamification"
+msgstr ""
+
+msgid "YITH points settings were found on this site. Copy its settings here, then bring over every member's points, tiers and history. YITH itself is only read, never changed."
+msgstr ""
+
+msgid "its points cannot be read right now. Importing members' points needs YITH Points and Rewards Premium active; its settings can still be copied below, and undo and the reconciliation of what was already imported still work."
+msgstr ""
+
+#. translators: %d: number of features.
+msgid "%d feature outside the core is switched on. Most stores start with only the core: giving points on purchases, using them at checkout, taking them back on refunds, and the My Account page."
+msgid_plural "%d features outside the core are switched on. Most stores start with only the core: giving points on purchases, using them at checkout, taking them back on refunds, and the My Account page."
+msgstr[0] ""
+
+msgid "Points overview"
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Shows each member's rank on \"My points\". To show the leaderboard on another page, use the shortcode [moksafopoi_leaderboard]."
+msgstr ""
+
+msgid "Shows the member's current tier and how far the next one is on \"My points\". When the Moksa membership plugin is installed its tiers are used; otherwise the ladder below applies. To show it on another page, use the shortcode [moksafopoi_tier]."
+msgstr ""
+
+msgid "Missions such as \"complete 3 orders\" or \"leave a review\" that pay out points when finished; progress shows on \"My points\". To show the quests on another page, use the shortcode [moksafopoi_quests]."
+msgstr ""
+
+msgid "Shows a \"How to earn points\" guide on \"My points\", built automatically from the earning features you switched on. To show it on another page, use the shortcode [moksafopoi_how_to_earn]."
+msgstr ""
+
+msgid "Lets members send points to other members. Each transfer is booked once even when a member clicks twice, and the points sent always equal the points received. To show the transfer form, place the shortcode [moksafopoi_transfer] on My Account or any page."
+msgstr ""
+
+msgid "Members can send points to each other. To show the transfer form, use the shortcode [moksafopoi_transfer]."
+msgstr ""
+
+msgid "Points for a daily check-in (once a day) and a birthday gift (once a year). Birthdays come from the member plugin or from the birthday field below. To show the check-in button, place the shortcode [moksafopoi_checkin] on a member page."
+msgstr ""
+
+msgid "Points a member earns for each daily check-in (0 = off)."
+msgstr ""
+
+msgid "Members share a personal link; when a friend signs up and completes a first purchase, both earn points (once per friend, with a cap you can set per period). To show the member's link, use the shortcode [moksafopoi_referral]."
+msgstr ""
+
+msgid "Members refer friends with a personal link; both earn points after the friend completes a first purchase. To show the link, use the shortcode [moksafopoi_referral]."
+msgstr ""
+
+msgid "Opens points features to AI assistants, headless storefronts and store systems. Ability registration is off until you switch it on, and every ability is capability-checked, so an assistant can never do more than you could by hand. The external MCP server is off until you switch it on."
+msgstr ""
+
+msgid "Nothing was switched off: the recommended set-up is already in use, or no extras are on."
+msgstr ""
+
+msgid "Keep them, do not show this again"
+msgstr ""
+
+msgid "These display and engagement extras will be switched off. Their settings, every member's points, earning and checkout stay as they are, and you can switch them back on with one click."
+msgstr ""
+
+#. translators: %d: number of features.
+msgid "%d display or engagement extra is switched on. Most stores start without them and add them later; points, balances, earning and checkout do not depend on them."
+msgid_plural "%d display or engagement extras are switched on. Most stores start without them and add them later; points, balances, earning and checkout do not depend on them."
+msgstr[0] ""
+
+msgctxt "settings tab"
+msgid "Use points"
 msgstr ""

@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Moksafopoi\Modules\PointsAdmin;
 
+use Moksafopoi\Support\AdminShell;
 use Moksafopoi\Support\RedirectNotice;
 
 use Moksafopoi\Api;
@@ -54,6 +55,7 @@ final class Module extends AbstractModule {
 		add_action( 'admin_post_' . self::SINGLE_ACTION, array( self::class, 'handle_single' ) );
 		add_action( 'admin_post_' . LedgerBrowser::ACTION, array( LedgerBrowser::class, 'handle_reverse' ) );
 		add_action( 'admin_post_' . LedgerBrowser::EXPORT_ACTION, array( LedgerBrowser::class, 'handle_export' ) );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_admin' ) );
 
 		// Cron continuation for large batches.
 		add_action( BulkPoints::CRON_HOOK, array( BulkPoints::class, 'run_batch' ), 10, 1 );
@@ -73,24 +75,41 @@ final class Module extends AbstractModule {
 	public function register_menu(): void {
 		add_submenu_page(
 			self::parent_slug(),
-			__( 'Batch / manual add or deduct points', 'moksa-points-for-woocommerce' ),
+			__( 'Points records', 'moksa-points-for-woocommerce' ),
+			__( 'Member points', 'moksa-points-for-woocommerce' ),
+			LedgerBrowser::CAP,
+			LedgerBrowser::PAGE,
+			array( LedgerBrowser::class, 'render' ),
+			10
+		);
+		\Moksafopoi\Support\AdminNav::hidden_page(
 			__( 'Batch / manual add or deduct points', 'moksa-points-for-woocommerce' ),
 			self::CAP,
 			self::PAGE,
 			array( self::class, 'render_page' )
 		);
-		add_submenu_page(
-			self::parent_slug(),
-			__( 'Points records', 'moksa-points-for-woocommerce' ),
-			__( 'Points records', 'moksa-points-for-woocommerce' ),
-			LedgerBrowser::CAP,
-			LedgerBrowser::PAGE,
-			array( LedgerBrowser::class, 'render' )
+	}
+
+	/** Links between the records page and the add / deduct page. */
+	public static function render_nav( string $active ): void {
+		\Moksafopoi\Support\AdminNav::render(
+			array(
+				LedgerBrowser::PAGE => __( 'Points records', 'moksa-points-for-woocommerce' ),
+				self::PAGE          => __( 'Add or deduct points', 'moksa-points-for-woocommerce' ),
+			),
+			$active
 		);
 	}
 
 	public static function page_url(): string {
 		return admin_url( 'admin.php?page=' . self::PAGE );
+	}
+
+	/** The shared Moksa admin look, on the batch screen and the points records screen only. */
+	public static function enqueue_admin(): void {
+		if ( ! AdminShell::enqueue_on( self::PAGE ) ) {
+			AdminShell::enqueue_on( LedgerBrowser::PAGE, LedgerBrowser::css() );
+		}
 	}
 
 	/* ------------------------------------------------------------------ page */
@@ -101,7 +120,9 @@ final class Module extends AbstractModule {
 		}
 
 		echo '<div class="wrap"><div class="mowp-shell" data-ns="moksa-points-for-woocommerce">';
-		echo '<div class="mowp-intro"><h1>' . esc_html__( 'Batch / manual add or deduct points', 'moksa-points-for-woocommerce' ) . '</h1></div>';
+		echo '<div class="mowp-intro"><h1>' . esc_html__( 'Batch / manual add or deduct points', 'moksa-points-for-woocommerce' ) . '</h1>';
+		echo '<p>' . esc_html__( 'Add or deduct points for many members at once, or correct a single member\'s balance. Every change is kept in the points records.', 'moksa-points-for-woocommerce' ) . '</p></div>';
+		self::render_nav( self::PAGE );
 		self::maybe_notice();
 
 		// --- Batch ---

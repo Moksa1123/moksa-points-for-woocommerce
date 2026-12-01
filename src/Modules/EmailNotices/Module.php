@@ -191,7 +191,7 @@ final class Module extends AbstractModule {
 			return $stored;
 		}
 		return 'redeemed' === $event_key
-			? __( "Hi {name},\\nYou just used {points} points and now have {balance} points left.\\nThank you for your support!", 'moksa-points-for-woocommerce' )
-			: __( "Hi {name},\\nYou just earned {points} points ({note}) and now have {balance} points total.\\nThank you for your support!", 'moksa-points-for-woocommerce' );
+			? __( "Hi {name},\nYou just used {points} points and now have {balance} points left.\nThank you for your support!", 'moksa-points-for-woocommerce' )
+			: __( "Hi {name},\nYou just earned {points} points ({note}) and now have {balance} points total.\nThank you for your support!", 'moksa-points-for-woocommerce' );
 	}
 }

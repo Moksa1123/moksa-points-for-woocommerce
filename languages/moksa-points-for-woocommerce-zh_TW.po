@@ -83,7 +83,7 @@ msgstr "已拒絕：工具未勾選"
 #: src/Modules/Abilities/Ability.php:52 src/Modules/AdminMenu/Menu.php:37
 #: src/Modules/AdminMenu/Menu.php:38 src/Support/Privacy.php:142
 msgid "Moksa Points"
-msgstr "Moksa Points"
+msgstr "Moksa 點數"
 
 #: src/Modules/Abilities/Ability.php:53
 msgid ""
@@ -930,7 +930,7 @@ msgstr "集中查看點數流通概況、管理兌換目錄與調整設定。"
 #. translators: %s: the (customisable) points unit, e.g.「點」「金幣」.
 #: src/Modules/AdminMenu/Dashboard.php:47
 msgid "Total %s issued"
-msgstr "累計發出 %s"
+msgstr "累計發出%s"
 
 #: src/Modules/AdminMenu/Dashboard.php:52
 msgid "Total redeemed / applied"
@@ -1410,21 +1410,17 @@ msgid ""
 " 10)."
 msgstr "活動期間賺點乘上這個倍數（1＝不加倍，最高 10）。"
 
-#: src/Modules/Campaign/Screen.php:205
-msgid ""
-"The commission multiplier read by the affiliate plugin (moforaffiliate) (1 ="
-" no boost, max 10)."
-msgstr "聯盟行銷外掛（moforaffiliate）讀取的佣金倍數（1＝不加倍，最高 10）。"
+#: src/Modules/Campaign/Screen.php:206
+msgid "The commission multiplier read by a compatible affiliate plugin (1 = no boost, max 10)."
+msgstr "相容的聯盟行銷外掛會讀取的佣金倍數（1＝不加倍，最高 10）。"
 
 #: src/Modules/Campaign/Screen.php:209
 msgid "Member discount %"
 msgstr "會員折扣 %"
 
-#: src/Modules/Campaign/Screen.php:211
-msgid ""
-"The extra campaign discount percentage read by the member plugin "
-"(moformember) (0–90)."
-msgstr "會員外掛（moformember）讀取的活動額外折扣百分比（0–90）。"
+#: src/Modules/Campaign/Screen.php:212
+msgid "The extra campaign discount percentage read by a compatible membership plugin (0–90)."
+msgstr "相容的會員外掛會讀取的活動額外折扣百分比（0–90）。"
 
 #: src/Modules/Campaign/Screen.php:216
 msgid ""
@@ -1799,8 +1795,8 @@ msgstr "你獲得了 {points} 點"
 
 #: src/Modules/EmailNotices/Module.php:194
 msgid ""
-"Hi {name},\\nYou just used {points} points and now have {balance} points "
-"left.\\nThank you for your support!"
+"Hi {name},\nYou just used {points} points and now have {balance} points "
+"left.\nThank you for your support!"
 msgstr ""
 "{name} 你好：\n"
 "你剛使用了 {points} 點，目前剩餘 {balance} 點。\n"
@@ -1808,8 +1804,8 @@ msgstr ""
 
 #: src/Modules/EmailNotices/Module.php:195
 msgid ""
-"Hi {name},\\nYou just earned {points} points ({note}) and now have {balance}"
-" points total.\\nThank you for your support!"
+"Hi {name},\nYou just earned {points} points ({note}) and now have {balance}"
+" points total.\nThank you for your support!"
 msgstr ""
 "{name} 你好：\n"
 "你剛獲得 {points} 點（{note}），目前共有 {balance} 點。\n"
@@ -3172,12 +3168,9 @@ msgstr "上架"
 msgid "Are you sure you want to delete this redemption item?"
 msgstr "確定要刪除這個兌換品嗎？"
 
-#: src/Modules/RewardAdmin/Screen.php:153
-msgid ""
-"Redemption items are used by the \"Points redemption\" module: stock -1 "
-"means unlimited; the template coupon must be an existing moforcoupon coupon "
-"code or ID."
-msgstr "兌換品由「點數兌換」模組使用：數量 -1 表示不限；範本優惠券必須是已存在的 moforcoupon 優惠碼或 ID。"
+#: src/Modules/RewardAdmin/Screen.php:34
+msgid "Items members can redeem with their points: coupons, physical gifts, store credit or redemption codes. Stock -1 means unlimited; a coupon item copies an existing coupon, so enter that coupon's code or ID."
+msgstr "會員可以用點數兌換的項目：優惠券、實體贈品、儲值金或兌換碼。數量 -1 表示不限；優惠券項目會複製一張現有的優惠券，請填入該優惠券的優惠碼或 ID。"
 
 #: src/Modules/RewardAdmin/Screen.php:175
 msgid "Edit redemption item"
@@ -3203,18 +3196,13 @@ msgstr "儲值金折扣（用點數兌換儲值金）"
 msgid "Redemption code (member enters a code to claim points)"
 msgstr "兌換碼（會員輸入兌換碼領點數）"
 
-#: src/Modules/RewardAdmin/Screen.php:200
-msgid ""
-"Coupon: copy a moforcoupon template coupon to the customer. Physical gift: "
-"after deducting points, create an order with a total of 0 for the customer, "
-"pending shipment."
-msgstr "優惠券：複製一張 moforcoupon 範本優惠券給顧客。實體贈品：扣點後替顧客建立總額 0 的訂單，待出貨。"
+#: src/Modules/RewardAdmin/Screen.php:199
+msgid "Coupon: copy an existing coupon to the customer. Physical gift: after deducting points, create an order with a total of 0 for the customer, pending shipment."
+msgstr "優惠券：複製一張現有的優惠券給顧客。實體贈品：扣點後替顧客建立總額 0 的訂單，待出貨。"
 
-#: src/Modules/RewardAdmin/Screen.php:211
-msgid ""
-"The template coupon code or ID (issued by moforcoupon) to copy to the "
-"customer."
-msgstr "要複製給顧客的範本優惠碼或 ID（由 moforcoupon 發出）。"
+#: src/Modules/RewardAdmin/Screen.php:210
+msgid "The coupon code or ID of an existing coupon to copy to the customer."
+msgstr "要複製給顧客的現有優惠券的優惠碼或 ID。"
 
 #: src/Modules/RewardAdmin/Screen.php:215
 msgid "Coupon code prefix"
@@ -3748,9 +3736,9 @@ msgstr "核心"
 
 #: src/Settings/SettingsScreen.php:142
 msgid ""
-"The points ledger is the foundation of all features; we recommend keeping it"
-" enabled."
-msgstr "點數帳本是所有功能的基礎，建議保持啟用。"
+"Turns the core parts of the points system on or off. Keep the points ledger "
+"on: every other points feature reads and writes balances through it."
+msgstr "開關點數系統的核心功能。點數帳本請保持啟用：其他所有點數功能都透過它讀寫餘額。"
 
 #: src/Settings/SettingsScreen.php:144
 msgid ""
@@ -3786,9 +3774,12 @@ msgstr "遊戲化（排行榜／徽章）"
 
 #: src/Settings/SettingsScreen.php:153
 msgid ""
-"The leaderboard ranks by \"total points earned\" (names can be masked); "
-"achievement badges are awarded when total points earned crosses a threshold."
-msgstr "排行榜依「累計賺得點數」排名（可隱藏部分姓名）；累計賺得點數超過門檻時頒發成就徽章。"
+"Optional extras that give members a reason to come back: a leaderboard, "
+"badges, tiers, quests and a reward widget. The leaderboard ranks by \"total "
+"points earned\" (names can be masked), and achievement badges are awarded "
+"when total points earned crosses a threshold."
+msgstr ""
+"讓會員更想回來的加分功能：排行榜、徽章、等級、任務與回饋小工具。排行榜依「累計賺得點數」排名（可隱藏部分姓名），累計賺得點數超過門檻時頒發成就徽章。"
 
 #: src/Settings/SettingsScreen.php:155
 msgid ""
@@ -3832,17 +3823,18 @@ msgstr "在編輯器以區塊加入點數餘額、會員等級、任務、賺點
 #: src/Settings/SettingsScreen.php:160
 msgid ""
 "Missions such as \"complete 3 orders\" or \"leave a review\" that pay out "
-"points when finished; progress shows on \"My points\" and via the "
+"points when finished. Progress shows on \"My points\" and through the "
 "[moksafopoi_quests] shortcode."
-msgstr "完成「完成 3 筆訂單」、「留下評論」等任務即可獲得點數；進度顯示在「我的點數」與 [moksafopoi_quests] 短代碼。"
+msgstr "完成「完成 3 筆訂單」、「留下評論」等任務即可獲得點數。進度顯示在「我的點數」與 [moksafopoi_quests] 短代碼。"
 
 #: src/Settings/SettingsScreen.php:161
 msgid ""
-"A floating button in the bottom-right on the front end + a \"How to earn "
-"points\" popup (content assembled automatically from the enabled earning "
-"features), plus a \"You earned +N points\" hint on the thank-you page. "
-"Display only."
-msgstr "前台右下角的浮動按鈕＋「如何賺點數」彈出視窗（內容依已啟用的賺點功能自動組成），以及感謝頁的「這次獲得 +N 點」提示。只做顯示。"
+"Adds a floating \"How to earn points\" button to the storefront and a \"You "
+"earned +N points\" hint on the thank-you page. The button sits in the "
+"bottom-right corner and opens a popup whose content is assembled "
+"automatically from the enabled earning features. Display only."
+msgstr ""
+"在前台加上「如何賺點數」浮動按鈕，並在感謝頁顯示「這次獲得 +N 點」提示。按鈕在右下角，點開的彈出視窗內容依已啟用的賺點功能自動組成。只做顯示。"
 
 #: src/Settings/SettingsScreen.php:166
 msgid "Tier ladder"
@@ -3850,10 +3842,10 @@ msgstr "等級階梯"
 
 #: src/Settings/SettingsScreen.php:167
 msgid ""
-"The tiers used when the membership plugin is not installed. Tiers are "
-"reached on LIFETIME points earned, so spending never demotes a member. Leave"
-" a name blank to drop that rung."
-msgstr "未安裝會員外掛時使用的等級。等級依「累計賺得點數」達成，所以花點不會降級。名稱留空即刪除該階。"
+"Sets the member tiers used when the membership plugin is not installed. "
+"Tiers are reached on lifetime points earned, so spending points never "
+"demotes a member. Leave a name blank to drop that rung."
+msgstr "設定未安裝會員外掛時使用的會員等級。等級依「累計賺得點數」達成，所以花點不會降級。名稱留空即刪除該階。"
 
 #: src/Settings/SettingsScreen.php:169
 #: src/Support/Migration/ImportScreen.php:310
@@ -3872,10 +3864,10 @@ msgstr "購買的點數計入等級"
 
 #: src/Settings/SettingsScreen.php:170
 msgid ""
-"Off by default: points a customer BOUGHT (points pack) are spendable but do "
-"not raise their tier or unlock badges, so nobody can buy their way past "
-"members who earned it."
-msgstr "預設關閉：顧客「購買」的點數（點數包）可以使用，但不會提升等級或解鎖徽章，避免有人用錢買到超越自己賺點的會員。"
+"When on, points a customer bought (points pack) also raise their tier and "
+"unlock badges. Off by default: bought points can be spent but do not count, "
+"so nobody can buy their way past members who earned it."
+msgstr "開啟後，顧客購買的點數（點數包）也會提升等級、解鎖徽章。預設關閉：購買的點數可以使用但不計入，避免有人用錢買到超越自己賺點的會員。"
 
 #: src/Settings/SettingsScreen.php:171
 msgid "Manually added points count towards tiers"
@@ -3890,10 +3882,10 @@ msgstr "預設開啟：手動、店務系統 API 或匯入加入的點數會提�
 
 #: src/Settings/SettingsScreen.php:177
 msgid ""
-"Badges are awarded when a member's lifetime points earned reach the "
-"threshold. Each badge shows its picture when one is chosen, otherwise its "
-"emoji."
-msgstr "會員累計賺得點數達到門檻時頒發徽章。有選圖片的徽章顯示圖片，否則顯示表情符號。"
+"Sets the badges members unlock as their lifetime points earned grow. A badge"
+" is awarded when a member's lifetime points earned reach its threshold, and "
+"shows its picture when one is chosen, otherwise its emoji."
+msgstr "設定會員隨累計賺得點數增加可解鎖的徽章。會員累計賺得點數達到門檻時頒發徽章；有選圖片的徽章顯示圖片，否則顯示表情符號。"
 
 #: src/Settings/SettingsScreen.php:179
 msgid "Badges"
@@ -3908,10 +3900,11 @@ msgstr "名稱、所需累計點數、表情符號，以及媒體庫中的選填
 
 #: src/Settings/SettingsScreen.php:185
 msgid ""
-"Each quest pays its points ONCE, the moment a member reaches the target. "
-"Leave a name blank to remove that quest. Changing a target does not take "
-"points back from members who already finished it."
-msgstr "每個任務在會員達成目標時只發一次點數。名稱留空即刪除該任務。修改目標不會收回已完成會員的點數。"
+"Sets the quests members can complete for a one-time points reward. Each "
+"quest pays its points once, the moment a member reaches the target. Leave a "
+"name blank to remove that quest. Changing a target does not take points back"
+" from members who already finished it."
+msgstr "設定會員完成後可獲得一次點數獎勵的任務。每個任務在會員達成目標時只發一次點數。名稱留空即刪除該任務。修改目標不會收回已完成會員的點數。"
 
 #: src/Settings/SettingsScreen.php:187
 msgid "Quest list"
@@ -3927,10 +3920,9 @@ msgstr "電子郵件外觀"
 
 #: src/Settings/SettingsScreen.php:193
 msgid ""
-"The shared email appearance for all notification emails sent to members "
-"(such as expiry reminders): the header background color and header text. A "
-"live preview is shown below."
-msgstr "寄給會員的所有通知信（例如到期提醒）共用的外觀：頁首背景顏色與頁首文字。下方有即時預覽。"
+"Sets the header color and header text shared by every notification email "
+"sent to members, such as expiry reminders. A live preview is shown below."
+msgstr "設定寄給會員的所有通知信（例如到期提醒）共用的頁首背景顏色與頁首文字。下方有即時預覽。"
 
 #: src/Settings/SettingsScreen.php:195
 msgid ""
@@ -3953,9 +3945,10 @@ msgstr "點數效期／到期提醒"
 
 #: src/Settings/SettingsScreen.php:202
 msgid ""
-"How many months after being earned points expire (0 = never expires), and "
-"how many days before expiry to email a reminder to members."
-msgstr "點數獲得後幾個月到期（0＝永不到期），以及到期前幾天寄信提醒會員。"
+"Decides when earned points expire and when members get a reminder email. "
+"Points expire the set number of months after they were earned (0 = never "
+"expires), and the reminder is sent the set number of days before."
+msgstr "決定點數何時到期、何時寄提醒信給會員。點數在獲得後設定的月數到期（0＝永不到期），提醒信在到期前設定的天數寄出。"
 
 #: src/Settings/SettingsScreen.php:204
 msgid ""
@@ -3980,14 +3973,14 @@ msgstr "事件通知信（賺點／兌換）"
 
 #: src/Settings/SettingsScreen.php:212
 msgid ""
-"Custom notification emails sent automatically when a member earns / redeems "
-"points. Requires \"Event-based notification emails\" to be enabled. "
-"Available variables: {points} {balance} {note} {name} {site}. \"Throttle\" "
-"is the minimum interval between emails for the same event to the same member"
-" (in seconds, 0 = no limit)."
+"Sends an email automatically whenever a member earns or redeems points, with"
+" your own subject and text. Requires \"Event-based notification emails\" to "
+"be enabled. Available variables: {points} {balance} {note} {name} {site}. "
+"\"Throttle\" is the minimum interval between emails for the same event to "
+"the same member (in seconds, 0 = no limit)."
 msgstr ""
-"會員賺點或兌換點數時自動寄出的自訂通知信。需要啟用「事件通知信」。可用變數：{points} {balance} {note} {name} "
-"{site}。「頻率限制」是同一事件寄給同一會員的最短間隔（秒，0＝不限）。"
+"會員賺點或兌換點數時，自動寄出你自訂主旨與內容的通知信。需要啟用「事件通知信」。可用變數：{points} {balance} {note} "
+"{name} {site}。「頻率限制」是同一事件寄給同一會員的最短間隔（秒，0＝不限）。"
 
 #: src/Settings/SettingsScreen.php:214
 msgid "Earn points notification email"
@@ -4130,8 +4123,11 @@ msgid "Spend"
 msgstr "使用"
 
 #: src/Settings/SettingsScreen.php:263
-msgid "How customers use points / store credit."
-msgstr "顧客如何使用點數／儲值金。"
+msgid ""
+"Turns on the ways customers can spend points and store credit. This section "
+"also holds the refund, redemption catalog, manual adjustment and "
+"notification email switches."
+msgstr "開啟顧客使用點數與儲值金的方式。這裡也有退款扣回、兌換商品管理、手動加扣點與通知信的開關。"
 
 #: src/Settings/SettingsScreen.php:265
 msgid "Checkout redemption with points"
@@ -4159,10 +4155,10 @@ msgstr "退款時扣回點數"
 
 #: src/Settings/SettingsScreen.php:267
 msgid ""
-"When an order is cancelled / refunded, reclaim the points awarded for that "
-"purchase (the balance will not go negative); store credit redemption and "
-"gift cards / cashback are reversed by their own features."
-msgstr "訂單取消或退款時，扣回這筆消費發出的點數（餘額不會變成負數）；儲值金折抵、禮品卡與購物回饋由各自的功能扣回。"
+"When an order is cancelled or refunded, takes back the points awarded for "
+"that purchase. The balance will not go negative. Store credit redemption and"
+" gift cards / cashback are reversed by their own features."
+msgstr "訂單取消或退款時，扣回這筆消費發出的點數。餘額不會變成負數。儲值金折抵、禮品卡與購物回饋由各自的功能扣回。"
 
 #: src/Settings/SettingsScreen.php:268
 msgid "Redeem points for coupons / products / cart discount."
@@ -4180,10 +4176,11 @@ msgstr "在後台新增、編輯、刪除、上架或下架兌換品（供「點
 
 #: src/Settings/SettingsScreen.php:270
 msgid ""
-"Batch issue / revoke points in the admin (by role or list); support staff "
-"can search for a single member to manually add or deduct; quick add / deduct"
-" on the member edit page."
-msgstr "在後台批次發放或收回點數（依角色或名單）；客服可搜尋單一會員手動加扣點；會員編輯頁也能快速加扣點。"
+"Lets staff add or deduct points in the admin, in bulk or for one member. "
+"Batch issue / revoke works by role or list, support staff can search for a "
+"single member to adjust by hand, and the member edit page gets a quick add /"
+" deduct box."
+msgstr "讓工作人員在後台批次或針對單一會員加扣點數。批次發放或收回可依角色或名單；客服可搜尋單一會員手動加扣點；會員編輯頁也能快速加扣點。"
 
 #: src/Settings/SettingsScreen.php:271
 msgid ""
@@ -4204,10 +4201,10 @@ msgstr "點數名稱"
 
 #: src/Settings/SettingsScreen.php:278
 msgid ""
-"Customize the unit name for points. Once changed, the My Account area, "
-"points store, leaderboard, badge progress, and admin dashboard all display "
-"the new unit."
-msgstr "自訂點數的單位名稱。變更後，我的帳號、點數商城、排行榜、徽章進度與後台控制台都會顯示新的單位。"
+"Renames the points unit everywhere customers and staff see it. Once changed,"
+" the My Account area, points store, leaderboard, badge progress, and admin "
+"dashboard all display the new unit."
+msgstr "更改顧客與工作人員看到的點數單位名稱。變更後，我的帳號、點數商城、排行榜、徽章進度與後台控制台都會顯示新的單位。"
 
 #: src/Settings/SettingsScreen.php:280
 msgid ""
@@ -4225,10 +4222,11 @@ msgstr "商品頁賺點預覽"
 
 #: src/Settings/SettingsScreen.php:286
 msgid ""
-"Show \"Earn about X points on purchase\" on individual product pages so "
-"customers see the reward before adding to cart. Requires \"Earn points on "
-"purchase\" to be enabled first."
-msgstr "在單一商品頁顯示「購買約可賺 X 點」，讓顧客加入購物車前就看到回饋。需要先啟用「購物賺點」。"
+"Shows customers how many points a product earns before they add it to the "
+"cart. The message (\"Earn about X points on purchase\") appears on "
+"individual product pages. Requires \"Earn points on purchase\" to be enabled"
+" first."
+msgstr "讓顧客加入購物車前就看到商品可賺多少點。訊息（「購買約可賺 X 點」）顯示在單一商品頁。需要先啟用「購物賺點」。"
 
 #: src/Settings/SettingsScreen.php:288
 msgid "Show earning preview"
@@ -4377,10 +4375,11 @@ msgstr "商品資訊之後"
 
 #: src/Settings/SettingsScreen.php:339
 msgid ""
-"A \"how to earn points\" guide, an earned-points toast after checkout, and a"
-" shareable achievement card. Display only — none of these write to the "
-"ledger, and every figure is read from the features you already switched on."
-msgstr "「如何賺點數」說明、結帳後的賺點提示，以及可分享的成就卡。只做顯示，都不會寫入點數紀錄，所有數字都讀自你已啟用的功能。"
+"Adds a \"how to earn points\" guide, an earned-points toast after checkout, "
+"and a shareable achievement card to encourage members to earn. Display only "
+"— none of these write to the ledger, and every figure is read from the "
+"features you already switched on."
+msgstr "加上「如何賺點數」說明、結帳後的賺點提示與可分享的成就卡，鼓勵會員賺點。只做顯示，都不會寫入點數紀錄，所有數字都讀自你已啟用的功能。"
 
 #: src/Settings/SettingsScreen.php:341
 msgid "Master switch for the three surfaces below."
@@ -4430,10 +4429,10 @@ msgstr "商品列表賺點提示"
 
 #: src/Settings/SettingsScreen.php:351
 msgid ""
-"Below each product card in the shop / category listing, show the estimated "
-"points earnable on purchase (applies per-product and per-category settings; "
-"products that earn no points are not shown)."
-msgstr "在商店／分類列表的每張商品卡下方，顯示購買預估可得點數（套用單一商品與分類設定；不給點的商品不顯示）。"
+"Shows the estimated points earnable on purchase below each product card in "
+"the shop and category listings. Per-product and per-category settings are "
+"applied; products that earn no points show nothing."
+msgstr "在商店與分類列表的每張商品卡下方，顯示購買預估可得點數。會套用單一商品與分類設定；不給點的商品不顯示。"
 
 #: src/Settings/SettingsScreen.php:353
 msgid "Show earning in the shop listing"
@@ -4484,10 +4483,10 @@ msgstr "購物車賺點提示"
 
 #: src/Settings/SettingsScreen.php:394
 msgid ""
-"Show the estimated points earnable from this purchase in the cart totals "
-"area (marked as \"approx.\", not yet including the spend-threshold "
-"multiplier)."
-msgstr "在購物車總計區顯示這筆消費預估可得點數（標示為「約」，尚未計入消費門檻倍數）。"
+"Shows in the cart totals how many points this purchase will earn. The figure"
+" is marked as \"approx.\" because it does not yet include the spend-"
+"threshold multiplier."
+msgstr "在購物車總計區顯示這筆消費可得的點數。數字標示為「約」，因為尚未計入消費門檻倍數。"
 
 #: src/Settings/SettingsScreen.php:396
 msgid "Show earning in the cart"
@@ -4538,9 +4537,9 @@ msgstr "我的帳號訊息"
 
 #: src/Settings/SettingsScreen.php:437
 msgid ""
-"Add a custom message below the \"My points\" balance card (optional; leave "
-"blank to hide). {points} is replaced with the member's current balance."
-msgstr "在「我的點數」餘額卡下方加入自訂訊息（選填；留空即隱藏）。{points} 會換成會員目前的餘額。"
+"Adds your own message below the \"My points\" balance card; leave it blank "
+"to hide it. {points} is replaced with the member's current balance."
+msgstr "在「我的點數」餘額卡下方加入自訂訊息，留空即隱藏。{points} 會換成會員目前的餘額。"
 
 #: src/Settings/SettingsScreen.php:441
 msgid "My Account message template"
@@ -4768,14 +4767,15 @@ msgstr "純點數購買整件商品"
 
 #: src/Settings/SettingsScreen.php:535
 msgid ""
-"Provide a \"Redeem the whole product for X points\" button on the product "
-"page (creates an NT$0 order). Set the points price for each product on the "
-"\"General\" tab of the product editor. Point deduction uses a per-user lock "
-"to prevent concurrent double-spending, and points are automatically refunded"
-" on failure."
+"Lets members get a whole product for points alone, using a \"Redeem the "
+"whole product for X points\" button on the product page. This creates an "
+"NT$0 order. Set the points price for each product on the \"General\" tab of "
+"the product editor. Point deduction uses a per-user lock to prevent "
+"concurrent double-spending, and points are automatically refunded on "
+"failure."
 msgstr ""
-"在商品頁提供「用 X 點兌換整件商品」按鈕（建立 NT$0 "
-"訂單）。在商品編輯器的「一般」分頁設定每個商品的點數售價。扣點時逐一鎖定會員，避免同時重複扣點；失敗時自動退回點數。"
+"讓會員在商品頁按「用 X 點兌換整件商品」按鈕，只用點數換整件商品。這會建立 NT$0 "
+"訂單。在商品編輯器的「一般」分頁設定每個商品的點數售價。扣點時逐一鎖定會員，避免同時重複扣點；失敗時自動退回點數。"
 
 #: src/Settings/SettingsScreen.php:537
 msgid "Enable buy with points only"
@@ -4793,10 +4793,10 @@ msgstr "點數轉贈（會員之間）"
 
 #: src/Settings/SettingsScreen.php:543
 msgid ""
-"Let members transfer points to other members. Place the shortcode "
-"[moksafopoi_transfer] in the My Account area / any page. Point deduction "
-"uses a per-user lock to prevent concurrent double-spending, and the amount "
-"is conserved."
+"Lets members send points to other members. Place the shortcode "
+"[moksafopoi_transfer] in the My Account area or on any page. Point deduction"
+" uses a per-user lock to prevent concurrent double-spending, and the total "
+"amount is conserved."
 msgstr ""
 "讓會員把點數轉給其他會員。把短代碼 [moksafopoi_transfer] "
 "放在我的帳號區或任何頁面。扣點時逐一鎖定會員，避免同時重複扣點，總量不變。"
@@ -4841,9 +4841,9 @@ msgstr "點數折抵比例"
 
 #: src/Settings/SettingsScreen.php:554
 msgid ""
-"The calculation granularity for checkout points redemption: how many points "
-"redeem 1 unit of currency, minimum / step / cap."
-msgstr "結帳點數折抵的計算細節：幾點折抵 1 元、最低／級距／上限。"
+"Sets what points are worth at checkout: how many points redeem 1 unit of "
+"currency, plus the minimum, step and cap for each redemption."
+msgstr "設定點數在結帳時值多少錢：幾點折抵 1 元，以及每次折抵的最低點數、級距與上限。"
 
 #: src/Settings/SettingsScreen.php:556
 msgid ""
@@ -4887,9 +4887,9 @@ msgstr "折抵條件限制"
 
 #: src/Settings/SettingsScreen.php:567
 msgid ""
-"Restrict which products / which members can pay with points, and whether it "
-"is mutually exclusive with coupons. Leave empty = no limit."
-msgstr "限制哪些商品、哪些會員可以用點數支付，以及是否與優惠券互斥。留空＝不限。"
+"Limits which products and which members can pay with points, and whether "
+"points can be combined with coupons. Leave a field empty for no limit."
+msgstr "限制哪些商品、哪些會員可以用點數支付，以及點數能否與優惠券併用。欄位留空＝不限。"
 
 #: src/Settings/SettingsScreen.php:569
 msgid "Limit redeemable categories"
@@ -4898,9 +4898,9 @@ msgstr "限制可折抵分類"
 #: src/Settings/SettingsScreen.php:569
 msgid ""
 "Only amounts from these product categories (including subcategories) can be "
-"paid with points; multiple selection allowed (leave empty = all products "
-"eligible)."
-msgstr "只有這些商品分類（含子分類）的金額可以用點數支付；可多選（留空＝所有商品都可以）。"
+"paid with points. Multiple selection allowed; leave empty to make all "
+"products eligible."
+msgstr "只有這些商品分類（含子分類）的金額可以用點數支付。可多選；留空＝所有商品都可以。"
 
 #: src/Settings/SettingsScreen.php:570
 msgid "Minimum membership tier for redemption"
@@ -4908,10 +4908,10 @@ msgstr "可折抵的最低會員等級"
 
 #: src/Settings/SettingsScreen.php:570
 msgid ""
-"Only members at this tier (and above) can pay with points; enter the "
-"membership tier code (e.g. gold). This restriction is automatically ignored "
-"when no member plugin is installed."
-msgstr "只有達到此等級（含以上）的會員可以用點數支付；請填會員等級代碼（例如 gold）。沒有安裝會員外掛時自動忽略此限制。"
+"Only members at this tier and above can pay with points. Enter the "
+"membership tier code, for example gold. This restriction is automatically "
+"ignored when no member plugin is installed."
+msgstr "只有達到此等級（含以上）的會員可以用點數支付。請填會員等級代碼，例如 gold。沒有安裝會員外掛時自動忽略此限制。"
 
 #: src/Settings/SettingsScreen.php:571
 msgid "Disable points redemption when a coupon is present"
@@ -5435,10 +5435,10 @@ msgstr "儲值金機制（購物回饋／折抵）"
 
 #: src/Settings/SettingsScreen.php:724
 msgid ""
-"Cashback of spending into store credit, and the ratio cap for using store "
-"credit at checkout. Requires the \"Cashback\" / \"Wallet checkout "
-"redemption\" module to be enabled."
-msgstr "消費回饋儲值金，以及結帳使用儲值金的比例上限。需要啟用「購物回饋」／「錢包結帳折抵」模組。"
+"Sets how much store credit customers get back on purchases, and how much of "
+"a cart store credit can pay for. Requires the \"Cashback\" / \"Wallet "
+"checkout redemption\" module to be enabled."
+msgstr "設定顧客消費後回饋多少儲值金，以及結帳時儲值金最多能折抵多少。需要啟用「購物回饋」／「錢包結帳折抵」模組。"
 
 #: src/Settings/SettingsScreen.php:726
 msgid "Cashback %"
@@ -5515,13 +5515,14 @@ msgstr "多幣別比例"
 
 #: src/Settings/SettingsScreen.php:746
 msgid ""
-"Only needed when your store sells in more than one currency (WPML / Aelia / "
-"FOX / WOOCS). Order totals arrive in the CUSTOMER's currency, so a rate "
-"calibrated for your base currency would award wildly different amounts for "
-"the same real spend. Leave a row blank to convert the base rate with your "
-"currency plugin's own exchange rate."
+"Sets separate earning and redemption rates for each currency, needed only "
+"when your store sells in more than one currency (WPML / Aelia / FOX / "
+"WOOCS). Order totals arrive in the customer's currency, so a rate calibrated"
+" for your base currency would award wildly different amounts for the same "
+"real spend. Leave a row blank to convert the base rate with your currency "
+"plugin's own exchange rate."
 msgstr ""
-"只有商店以多種幣別販售時才需要（WPML／Aelia／FOX／WOOCS）。訂單金額是「顧客」的幣別，若用依基準幣別設定的比例，同樣的實際消費會得到差很多的點數。某列留空時，會用你的幣別外掛自己的匯率換算基本比例。"
+"為每種幣別分別設定賺點與折抵比例，只有商店以多種幣別販售時才需要（WPML／Aelia／FOX／WOOCS）。訂單金額是顧客的幣別，若用依基準幣別設定的比例，同樣的實際消費會得到差很多的點數。某列留空時，會用你的幣別外掛自己的匯率換算基本比例。"
 
 #: src/Settings/SettingsScreen.php:748
 msgid "Per-currency rates"
@@ -5594,13 +5595,14 @@ msgstr "訂閱首次生效時給予的一次性點數（0＝關閉）。每個�
 
 #: src/Settings/SettingsScreen.php:772
 msgid ""
-"Push points messages over the LINE Messaging API (LINE Notify was shut down "
-"in 2025 and is not used). Members link their LINE account in the membership "
-"plugin; anyone who has not linked is simply skipped. Messages are queued, so"
-" LINE can never slow down checkout."
+"Sends members a LINE message when they earn or redeem points, or when points"
+" are about to expire, through the LINE Messaging API. LINE Notify was shut "
+"down in 2025 and is not used. Members link their LINE account in the "
+"membership plugin; anyone who has not linked is simply skipped. Messages are"
+" queued, so LINE can never slow down checkout."
 msgstr ""
-"透過 LINE Messaging API 推播點數訊息（LINE Notify 已於 2025 年停止服務，不使用）。會員在會員外掛綁定 LINE "
-"帳號；沒有綁定的會員直接略過。訊息會排入佇列，LINE 不會拖慢結帳。"
+"會員賺點、兌換點數或點數快到期時，透過 LINE Messaging API 傳 LINE 訊息給會員。LINE Notify 已於 2025 "
+"年停止服務，不使用。會員在會員外掛綁定 LINE 帳號；沒有綁定的會員直接略過。訊息會排入佇列，LINE 不會拖慢結帳。"
 
 #: src/Settings/SettingsScreen.php:774
 msgid ""
@@ -5655,13 +5657,13 @@ msgstr "與到期提醒信一起傳訊息給會員（同一冪等批次，不會
 
 #: src/Settings/SettingsScreen.php:785
 msgid ""
-"Push points events to an ESP, CRM or automation platform (Klaviyo, Brevo, "
-"n8n, Zapier, a LINE bot...). Deliveries are queued, so a slow endpoint never"
-" delays checkout, and each one is signed so the receiver can verify it. "
-"Internal / loopback addresses are refused."
+"Sends points events to your email marketing, CRM or automation platform, "
+"such as Klaviyo, Brevo, n8n, Zapier or a LINE bot. Deliveries are queued, so"
+" a slow endpoint never delays checkout, and each one is signed so the "
+"receiver can verify it. Internal / loopback addresses are refused."
 msgstr ""
-"把點數事件推送到電子報、CRM 或自動化平台（Klaviyo、Brevo、n8n、Zapier、LINE "
-"機器人……）。傳送會排入佇列，慢的端點不會拖慢結帳，每筆都有簽章讓接收端驗證。內部或本機位址會被拒絕。"
+"把點數事件傳到你的電子報、CRM 或自動化平台，例如 Klaviyo、Brevo、n8n、Zapier 或 LINE "
+"機器人。傳送會排入佇列，慢的端點不會拖慢結帳，每筆都有簽章讓接收端驗證。內部或本機位址會被拒絕。"
 
 #: src/Settings/SettingsScreen.php:787
 msgid ""
@@ -5733,12 +5735,13 @@ msgstr "AI 與外部存取（MCP）"
 
 #: src/Settings/SettingsScreen.php:800
 msgid ""
-"Open points features to AI tools. Ability registration is on by default and "
-"every ability is capability-checked, so an assistant can never do more than "
-"you could by hand. The external MCP server is off until you switch it on."
+"Opens points features to AI assistants, headless storefronts and store "
+"systems. Ability registration is on by default and every ability is "
+"capability-checked, so an assistant can never do more than you could by "
+"hand. The external MCP server is off until you switch it on."
 msgstr ""
-"把點數功能開放給 AI 工具。Ability 註冊預設開啟，每個 ability 都會檢查權限，所以 AI 助理能做的不會超過你自己動手能做的。外部 "
-"MCP 伺服器要你開啟後才會啟用。"
+"把點數功能開放給 AI 助理、無頭商店前台與店務系統。Ability 註冊預設開啟，每個 ability 都會檢查權限，所以 AI "
+"助理能做的不會超過你自己動手能做的。外部 MCP 伺服器要你開啟後才會啟用。"
 
 #: src/Settings/SettingsScreen.php:802
 msgid ""
@@ -5751,19 +5754,20 @@ msgstr ""
 
 #: src/Settings/SettingsScreen.php:803
 msgid ""
-"Server-to-server endpoints: read any member's balance (points/v1/users/{id},"
-" and a moksa_points field in the WooCommerce customer API) and add or deduct"
-" points with POST points/v1/users/{id}/adjust. Every call needs a reference "
-"(case-sensitive), and the same reference is never booked twice; a deduction "
-"larger than the balance is refused. Requires a shop manager account with an "
+"Lets your ERP or POS read any member's balance and add or deduct points, "
+"server to server. Off by default. Reading: points/v1/users/{id}, and a "
+"moksa_points field in the WooCommerce customer API; adding or deducting: "
+"POST points/v1/users/{id}/adjust. Every call needs a reference (case-"
+"sensitive), and the same reference is never booked twice; a deduction larger"
+" than the balance is refused. Requires a shop manager account with an "
 "Application Password, or better a user with the \"Points API (store "
 "system)\" role, which can do nothing else; a WooCommerce API key can read "
-"the moksa_points field only. Off by default."
+"the moksa_points field only."
 msgstr ""
-"伺服器對伺服器的端點：讀取任何會員的餘額（points/v1/users/{id}，以及 WooCommerce 顧客 API 中的 "
-"moksa_points 欄位），並用 POST points/v1/users/{id}/adjust "
-"加扣點數。每次呼叫都需要參考編號（區分大小寫），同一個參考編號永遠不會重複入帳；扣點超過餘額會被拒絕。需要有應用程式密碼的商店管理員帳號，最好是只有「點數"
-" API（店務系統）」角色、不能做其他事的使用者；WooCommerce API 金鑰只能讀取 moksa_points 欄位。預設關閉。"
+"讓 ERP 或 POS 以伺服器對伺服器的方式讀取任何會員的餘額並加扣點數。預設關閉。讀取：points/v1/users/{id}，以及 "
+"WooCommerce 顧客 API 中的 moksa_points 欄位；加扣點：POST "
+"points/v1/users/{id}/adjust。每次呼叫都需要參考編號（區分大小寫），同一個參考編號永遠不會重複入帳；扣點超過餘額會被拒絕。需要有應用程式密碼的商店管理員帳號，最好是只有「點數"
+" API（店務系統）」角色、不能做其他事的使用者；WooCommerce API 金鑰只能讀取 moksa_points 欄位。"
 
 #: src/Settings/SettingsScreen.php:804
 msgid "Store system API: allowed addresses"
@@ -5771,11 +5775,12 @@ msgstr "店務系統 API：允許的位址"
 
 #: src/Settings/SettingsScreen.php:804
 msgid ""
-"Optional. IP addresses (comma separated) the store system calls from; any "
-"other address is refused. Leave empty to allow any address. Behind a proxy "
-"or CDN the address seen here may be the proxy's."
+"Accept store system calls only from these IP addresses (comma separated); "
+"any other address is refused. Optional: leave empty to allow any address. "
+"Behind a proxy or CDN the address seen here may be the proxy's."
 msgstr ""
-"選填。店務系統發出呼叫的 IP 位址（以逗號分隔）；其他位址一律拒絕。留空表示允許任何位址。在代理伺服器或 CDN 後面時，這裡看到的可能是代理的位址。"
+"只接受來自這些 IP 位址（以逗號分隔）的店務系統呼叫；其他位址一律拒絕。選填：留空表示允許任何位址。在代理伺服器或 CDN "
+"後面時，這裡看到的可能是代理的位址。"
 
 #: src/Settings/SettingsScreen.php:805
 msgid "Points AI abilities (Abilities)"
@@ -7362,7 +7367,7 @@ msgid ""
 msgid_plural ""
 "Moksa Points could not settle the points or store credit of %d orders: the "
 "member was busy every time it tried. Check the orders and adjust by hand."
-msgstr[0] "M"
+msgstr[0] "Moksa Points 有 %d 筆訂單的點數或儲值金無法結算：每次嘗試時，該會員都有其他請求正在處理。請檢查這些訂單並手動調整。"
 
 #: src/Support/SettleRetry.php
 msgid "Settled by hand — clear this list"
@@ -7494,3 +7499,133 @@ msgstr "原外掛關閉了這項。"
 
 msgid "Will become"
 msgstr "帶入後"
+
+#: src/Modules/PointsAdmin/Module.php:113
+msgid "Add or deduct points for many members at once, or correct a single member's balance. Every change is kept in the points records."
+msgstr "一次替多位會員加點或扣點，或修正單一會員的點數餘額。每一筆異動都會留在點數紀錄裡。"
+
+#: src/Modules/Campaign/Screen.php:80
+msgid "Campaigns"
+msgstr "活動"
+
+msgid "Add or deduct points"
+msgstr "加點或扣點"
+
+msgid "Basics"
+msgstr "基本"
+
+msgid "Bring over from YITH"
+msgstr "從 YITH 帶入"
+
+msgid "Gamification and campaigns"
+msgstr "遊戲化與行銷活動"
+
+msgid "Import from YITH"
+msgstr "從 YITH 匯入"
+
+msgid "Member points"
+msgstr "會員點數"
+
+msgid "Moving from YITH Points and Rewards"
+msgstr "從 YITH Points and Rewards 搬過來"
+
+msgid "Pages in this section"
+msgstr "這個區塊的頁面"
+
+msgid "Recommended set-up"
+msgstr "建議設定"
+
+msgid "See what would be switched off"
+msgstr "看看會關掉哪些功能"
+
+msgid "Switch them back on"
+msgstr "全部開回來"
+
+msgid "Switch these off"
+msgstr "關掉這些功能"
+
+msgid "Switched off by the recommended set-up:"
+msgstr "建議設定關掉的功能："
+
+msgid "The features are switched back to how they were."
+msgstr "功能已恢復成原本的開關狀態。"
+
+msgid "The recommended set-up is in use. The features listed were switched off; you can put them back below."
+msgstr "已套用建議設定，列出的功能都已關閉；需要時可以在下方開回來。"
+
+msgid "The switches most stores need: keep the points ledger on (every other points feature reads and writes balances through it), give points on purchases and let customers use them at checkout. The rates below decide how many points an order earns and what a point is worth."
+msgstr "大多數商店需要的開關：點數帳本請保持開啟（其他點數功能都透過它記帳），再開啟消費送點和結帳折抵。下方的比例決定一張訂單送幾點、1 點值多少錢。"
+
+msgid "These features will be switched off. Their settings and every member's points stay as they are, and you can switch them back on with one click."
+msgstr "下列功能會被關閉。它們的設定和每位會員的點數都會保留，之後可以一鍵開回來。"
+
+msgid "Tiers and gamification"
+msgstr "等級與遊戲化"
+
+msgid "YITH points settings were found on this site. Copy its settings here, then bring over every member's points, tiers and history. YITH itself is only read, never changed."
+msgstr "這個網站上有 YITH 點數的設定。先把設定帶入這裡，再把每位會員的點數、等級和紀錄搬過來。YITH 只會被讀取，不會被修改。"
+
+msgid "its points cannot be read right now. Importing members' points needs YITH Points and Rewards Premium active; its settings can still be copied below, and undo and the reconciliation of what was already imported still work."
+msgstr "目前讀不到它的點數。匯入會員點數需要啟用 YITH Points and Rewards Premium；它的設定仍然可以在下方帶入，已匯入資料的復原和對帳也照常可用。"
+
+#. translators: %d: number of features.
+msgid "%d feature outside the core is switched on. Most stores start with only the core: giving points on purchases, using them at checkout, taking them back on refunds, and the My Account page."
+msgid_plural "%d features outside the core are switched on. Most stores start with only the core: giving points on purchases, using them at checkout, taking them back on refunds, and the My Account page."
+msgstr[0] "目前開了 %d 個核心以外的功能。大多數商店一開始只用核心功能：消費送點、結帳折抵、退款收回點數，以及「我的帳號」點數頁。"
+
+msgid "Points overview"
+msgstr "點數總覽"
+
+msgid "Overview"
+msgstr "總覽"
+
+msgid "Shows each member's rank on \"My points\". To show the leaderboard on another page, use the shortcode [moksafopoi_leaderboard]."
+msgstr "在「我的點數」顯示會員的排名。要在其他頁面顯示排行榜，請用短代碼 [moksafopoi_leaderboard]。"
+
+msgid "Shows the member's current tier and how far the next one is on \"My points\". When the Moksa membership plugin is installed its tiers are used; otherwise the ladder below applies. To show it on another page, use the shortcode [moksafopoi_tier]."
+msgstr "在「我的點數」顯示會員目前的等級，以及離下一級還差多少。有安裝 Moksa 會員外掛時用它的等級，否則用下方的等級表。要在其他頁面顯示，請用短代碼 [moksafopoi_tier]。"
+
+msgid "Missions such as \"complete 3 orders\" or \"leave a review\" that pay out points when finished; progress shows on \"My points\". To show the quests on another page, use the shortcode [moksafopoi_quests]."
+msgstr "像「完成 3 筆訂單」「留下評價」這類任務，完成就送點數，進度會顯示在「我的點數」。要在其他頁面顯示任務，請用短代碼 [moksafopoi_quests]。"
+
+msgid "Shows a \"How to earn points\" guide on \"My points\", built automatically from the earning features you switched on. To show it on another page, use the shortcode [moksafopoi_how_to_earn]."
+msgstr "在「我的點數」自動顯示「如何賺點數」說明，內容依你開啟的賺點功能自動產生。要在其他頁面顯示，請用短代碼 [moksafopoi_how_to_earn]。"
+
+msgid "Lets members send points to other members. Each transfer is booked once even when a member clicks twice, and the points sent always equal the points received. To show the transfer form, place the shortcode [moksafopoi_transfer] on My Account or any page."
+msgstr "讓會員把點數轉給其他會員。會員連按兩次也只會轉一次，轉出和收到的點數一定相同。要顯示轉點表單，請把短代碼 [moksafopoi_transfer] 放在「我的帳號」或任何頁面。"
+
+msgid "Members can send points to each other. To show the transfer form, use the shortcode [moksafopoi_transfer]."
+msgstr "會員可以互相轉點數。要顯示轉點表單，請用短代碼 [moksafopoi_transfer]。"
+
+msgid "Points for a daily check-in (once a day) and a birthday gift (once a year). Birthdays come from the member plugin or from the birthday field below. To show the check-in button, place the shortcode [moksafopoi_checkin] on a member page."
+msgstr "每日簽到（一天一次）和生日禮（一年一次）送點數。生日取自會員外掛或下方的生日欄位。要顯示簽到按鈕，請把短代碼 [moksafopoi_checkin] 放在會員頁面。"
+
+msgid "Points a member earns for each daily check-in (0 = off)."
+msgstr "會員每天簽到可得的點數（0 = 關閉）。"
+
+msgid "Members share a personal link; when a friend signs up and completes a first purchase, both earn points (once per friend, with a cap you can set per period). To show the member's link, use the shortcode [moksafopoi_referral]."
+msgstr "會員分享個人推薦連結；朋友註冊並完成第一筆訂單後，雙方都得到點數（每位朋友一次，可設定每期上限）。要顯示會員的推薦連結，請用短代碼 [moksafopoi_referral]。"
+
+msgid "Members refer friends with a personal link; both earn points after the friend completes a first purchase. To show the link, use the shortcode [moksafopoi_referral]."
+msgstr "會員用個人連結推薦朋友；朋友完成第一筆訂單後雙方都得到點數。要顯示推薦連結，請用短代碼 [moksafopoi_referral]。"
+
+msgid "Opens points features to AI assistants, headless storefronts and store systems. Ability registration is off until you switch it on, and every ability is capability-checked, so an assistant can never do more than you could by hand. The external MCP server is off until you switch it on."
+msgstr "讓 AI 助理、無頭商店前台和店務系統使用點數功能。Ability 註冊要你開啟後才會生效，每個 ability 都會檢查權限，所以助理能做的事不會超過你自己手動能做的。外部 MCP 伺服器在你開啟前都是關閉的。"
+
+msgid "Nothing was switched off: the recommended set-up is already in use, or no extras are on."
+msgstr "沒有關閉任何功能：建議設定已經套用過，或目前沒有開著的額外功能。"
+
+msgid "Keep them, do not show this again"
+msgstr "保留這些功能，不再顯示"
+
+msgid "These display and engagement extras will be switched off. Their settings, every member's points, earning and checkout stay as they are, and you can switch them back on with one click."
+msgstr "下列顯示與互動的額外功能會被關閉。它們的設定、每位會員的點數、賺點和結帳都不受影響，之後可以一鍵開回來。"
+
+#. translators: %d: number of features.
+msgid "%d display or engagement extra is switched on. Most stores start without them and add them later; points, balances, earning and checkout do not depend on them."
+msgid_plural "%d display or engagement extras are switched on. Most stores start without them and add them later; points, balances, earning and checkout do not depend on them."
+msgstr[0] "目前開了 %d 個顯示與互動的額外功能。大多數商店一開始不開這些，之後再加；點數、餘額、賺點和結帳都不依賴它們。"
+
+msgctxt "settings tab"
+msgid "Use points"
+msgstr "折抵"

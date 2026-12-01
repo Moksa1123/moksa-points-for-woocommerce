@@ -95,9 +95,10 @@ final class SettingsScreen {
 	 */
 	public static function tabs(): array {
 		return array(
-			'general'  => __( 'General', 'moksa-points-for-woocommerce' ),
+			'general'  => __( 'Basics', 'moksa-points-for-woocommerce' ),
 			'earn'     => __( 'Earn points', 'moksa-points-for-woocommerce' ),
-			'redeem'   => __( 'Redeem', 'moksa-points-for-woocommerce' ),
+			'redeem'   => _x( 'Use points', 'settings tab', 'moksa-points-for-woocommerce' ),
+			'gamify'   => __( 'Tiers and gamification', 'moksa-points-for-woocommerce' ),
 			'display'  => __( 'Display', 'moksa-points-for-woocommerce' ),
 			'email'    => __( 'Emails', 'moksa-points-for-woocommerce' ),
 			'advanced' => __( 'Advanced', 'moksa-points-for-woocommerce' ),
@@ -122,7 +123,7 @@ final class SettingsScreen {
 				'menu'  => __( 'Settings', 'moksa-points-for-woocommerce' ),
 				'desc'  => __( 'Choose the points and member reward features you want to enable. Click each section heading to collapse it and focus on the settings you need.', 'moksa-points-for-woocommerce' ),
 				'cb'    => array( self::class, 'render' ),
-				'tabs'  => array( 'general', 'earn', 'redeem', 'advanced' ),
+				'tabs'  => array( 'general', 'earn', 'redeem', 'gamify', 'advanced' ),
 			),
 			'display' => array(
 				'slug'  => self::SLUG . '-display',
@@ -160,14 +161,12 @@ final class SettingsScreen {
 			self::SLUG,
 			array( self::class, 'render' )
 		);
-		// The other sub-pages get their own visible WooCommerce submenu entries too, so the sidebar
-		// is the single, authoritative way to move between settings pages — there is no duplicate
-		// in-page page-switcher. (With the independent「Moksa …」top-level menu on, they live there.)
+		// The other settings pages have no menu item; the links at the top of each page reach them.
 		foreach ( self::pages() as $key => $spec ) {
 			if ( 'main' === $key ) {
 				continue;
 			}
-			add_submenu_page( 'woocommerce', (string) $spec['label'], (string) $spec['menu'], self::CAP, (string) $spec['slug'], $spec['cb'] );
+			\Moksafopoi\Support\AdminNav::hidden_page( (string) $spec['label'], self::CAP, (string) $spec['slug'], $spec['cb'] );
 		}
 	}
 
@@ -184,50 +183,52 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'general',
 				'title'  => __( 'Core', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'The points ledger is the foundation of all features; we recommend keeping it enabled.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'The switches most stores need: keep the points ledger on (every other points feature reads and writes balances through it), give points on purchases and let customers use them at checkout. The rates below decide how many points an order earns and what a point is worth.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_ledger_enabled', __( 'Points ledger', 'moksa-points-for-woocommerce' ), __( 'Records each member\'s points and store credit balance; the foundation of all points features.', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_spendrules_enabled', __( 'Earn points on purchase', 'moksa-points-for-woocommerce' ), __( 'Add points by rule after order payment (spend N to earn Y points).', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_checkoutredeem_enabled', __( 'Checkout redemption with points', 'moksa-points-for-woocommerce' ), __( 'Let customers redeem their points balance as a discount at checkout (classic and block checkout), using the redemption rate and limits below.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_adminmenu_enabled', __( 'Standalone points menu', 'moksa-points-for-woocommerce' ), __( 'Move points management into a standalone top-level menu "Moksa Points".', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_myaccount_enabled', __( 'My Account "My points"', 'moksa-points-for-woocommerce' ), __( 'Add points balance and history tabs to "My Account".', 'moksa-points-for-woocommerce' ) ),
+				),
+			),
+			array(
+				'tab'    => 'gamify',
+				'title'  => __( 'Gamification and campaigns', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Optional extras that give members a reason to come back: a leaderboard, badges, tiers, quests and a reward widget. The leaderboard ranks by "total points earned" (names can be masked), and achievement badges are awarded when total points earned crosses a threshold.', 'moksa-points-for-woocommerce' ),
+				'fields' => array(
+					self::toggle( 'moksafopoi_leaderboard_enabled', __( 'Points leaderboard', 'moksa-points-for-woocommerce' ), __( 'Shows each member\'s rank on "My points". To show the leaderboard on another page, use the shortcode [moksafopoi_leaderboard].', 'moksa-points-for-woocommerce' ) ),
+					self::dep( self::toggle( 'moksafopoi_leaderboard_mask_names', __( 'Mask names on leaderboard', 'moksa-points-for-woocommerce' ), __( 'Mask members\' display names on the public leaderboard (e.g. "J*hn"). We recommend enabling this.', 'moksa-points-for-woocommerce' ) ), 'moksafopoi_leaderboard_enabled' ),
+					self::toggle( 'moksafopoi_badges_enabled', __( 'Achievement badges', 'moksa-points-for-woocommerce' ), __( 'Award badges (bronze / silver / gold) when total points earned crosses a threshold, and show them on "My points".', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_tierladder_enabled', __( 'Member tier ladder', 'moksa-points-for-woocommerce' ), __( 'Shows the member\'s current tier and how far the next one is on "My points". When the Moksa membership plugin is installed its tiers are used; otherwise the ladder below applies. To show it on another page, use the shortcode [moksafopoi_tier].', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_blocks_enabled', __( 'Editor blocks', 'moksa-points-for-woocommerce' ), __( 'Add the points balance / tier / quests / how-to-earn / leaderboard / redemption mall as blocks in the editor. Each block renders exactly what its shortcode renders.', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_quests_enabled', __( 'Quests / achievements', 'moksa-points-for-woocommerce' ), __( 'Missions such as "complete 3 orders" or "leave a review" that pay out points when finished; progress shows on "My points". To show the quests on another page, use the shortcode [moksafopoi_quests].', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_rewardhub_enabled', __( 'Front-end reward hub widget', 'moksa-points-for-woocommerce' ), __( 'Adds a floating "How to earn points" button to the storefront and a "You earned +N points" hint on the thank-you page. The button sits in the bottom-right corner and opens a popup whose content is assembled automatically from the enabled earning features. Display only.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_campaign_enabled', __( 'Marketing campaigns', 'moksa-points-for-woocommerce' ), __( 'A site-wide campaign: limited-time double points, commission multiplier, and member discount (other plugins apply the same active campaign).', 'moksa-points-for-woocommerce' ) ),
 				),
 			),
 			array(
-				'tab'    => 'general',
-				'title'  => __( 'Gamification (leaderboard / badges)', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'The leaderboard ranks by "total points earned" (names can be masked); achievement badges are awarded when total points earned crosses a threshold.', 'moksa-points-for-woocommerce' ),
-				'fields' => array(
-					self::toggle( 'moksafopoi_leaderboard_enabled', __( 'Points leaderboard', 'moksa-points-for-woocommerce' ), __( 'Provides the [moksafopoi_leaderboard] shortcode and shows "My rank" on "My points".', 'moksa-points-for-woocommerce' ) ),
-					self::dep( self::toggle( 'moksafopoi_leaderboard_mask_names', __( 'Mask names on leaderboard', 'moksa-points-for-woocommerce' ), __( 'Mask members\' display names on the public leaderboard (e.g. "J*hn"). We recommend enabling this.', 'moksa-points-for-woocommerce' ) ), 'moksafopoi_leaderboard_enabled' ),
-					self::toggle( 'moksafopoi_badges_enabled', __( 'Achievement badges', 'moksa-points-for-woocommerce' ), __( 'Award badges (bronze / silver / gold) when total points earned crosses a threshold, and show them on "My points".', 'moksa-points-for-woocommerce' ) ),
-					self::toggle( 'moksafopoi_tierladder_enabled', __( 'Member tier ladder', 'moksa-points-for-woocommerce' ), __( 'Show the member\'s current tier and the distance to the next one on "My points", plus the [moksafopoi_tier] shortcode. When the membership plugin (moformember) is installed its tiers are used; otherwise the ladder below applies.', 'moksa-points-for-woocommerce' ) ),
-					self::toggle( 'moksafopoi_blocks_enabled', __( 'Editor blocks', 'moksa-points-for-woocommerce' ), __( 'Add the points balance / tier / quests / how-to-earn / leaderboard / redemption mall as blocks in the editor. Each block renders exactly what its shortcode renders.', 'moksa-points-for-woocommerce' ) ),
-					self::toggle( 'moksafopoi_quests_enabled', __( 'Quests / achievements', 'moksa-points-for-woocommerce' ), __( 'Missions such as "complete 3 orders" or "leave a review" that pay out points when finished; progress shows on "My points" and via the [moksafopoi_quests] shortcode.', 'moksa-points-for-woocommerce' ) ),
-					self::toggle( 'moksafopoi_rewardhub_enabled', __( 'Front-end reward hub widget', 'moksa-points-for-woocommerce' ), __( 'A floating button in the bottom-right on the front end + a "How to earn points" popup (content assembled automatically from the enabled earning features), plus a "You earned +N points" hint on the thank-you page. Display only.', 'moksa-points-for-woocommerce' ) ),
-				),
-			),
-			array(
-				'tab'    => 'general',
+				'tab'    => 'gamify',
 				'title'  => __( 'Tier ladder', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'The tiers used when the membership plugin is not installed. Tiers are reached on LIFETIME points earned, so spending never demotes a member. Leave a name blank to drop that rung.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Sets the member tiers used when the membership plugin is not installed. Tiers are reached on lifetime points earned, so spending points never demotes a member. Leave a name blank to drop that rung.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::dep( self::ladder_map( 'moksafopoi_tier_ladder', __( 'Tiers', 'moksa-points-for-woocommerce' ), __( 'Name plus the lifetime points needed. The lowest rung is usually 0 so every member starts inside the ladder.', 'moksa-points-for-woocommerce' ) ), 'moksafopoi_tierladder_enabled' ),
-					self::toggle( 'moksafopoi_topup_counts_toward_tier', __( 'Purchased points count towards tiers', 'moksa-points-for-woocommerce' ), __( 'Off by default: points a customer BOUGHT (points pack) are spendable but do not raise their tier or unlock badges, so nobody can buy their way past members who earned it.', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_topup_counts_toward_tier', __( 'Purchased points count towards tiers', 'moksa-points-for-woocommerce' ), __( 'When on, points a customer bought (points pack) also raise their tier and unlock badges. Off by default: bought points can be spent but do not count, so nobody can buy their way past members who earned it.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle_on( 'moksafopoi_manual_counts_toward_tier', __( 'Manually added points count towards tiers', 'moksa-points-for-woocommerce' ), __( 'On by default: points added by hand, by the store system API or by an import raise the member\'s lifetime total. Points given back because an order was refunded never count.', 'moksa-points-for-woocommerce' ) ),
 				),
 			),
 			array(
-				'tab'    => 'general',
+				'tab'    => 'gamify',
 				'title'  => __( 'Achievement badges', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Badges are awarded when a member\'s lifetime points earned reach the threshold. Each badge shows its picture when one is chosen, otherwise its emoji.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Sets the badges members unlock as their lifetime points earned grow. A badge is awarded when a member\'s lifetime points earned reach its threshold, and shows its picture when one is chosen, otherwise its emoji.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::dep( self::badge_map( \Moksafopoi\Modules\Badges\Module::OPTION, __( 'Badges', 'moksa-points-for-woocommerce' ), __( 'Name, lifetime points needed, an emoji and an optional picture from the media library (JPEG, PNG, GIF or WebP). Leave a name blank to drop that badge.', 'moksa-points-for-woocommerce' ) ), 'moksafopoi_badges_enabled' ),
 				),
 			),
 			array(
-				'tab'    => 'general',
+				'tab'    => 'gamify',
 				'title'  => __( 'Quests', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Each quest pays its points ONCE, the moment a member reaches the target. Leave a name blank to remove that quest. Changing a target does not take points back from members who already finished it.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Sets the quests members can complete for a one-time points reward. Each quest pays its points once, the moment a member reaches the target. Leave a name blank to remove that quest. Changing a target does not take points back from members who already finished it.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::dep( self::quest_map( 'moksafopoi_quests', __( 'Quest list', 'moksa-points-for-woocommerce' ), __( 'Name, what is counted, how many times, and the reward.', 'moksa-points-for-woocommerce' ) ), 'moksafopoi_quests_enabled' ),
 				),
@@ -235,7 +236,7 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'email',
 				'title'  => __( 'Email appearance', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'The shared email appearance for all notification emails sent to members (such as expiry reminders): the header background color and header text. A live preview is shown below.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Sets the header color and header text shared by every notification email sent to members, such as expiry reminders. A live preview is shown below.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::color( 'moksafopoi_email_accent', __( 'Email header background color', 'moksa-points-for-woocommerce' ), __( 'The background color of the band at the top of the email (default gold #d4af37).', 'moksa-points-for-woocommerce' ), '#d4af37', '#d4af37' ),
 					self::text( 'moksafopoi_email_header', __( 'Email header text', 'moksa-points-for-woocommerce' ), __( 'The text shown in the band at the top of the email (empty = site name).', 'moksa-points-for-woocommerce' ), '', __( 'Empty = site name', 'moksa-points-for-woocommerce' ) ),
@@ -244,7 +245,7 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'email',
 				'title'  => __( 'Points validity / expiry reminder', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'How many months after being earned points expire (0 = never expires), and how many days before expiry to email a reminder to members.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Decides when earned points expire and when members get a reminder email. Points expire the set number of months after they were earned (0 = never expires), and the reminder is sent the set number of days before.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::number( 'moksafopoi_points_expire_months', __( 'Points validity (months)', 'moksa-points-for-woocommerce' ), __( 'How many months after the earned date points expire (0 = never expires).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
 					self::toggle( 'moksafopoi_expiryreminder_enabled', __( 'Points expiry reminder', 'moksa-points-for-woocommerce' ), __( 'Email a reminder to members before points expire (automatically disabled when set to never expire).', 'moksa-points-for-woocommerce' ) ),
@@ -254,7 +255,7 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'email',
 				'title'  => __( 'Event-based notification emails (earn / redeem)', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Custom notification emails sent automatically when a member earns / redeems points. Requires "Event-based notification emails" to be enabled. Available variables: {points} {balance} {note} {name} {site}. "Throttle" is the minimum interval between emails for the same event to the same member (in seconds, 0 = no limit).', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Sends an email automatically whenever a member earns or redeems points, with your own subject and text. Requires "Event-based notification emails" to be enabled. Available variables: {points} {balance} {note} {name} {site}. "Throttle" is the minimum interval between emails for the same event to the same member (in seconds, 0 = no limit).', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_email_earned_enabled', __( 'Earn points notification email', 'moksa-points-for-woocommerce' ), __( 'Sent when a member earns points.', 'moksa-points-for-woocommerce' ) ),
 					self::dep( self::text( 'moksafopoi_email_earned_subject', __( 'Earn email subject', 'moksa-points-for-woocommerce' ), __( 'Leave empty to use the default. The variables above are available.', 'moksa-points-for-woocommerce' ), '' ), 'moksafopoi_email_earned_enabled' ),
@@ -302,7 +303,6 @@ final class SettingsScreen {
 				'title'  => __( 'Earn points', 'moksa-points-for-woocommerce' ),
 				'desc'   => __( 'How customers earn points / store credit.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
-					self::toggle( 'moksafopoi_spendrules_enabled', __( 'Earn points on purchase', 'moksa-points-for-woocommerce' ), __( 'Add points by rule after order payment (spend N to earn Y points).', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_categorypoints_enabled', __( 'Per-category earning multiplier', 'moksa-points-for-woocommerce' ), __( 'Set "this category\'s points multiplier" on the product category edit page; applied line by line when earning points.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_earncoupon_enabled', __( 'Earn points with coupons', 'moksa-points-for-woocommerce' ), __( 'Award extra points when customers use a coupon (requires the coupon plugin).', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_cashback_enabled', __( 'Purchase cashback (store credit)', 'moksa-points-for-woocommerce' ), __( 'After order payment, give back a configured percentage of the amount as the customer\'s store credit (redeemable at checkout); refunds reverse automatically. See the store credit economy on the "Redeem" tab for the ratio / threshold.', 'moksa-points-for-woocommerce' ) ),
@@ -313,21 +313,20 @@ final class SettingsScreen {
 				'tab'    => 'redeem',
 				'order'  => 10,
 				'title'  => __( 'Spend', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'How customers use points / store credit.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Turns on the ways customers can spend points and store credit. This section also holds the refund, redemption catalog, manual adjustment and notification email switches.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
-					self::toggle( 'moksafopoi_checkoutredeem_enabled', __( 'Checkout redemption with points', 'moksa-points-for-woocommerce' ), __( 'Let customers redeem their points balance as a discount at checkout (classic and block checkout), using the redemption rate and limits below.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_wallet_enabled', __( 'Checkout redemption with wallet', 'moksa-points-for-woocommerce' ), __( 'Redeem using your store credit balance at checkout (takes over checkout redemption; deducted after payment).', 'moksa-points-for-woocommerce' ) ),
-					self::toggle( 'moksafopoi_refund_enabled', __( 'Reclaim points on refund', 'moksa-points-for-woocommerce' ), __( 'When an order is cancelled / refunded, reclaim the points awarded for that purchase (the balance will not go negative); store credit redemption and gift cards / cashback are reversed by their own features.', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_refund_enabled', __( 'Reclaim points on refund', 'moksa-points-for-woocommerce' ), __( 'When an order is cancelled or refunded, takes back the points awarded for that purchase. The balance will not go negative. Store credit redemption and gift cards / cashback are reversed by their own features.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_redeem_enabled', __( 'Points redemption', 'moksa-points-for-woocommerce' ), __( 'Redeem points for coupons / products / cart discount.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_rewardadmin_enabled', __( 'Redemption catalog management', 'moksa-points-for-woocommerce' ), __( 'Add / edit / delete / list or delist redeemable items in the admin (used by "Points redemption").', 'moksa-points-for-woocommerce' ) ),
-					self::toggle( 'moksafopoi_pointsadmin_enabled', __( 'Batch / manual add or deduct points', 'moksa-points-for-woocommerce' ), __( 'Batch issue / revoke points in the admin (by role or list); support staff can search for a single member to manually add or deduct; quick add / deduct on the member edit page.', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_pointsadmin_enabled', __( 'Batch / manual add or deduct points', 'moksa-points-for-woocommerce' ), __( 'Lets staff add or deduct points in the admin, in bulk or for one member. Batch issue / revoke works by role or list, support staff can search for a single member to adjust by hand, and the member edit page gets a quick add / deduct box.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_emailnotices_enabled', __( 'Event-based notification emails', 'moksa-points-for-woocommerce' ), __( 'Earn / redeem events trigger custom notification emails (recipient / threshold / throttling). Configure the content on the "Notification emails" tab.', 'moksa-points-for-woocommerce' ) ),
 				),
 			),
 			array(
 				'tab'    => 'advanced',
 				'title'  => __( 'Points branding', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Customize the unit name for points. Once changed, the My Account area, points store, leaderboard, badge progress, and admin dashboard all display the new unit.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Renames the points unit everywhere customers and staff see it. Once changed, the My Account area, points store, leaderboard, badge progress, and admin dashboard all display the new unit.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::text( 'moksafopoi_label', __( 'Points unit name', 'moksa-points-for-woocommerce' ), __( 'The points unit shown to customers (default "points"; can be changed to "coins / miles / P", etc.).', 'moksa-points-for-woocommerce' ), __( 'Points', 'moksa-points-for-woocommerce' ), __( 'For example: coins', 'moksa-points-for-woocommerce' ) ),
 				),
@@ -335,7 +334,7 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'display',
 				'title'  => __( 'Product page earning preview', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Show "Earn about X points on purchase" on individual product pages so customers see the reward before adding to cart. Requires "Earn points on purchase" to be enabled first.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Shows customers how many points a product earns before they add it to the cart. The message ("Earn about X points on purchase") appears on individual product pages. Requires "Earn points on purchase" to be enabled first.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_show_earn_preview', __( 'Show earning preview', 'moksa-points-for-woocommerce' ), __( 'Show the estimated points earnable on the product page (based on the product price × rate, applying per-product and per-category settings).', 'moksa-points-for-woocommerce' ) ),
 					self::dep(
@@ -400,10 +399,10 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'display',
 				'title'  => __( 'Storefront engagement polish', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'A "how to earn points" guide, an earned-points toast after checkout, and a shareable achievement card. Display only — none of these write to the ledger, and every figure is read from the features you already switched on.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Adds a "how to earn points" guide, an earned-points toast after checkout, and a shareable achievement card to encourage members to earn. Display only — none of these write to the ledger, and every figure is read from the features you already switched on.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_engage_enabled', __( 'Storefront engagement polish', 'moksa-points-for-woocommerce' ), __( 'Master switch for the three surfaces below.', 'moksa-points-for-woocommerce' ) ),
-					self::dep( self::toggle_on( 'moksafopoi_engage_howto_enabled', __( '"How to earn points" guide', 'moksa-points-for-woocommerce' ), __( 'Show the guide under "My points" and provide the [moksafopoi_how_to_earn] shortcode. Its content is assembled automatically from the enabled earning features.', 'moksa-points-for-woocommerce' ) ), 'moksafopoi_engage_enabled' ),
+					self::dep( self::toggle_on( 'moksafopoi_engage_howto_enabled', __( '"How to earn points" guide', 'moksa-points-for-woocommerce' ), __( 'Shows a "How to earn points" guide on "My points", built automatically from the earning features you switched on. To show it on another page, use the shortcode [moksafopoi_how_to_earn].', 'moksa-points-for-woocommerce' ) ), 'moksafopoi_engage_enabled' ),
 					self::dep( self::toggle_on( 'moksafopoi_engage_toast_enabled', __( 'Earned-points toast', 'moksa-points-for-woocommerce' ), __( 'On the order-received page, show the points this order actually booked (read from the ledger; nothing is shown when no points were awarded).', 'moksa-points-for-woocommerce' ) ), 'moksafopoi_engage_enabled' ),
 					self::dep( self::number( 'moksafopoi_share_bonus', __( 'Sharing bonus', 'moksa-points-for-woocommerce' ), __( 'One-off points the first time a member shares on each channel (0 = sharing earns nothing). Sharing cannot be verified from the store, so the bonus is deliberately once per channel for life.', 'moksa-points-for-woocommerce' ), 0, '0', '1' ), 'moksafopoi_engage_enabled' ),
 					self::dep( self::toggle_on( 'moksafopoi_engage_share_enabled', __( 'Shareable achievement card', 'moksa-points-for-woocommerce' ), __( 'Let members share their own points / badges to LINE or Facebook, or copy the link. Uses their referral link when the referral feature is on.', 'moksa-points-for-woocommerce' ) ), 'moksafopoi_engage_enabled' ),
@@ -412,7 +411,7 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'display',
 				'title'  => __( 'Shop listing earning hint', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Below each product card in the shop / category listing, show the estimated points earnable on purchase (applies per-product and per-category settings; products that earn no points are not shown).', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Shows the estimated points earnable on purchase below each product card in the shop and category listings. Per-product and per-category settings are applied; products that earn no points show nothing.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_disp_loop_enabled', __( 'Show earning in the shop listing', 'moksa-points-for-woocommerce' ), __( 'Show "Earn X points on purchase" below the product listing card.', 'moksa-points-for-woocommerce' ) ),
 					self::dep(
@@ -464,7 +463,7 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'display',
 				'title'  => __( 'Cart earning hint', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Show the estimated points earnable from this purchase in the cart totals area (marked as "approx.", not yet including the spend-threshold multiplier).', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Shows in the cart totals how many points this purchase will earn. The figure is marked as "approx." because it does not yet include the spend-threshold multiplier.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_disp_cart_enabled', __( 'Show earning in the cart', 'moksa-points-for-woocommerce' ), __( 'Show "Earn about X points from this purchase" below the cart totals.', 'moksa-points-for-woocommerce' ) ),
 					self::dep(
@@ -516,7 +515,7 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'display',
 				'title'  => __( 'My Account message', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Add a custom message below the "My points" balance card (optional; leave blank to hide). {points} is replaced with the member\'s current balance.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Adds your own message below the "My points" balance card; leave it blank to hide it. {points} is replaced with the member\'s current balance.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::textarea(
 						'moksafopoi_disp_account_msg',
@@ -554,7 +553,7 @@ final class SettingsScreen {
 				),
 			),
 			array(
-				'tab'    => 'earn',
+				'tab'    => 'general',
 				'order'  => 20,
 				'title'  => __( 'Earning rate', 'moksa-points-for-woocommerce' ),
 				'desc'   => __( 'The calculation granularity for earning points on purchase: how many points per unit spent, the rounding method, sale-price exclusion, per-order cap, and whether the earning base includes shipping / tax.', 'moksa-points-for-woocommerce' ),
@@ -627,7 +626,7 @@ final class SettingsScreen {
 				'tab'    => 'redeem',
 				'order'  => 50,
 				'title'  => __( 'Buy a whole product with points only', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Provide a "Redeem the whole product for X points" button on the product page (creates an NT$0 order). Set the points price for each product on the "General" tab of the product editor. Point deduction uses a per-user lock to prevent concurrent double-spending, and points are automatically refunded on failure.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Lets members get a whole product for points alone, using a "Redeem the whole product for X points" button on the product page. This creates an NT$0 order. Set the points price for each product on the "General" tab of the product editor. Point deduction uses a per-user lock to prevent concurrent double-spending, and points are automatically refunded on failure.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_buywithpoints_enabled', __( 'Enable buy with points only', 'moksa-points-for-woocommerce' ), __( 'For products with a points price set, members can redeem the whole item directly with points on the product page (NT$0 order).', 'moksa-points-for-woocommerce' ) ),
 				),
@@ -636,9 +635,9 @@ final class SettingsScreen {
 				'tab'    => 'redeem',
 				'order'  => 60,
 				'title'  => __( 'Points transfer (between members)', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Let members transfer points to other members. Place the shortcode [moksafopoi_transfer] in the My Account area / any page. Point deduction uses a per-user lock to prevent concurrent double-spending, and the amount is conserved.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Lets members send points to other members. Each transfer is booked once even when a member clicks twice, and the points sent always equal the points received. To show the transfer form, place the shortcode [moksafopoi_transfer] on My Account or any page.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
-					self::toggle( 'moksafopoi_transfer_enabled', __( 'Enable points transfer', 'moksa-points-for-woocommerce' ), __( 'Provide the [moksafopoi_transfer] shortcode so members can transfer points to each other.', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_transfer_enabled', __( 'Enable points transfer', 'moksa-points-for-woocommerce' ), __( 'Members can send points to each other. To show the transfer form, use the shortcode [moksafopoi_transfer].', 'moksa-points-for-woocommerce' ) ),
 					self::inline_row(
 						__( 'Points per transfer', 'moksa-points-for-woocommerce' ),
 						/* translators: 1: number box (minimum points), 2: number box (maximum points). */
@@ -653,10 +652,10 @@ final class SettingsScreen {
 				),
 			),
 			array(
-				'tab'    => 'redeem',
-				'order'  => 20,
+				'tab'    => 'general',
+				'order'  => 30,
 				'title'  => __( 'Points redemption rate', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'The calculation granularity for checkout points redemption: how many points redeem 1 unit of currency, minimum / step / cap.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Sets what points are worth at checkout: how many points redeem 1 unit of currency, plus the minimum, step and cap for each redemption.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::inline_row(
 						__( 'Redemption rate', 'moksa-points-for-woocommerce' ),
@@ -703,10 +702,10 @@ final class SettingsScreen {
 				'tab'    => 'redeem',
 				'order'  => 30,
 				'title'  => __( 'Redemption condition restrictions', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Restrict which products / which members can pay with points, and whether it is mutually exclusive with coupons. Leave empty = no limit.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Limits which products and which members can pay with points, and whether points can be combined with coupons. Leave a field empty for no limit.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
-					self::term_select( 'moksafopoi_redeem_only_cats', __( 'Limit redeemable categories', 'moksa-points-for-woocommerce' ), __( 'Only amounts from these product categories (including subcategories) can be paid with points; multiple selection allowed (leave empty = all products eligible).', 'moksa-points-for-woocommerce' ), 'product_cat', '' ),
-					self::text( 'moksafopoi_redeem_min_tier', __( 'Minimum membership tier for redemption', 'moksa-points-for-woocommerce' ), __( 'Only members at this tier (and above) can pay with points; enter the membership tier code (e.g. gold). This restriction is automatically ignored when no member plugin is installed.', 'moksa-points-for-woocommerce' ), '' ),
+					self::term_select( 'moksafopoi_redeem_only_cats', __( 'Limit redeemable categories', 'moksa-points-for-woocommerce' ), __( 'Only amounts from these product categories (including subcategories) can be paid with points. Multiple selection allowed; leave empty to make all products eligible.', 'moksa-points-for-woocommerce' ), 'product_cat', '' ),
+					self::text( 'moksafopoi_redeem_min_tier', __( 'Minimum membership tier for redemption', 'moksa-points-for-woocommerce' ), __( 'Only members at this tier and above can pay with points. Enter the membership tier code, for example gold. This restriction is automatically ignored when no member plugin is installed.', 'moksa-points-for-woocommerce' ), '' ),
 					self::toggle( 'moksafopoi_redeem_block_with_coupon', __( 'Disable points redemption when a coupon is present', 'moksa-points-for-woocommerce' ), __( 'When a coupon is already applied to the cart, points redemption is not allowed (coupon or points, not both).', 'moksa-points-for-woocommerce' ) ),
 				),
 			),
@@ -739,9 +738,9 @@ final class SettingsScreen {
 				'tab'    => 'earn',
 				'order'  => 70,
 				'title'  => __( 'Check-in / birthday earning (repeatable trigger)', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Daily check-in and birthday gift. Place the check-in shortcode [moksafopoi_checkin] on the member page, limited to once per day; the birthday gift is once per year (birthdays from a user meta key you name, or from a member plugin). Requires the "Earning triggers" module to be enabled.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Points for a daily check-in (once a day) and a birthday gift (once a year). Birthdays come from the member plugin or from the birthday field below. To show the check-in button, place the shortcode [moksafopoi_checkin] on a member page.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
-					self::number( 'moksafopoi_checkin_bonus', __( 'Daily check-in points', 'moksa-points-for-woocommerce' ), __( 'Points a member can earn for daily check-in (0 = off; shortcode [moksafopoi_checkin]).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
+					self::number( 'moksafopoi_checkin_bonus', __( 'Daily check-in points', 'moksa-points-for-woocommerce' ), __( 'Points a member earns for each daily check-in (0 = off).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
 					self::number( 'moksafopoi_birthday_bonus', __( 'Birthday gift points', 'moksa-points-for-woocommerce' ), __( 'Points automatically given on a member\'s birthday, once per year (0 = off). Birthdays come from the user meta key below, or from a member plugin when the key is empty.', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
 					self::text( \Moksafopoi\Support\BirthdayIndex::OPTION_KEY, __( 'Birthday user meta key', 'moksa-points-for-woocommerce' ), __( 'The user meta key that holds each member\'s birthday, for example one filled by a checkout field or a previous points plugin. Leave empty to use a member plugin. After changing it, the birthday list is rebuilt in the background.', 'moksa-points-for-woocommerce' ), '', 'birthday' ),
 					self::select(
@@ -831,9 +830,9 @@ final class SettingsScreen {
 				'tab'    => 'earn',
 				'order'  => 80,
 				'title'  => __( 'Refer a friend to earn points', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Members refer friends via a dedicated link ?mfp_ref=; after a friend registers and completes their first purchase, both sides each earn points (once per friend, with a configurable per-period cap). Shortcode [moksafopoi_referral]. Requires the "Referral points" module to be enabled.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Members share a personal link; when a friend signs up and completes a first purchase, both earn points (once per friend, with a cap you can set per period). To show the member\'s link, use the shortcode [moksafopoi_referral].', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
-					self::toggle( 'moksafopoi_referral_enabled', __( 'Refer a friend to earn points', 'moksa-points-for-woocommerce' ), __( 'Members refer friends with a personal link; both sides earn points after the friend completes their first purchase. Shortcode [moksafopoi_referral].', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_referral_enabled', __( 'Refer a friend to earn points', 'moksa-points-for-woocommerce' ), __( 'Members refer friends with a personal link; both earn points after the friend completes a first purchase. To show the link, use the shortcode [moksafopoi_referral].', 'moksa-points-for-woocommerce' ) ),
 					self::dep( self::number( 'moksafopoi_referral_reward', __( 'Referrer reward points', 'moksa-points-for-woocommerce' ), __( 'Points the referrer can earn when the friend completes their first purchase (0 = none).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ), 'moksafopoi_referral_enabled' ),
 					self::dep( self::number( 'moksafopoi_referral_friend_reward', __( 'Referred friend reward points', 'moksa-points-for-woocommerce' ), __( 'Extra points the referred friend can earn when completing their first purchase (0 = none).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ), 'moksafopoi_referral_enabled' ),
 					self::dep( self::number( 'moksafopoi_referral_min_order', __( 'Qualifying order threshold (NT$)', 'moksa-points-for-woocommerce' ), __( 'The friend\'s order product subtotal must reach this amount to count as a qualifying referral (0 = no limit).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ), 'moksafopoi_referral_enabled' ),
@@ -877,7 +876,7 @@ final class SettingsScreen {
 				'tab'    => 'redeem',
 				'order'  => 40,
 				'title'  => __( 'Store credit economy (purchase cashback / redemption)', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Cashback of spending into store credit, and the ratio cap for using store credit at checkout. Requires the "Cashback" / "Wallet checkout redemption" module to be enabled.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Sets how much store credit customers get back on purchases, and how much of a cart store credit can pay for. Requires the "Cashback" / "Wallet checkout redemption" module to be enabled.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::inline_row(
 						__( 'Cashback', 'moksa-points-for-woocommerce' ),
@@ -907,7 +906,7 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'advanced',
 				'title'  => __( 'Multi-currency rates', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Only needed when your store sells in more than one currency (WPML / Aelia / FOX / WOOCS). Order totals arrive in the CUSTOMER\'s currency, so a rate calibrated for your base currency would award wildly different amounts for the same real spend. Leave a row blank to convert the base rate with your currency plugin\'s own exchange rate.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Sets separate earning and redemption rates for each currency, needed only when your store sells in more than one currency (WPML / Aelia / FOX / WOOCS). Order totals arrive in the customer\'s currency, so a rate calibrated for your base currency would award wildly different amounts for the same real spend. Leave a row blank to convert the base rate with your currency plugin\'s own exchange rate.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::currency_map( 'moksafopoi_currency_rates', __( 'Per-currency rates', 'moksa-points-for-woocommerce' ), __( 'Points earned per 1 unit, and points needed to redeem 1 unit, for each currency you sell in.', 'moksa-points-for-woocommerce' ) ),
 				),
@@ -935,7 +934,7 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'advanced',
 				'title'  => __( 'LINE notifications', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Push points messages over the LINE Messaging API (LINE Notify was shut down in 2025 and is not used). Members link their LINE account in the membership plugin; anyone who has not linked is simply skipped. Messages are queued, so LINE can never slow down checkout.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Sends members a LINE message when they earn or redeem points, or when points are about to expire, through the LINE Messaging API. LINE Notify was shut down in 2025 and is not used. Members link their LINE account in the membership plugin; anyone who has not linked is simply skipped. Messages are queued, so LINE can never slow down checkout.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_linenotify_enabled', __( 'LINE notifications', 'moksa-points-for-woocommerce' ), __( 'Enable the LINE sender. Nothing is sent until a channel access token and at least one event are set.', 'moksa-points-for-woocommerce' ) ),
 					self::dep( self::secret( 'moksafopoi_line_token', __( 'Channel access token', 'moksa-points-for-woocommerce' ), __( 'The long-lived channel access token of your LINE Messaging API channel.', 'moksa-points-for-woocommerce' ) ), 'moksafopoi_linenotify_enabled' ),
@@ -948,7 +947,7 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'advanced',
 				'title'  => __( 'Outbound webhooks', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Push points events to an ESP, CRM or automation platform (Klaviyo, Brevo, n8n, Zapier, a LINE bot...). Deliveries are queued, so a slow endpoint never delays checkout, and each one is signed so the receiver can verify it. Internal / loopback addresses are refused.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Sends points events to your email marketing, CRM or automation platform, such as Klaviyo, Brevo, n8n, Zapier or a LINE bot. Deliveries are queued, so a slow endpoint never delays checkout, and each one is signed so the receiver can verify it. Internal / loopback addresses are refused.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_webhooks_enabled', __( 'Outbound webhooks', 'moksa-points-for-woocommerce' ), __( 'Enable the webhook sender. Nothing is sent until an endpoint URL and at least one event are set below.', 'moksa-points-for-woocommerce' ) ),
 					self::dep( self::text( 'moksafopoi_webhook_url', __( 'Endpoint URL', 'moksa-points-for-woocommerce' ), __( 'The https:// URL each event is POSTed to as JSON.', 'moksa-points-for-woocommerce' ), '', 'https://hooks.example.com/moksa-points' ), 'moksafopoi_webhooks_enabled' ),
@@ -963,11 +962,11 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'advanced',
 				'title'  => __( 'AI and external access (MCP)', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Open points features to AI tools. Ability registration is on by default and every ability is capability-checked, so an assistant can never do more than you could by hand. The external MCP server is off until you switch it on.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Opens points features to AI assistants, headless storefronts and store systems. Ability registration is off until you switch it on, and every ability is capability-checked, so an assistant can never do more than you could by hand. The external MCP server is off until you switch it on.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_restapi_enabled', __( 'Customer REST API', 'moksa-points-for-woocommerce' ), __( 'Read-only endpoints for a headless storefront or app: points/v1/me and points/v1/me/history. They always serve the logged-in customer only — there is no user_id parameter, so one member can never read another.', 'moksa-points-for-woocommerce' ) ),
-					self::toggle( 'moksafopoi_storeapi_enabled', __( 'Store system API (ERP / POS)', 'moksa-points-for-woocommerce' ), __( 'Server-to-server endpoints: read any member\'s balance (points/v1/users/{id}, and a moksa_points field in the WooCommerce customer API) and add or deduct points with POST points/v1/users/{id}/adjust. Every call needs a reference (case-sensitive), and the same reference is never booked twice; a deduction larger than the balance is refused. Requires a shop manager account with an Application Password, or better a user with the "Points API (store system)" role, which can do nothing else; a WooCommerce API key can read the moksa_points field only. Off by default.', 'moksa-points-for-woocommerce' ) ),
-					self::dep( self::text( 'moksafopoi_store_api_ips', __( 'Store system API: allowed addresses', 'moksa-points-for-woocommerce' ), __( 'Optional. IP addresses (comma separated) the store system calls from; any other address is refused. Leave empty to allow any address. Behind a proxy or CDN the address seen here may be the proxy\'s.', 'moksa-points-for-woocommerce' ), '', '203.0.113.10' ), 'moksafopoi_storeapi_enabled' ),
+					self::toggle( 'moksafopoi_storeapi_enabled', __( 'Store system API (ERP / POS)', 'moksa-points-for-woocommerce' ), __( 'Lets your ERP or POS read any member\'s balance and add or deduct points, server to server. Off by default. Reading: points/v1/users/{id}, and a moksa_points field in the WooCommerce customer API; adding or deducting: POST points/v1/users/{id}/adjust. Every call needs a reference (case-sensitive), and the same reference is never booked twice; a deduction larger than the balance is refused. Requires a shop manager account with an Application Password, or better a user with the "Points API (store system)" role, which can do nothing else; a WooCommerce API key can read the moksa_points field only.', 'moksa-points-for-woocommerce' ) ),
+					self::dep( self::text( 'moksafopoi_store_api_ips', __( 'Store system API: allowed addresses', 'moksa-points-for-woocommerce' ), __( 'Accept store system calls only from these IP addresses (comma separated); any other address is refused. Optional: leave empty to allow any address. Behind a proxy or CDN the address seen here may be the proxy\'s.', 'moksa-points-for-woocommerce' ), '', '203.0.113.10' ), 'moksafopoi_storeapi_enabled' ),
 					self::toggle( 'moksafopoi_abilities_enabled', __( 'Points AI abilities (Abilities)', 'moksa-points-for-woocommerce' ), __( 'Register points features as WordPress AI abilities (Abilities) for use by AI assistants.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_mcp_enabled', __( 'MCP module', 'moksa-points-for-woocommerce' ), __( 'Load the MCP server module (still requires the "External MCP server" toggle below to actually open access).', 'moksa-points-for-woocommerce' ) ),
 					self::dep( self::toggle( 'moksafopoi_mcp_server_enabled', __( 'External MCP server', 'moksa-points-for-woocommerce' ), __( 'Open points abilities to external AI tools (MCP). Read-only tools only, unless you tick changes below. Off by default.', 'moksa-points-for-woocommerce' ) ), 'moksafopoi_mcp_enabled' ),
@@ -1252,6 +1251,7 @@ final class SettingsScreen {
 		if ( 'tools' === $page ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-moksa-screen="' . esc_attr( self::KIT_ID ) . '" data-moksa-page="tools">';
 			self::render_shell_open( $spec );
+			self::render_tab_row( 'tools', array(), '' );
 			self::render_tools_pane();
 			echo '</div></form>';
 			self::render_actions_form();
@@ -1285,14 +1285,7 @@ final class SettingsScreen {
 
 		// Pill tabs: with JavaScript only the active [data-pane] shows; without it every pane shows. All
 		// panes stay in one form, and handle() saves only this page's fields (moksafopoi_scope).
-		if ( count( $tabs ) > 1 ) {
-			echo '<div class="mowp-tabs nav-tab-wrapper">';
-			foreach ( $tabs as $slug => $label ) {
-				echo '<a href="#" class="nav-tab' . ( $active === $slug ? ' nav-tab-active' : '' ) . '" data-tab="' . esc_attr( $slug ) . '">'
-					. esc_html( $label ) . '</a>';
-			}
-			echo '</div>';
-		}
+		self::render_tab_row( $page, $tabs, $active );
 
 		foreach ( $tabs as $slug => $label ) {
 			echo '<div class="mowp-pane' . ( $active === $slug ? '' : ' is-inactive' ) . '" data-pane="' . esc_attr( $slug ) . '">';
@@ -1323,6 +1316,34 @@ final class SettingsScreen {
 			. ' data-moksa-toc="' . esc_attr__( 'On this page', 'moksa-points-for-woocommerce' ) . '">';
 		echo '<div class="mowp-intro"><h1>' . esc_html( (string) $spec['label'] ) . '</h1>'
 			. '<p>' . esc_html( (string) $spec['desc'] ) . '</p></div>';
+	}
+
+	/**
+	 * One row of tabs for all settings pages. Tabs of the page being shown switch panes in place; tabs
+	 * of the other settings pages are links that open that page on that tab.
+	 *
+	 * @param string               $page   Page key being shown.
+	 * @param array<string,string> $panes  Tabs rendered on this page (slug => label).
+	 * @param string               $active Tab shown first.
+	 */
+	private static function render_tab_row( string $page, array $panes, string $active ): void {
+		$owner = array();
+		foreach ( self::pages() as $key => $spec ) {
+			foreach ( (array) $spec['tabs'] as $tab ) {
+				$owner[ (string) $tab ] = (string) $key;
+			}
+		}
+		echo '<div class="mowp-tabs nav-tab-wrapper moksafopoi-tabrow">';
+		foreach ( self::tabs() as $slug => $label ) {
+			$on_page = $owner[ $slug ] ?? 'main';
+			if ( $on_page === $page && isset( $panes[ $slug ] ) ) {
+				echo '<a href="#" class="nav-tab' . ( $active === $slug ? ' nav-tab-active' : '' ) . '" data-tab="' . esc_attr( $slug ) . '">' . esc_html( $label ) . '</a>';
+				continue;
+			}
+			$current = $on_page === $page;
+			echo '<a class="moksafopoi-tablink' . ( $current ? ' is-current' : '' ) . '" href="' . esc_url( self::page_url( $on_page ) . '#' . $slug ) . '"' . ( $current ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
+		}
+		echo '</div>';
 	}
 
 	/**
@@ -1570,12 +1591,14 @@ final class SettingsScreen {
 	}
 
 	/**
-	 * A description: short ones whole; a long one shows its first sentence and folds the rest into
-	 * "Read more", so the card stays scannable. The text is escaped here.
+	 * A description: short ones whole; a long one, or one that names a shortcode after its first
+	 * sentence, shows the first sentence and folds the rest into "Read more", so the card stays
+	 * scannable and the plain wording comes first. The text is escaped here.
 	 */
 	private static function desc_html( string $text, string $class = '' ): string {
 		$open = '<p' . ( '' !== $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . '>';
-		if ( mb_strlen( $text ) <= 140 || 1 !== preg_match( '/^(.{20,}?[.。!?！？])\s*(\S.*)$/su', $text, $m ) ) {
+		$min = false !== strpos( $text, '[moksafopoi_' ) ? 4 : 20;
+		if ( 1 !== preg_match( '/^(.{' . $min . ',}?[.。!?！？])\s*(\S.*)$/su', $text, $m ) || ( mb_strlen( $text ) <= 140 && false === strpos( $m[2], '[moksafopoi_' ) ) ) {
 			return $open . esc_html( $text ) . '</p>';
 		}
 		return $open . esc_html( $m[1] ) . '</p>'
@@ -3905,12 +3928,18 @@ final class SettingsScreen {
 			. '.mowp-shell .mowp-row textarea{width:100%;max-width:640px;min-height:72px}'
 			. '.mowp-shell .mowp-row input[type=text],.mowp-shell .mowp-row input[type=password]{width:100%;max-width:420px}'
 			. '.mowp-shell .mowp-row select{max-width:100%}'
+			. '.mowp-shell .moksafopoi-tabrow .moksafopoi-tablink{display:inline-block;margin:0;padding:7px 15px;border:1px solid var(--moksa-border,#e2e8f0);border-radius:999px;background:#fff;color:#475569;font-size:13px;font-weight:500;line-height:1.4;text-decoration:none}'
+			. '.mowp-shell .moksafopoi-tabrow .moksafopoi-tablink:hover{background:#f8fafc;color:#1d2327}'
+			. '.mowp-shell .moksafopoi-tabrow .moksafopoi-tablink.is-current{background:var(--moksa-admin,#2271b1);border-color:var(--moksa-admin,#2271b1);color:#fff}'
+			. '.no-js .mowp-shell .moksafopoi-tabrow{display:flex}'
 		);
 		wp_register_script( 'moksafopoi-settings-ui', false, array( 'wp-api-fetch' ), MOKSAFOPOI_VERSION, true );
 		wp_enqueue_script( 'moksafopoi-settings-ui' );
 		// Fold the cards the screen marked before the shared script reads (and remembers) their state.
 		wp_add_inline_script( 'moksafopoi-settings-ui', 'document.querySelectorAll(".mowp-section-card[data-moksafopoi-fold]").forEach(function(c){c.classList.add("is-collapsed");});', 'before' );
 		wp_add_inline_script( 'moksafopoi-settings-ui', SettingsUi::js() );
+		// A tab named in the address (from a tab of another settings page) opens on arrival.
+		wp_add_inline_script( 'moksafopoi-settings-ui', 'document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){var h=(location.hash||"").slice(1);if(!/^[a-z]+$/.test(h)){return;}var t=document.querySelector(".mowp-tabs [data-tab=\\""+h+"\\"]");if(t){t.click();}},0);});' );
 
 		// WooCommerce enhanced (select2) — powers the 限定可折抵分類 picker. WC auto-inits any
 		// .wc-enhanced-select in the DOM on ready, so no custom init is needed.

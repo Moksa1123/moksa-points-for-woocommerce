@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Moksafopoi\Modules\Campaign;
 
+use Moksafopoi\Support\AdminShell;
 use Moksafopoi\Support\Input;
 use Moksafopoi\Support\RedirectNotice;
 
@@ -33,11 +34,12 @@ final class Screen {
 		echo '<div class="wrap"><div class="mowp-shell" data-ns="moksa-points-for-woocommerce">';
 		echo '<div class="mowp-intro">';
 		echo '<h1>' . esc_html__( 'Marketing campaigns', 'moksa-points-for-woocommerce' ) . '</h1>';
+		echo '<p>' . esc_html__( 'If multiple campaigns are running at the same time, the system uses the one that ends earliest as the active public campaign. The points multiplier compounds into earning (up to 10×); the commission multiplier and member discount are read and applied by other plugins (affiliate / member).', 'moksa-points-for-woocommerce' ) . '</p>';
 
 		if ( 'edit' === $view ) {
-			echo '<p><a href="' . esc_url( Module::page_url() ) . '" class="button">' . esc_html__( 'Back to list', 'moksa-points-for-woocommerce' ) . '</a></p>';
+			echo '<a href="' . esc_url( Module::page_url() ) . '" class="button">' . esc_html__( 'Back to list', 'moksa-points-for-woocommerce' ) . '</a>';
 		} else {
-			echo '<p><a href="' . esc_url( add_query_arg( 'view', 'edit', Module::page_url() ) ) . '" class="button button-primary">' . esc_html__( 'Add campaign', 'moksa-points-for-woocommerce' ) . '</a></p>';
+			echo '<a href="' . esc_url( add_query_arg( 'view', 'edit', Module::page_url() ) ) . '" class="button button-primary">' . esc_html__( 'Add campaign', 'moksa-points-for-woocommerce' ) . '</a>';
 		}
 		echo '</div>';
 
@@ -76,6 +78,7 @@ final class Screen {
 		$active    = Campaigns::active();
 		$active_id = null !== $active ? $active['id'] : '';
 
+		echo '<div class="mowp-panel mowp-panel--wide"><div class="mowp-panel__head">' . esc_html__( 'Campaigns', 'moksa-points-for-woocommerce' ) . '</div><div class="mowp-panel__body moksafopoi-flush">';
 		echo '<table class="wp-list-table widefat fixed striped">';
 		echo '<thead><tr>';
 		echo '<th>' . esc_html__( 'Name', 'moksa-points-for-woocommerce' ) . '</th>';
@@ -138,10 +141,7 @@ final class Screen {
 		}
 
 		echo '</tbody></table>';
-
-		echo '<p class="description" style="margin-top:12px">'
-			. esc_html__( 'If multiple campaigns are running at the same time, the system uses the one that ends earliest as the active public campaign. The points multiplier compounds into earning (up to 10×); the commission multiplier and member discount are read and applied by other plugins (affiliate / member).', 'moksa-points-for-woocommerce' )
-			. '</p>';
+		echo '</div></div>';
 	}
 
 	private static function render_form(): void {
@@ -202,13 +202,13 @@ final class Screen {
 		// Commission multiplier.
 		echo '<tr><th scope="row"><label for="moksafopoi-campaign-commission">' . esc_html__( 'Commission multiplier', 'moksa-points-for-woocommerce' ) . '</label></th><td>';
 		echo '<input name="commission_mult" id="moksafopoi-campaign-commission" type="number" min="1" max="' . esc_attr( (string) Campaigns::MAX_MULTIPLIER ) . '" step="0.1" class="small-text" value="' . esc_attr( self::fmt_mult( $commission ) ) . '">';
-		echo '<p class="description">' . esc_html__( 'The commission multiplier read by the affiliate plugin (moforaffiliate) (1 = no boost, max 10).', 'moksa-points-for-woocommerce' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'The commission multiplier read by a compatible affiliate plugin (1 = no boost, max 10).', 'moksa-points-for-woocommerce' ) . '</p>';
 		echo '</td></tr>';
 
 		// Member discount.
 		echo '<tr><th scope="row"><label for="moksafopoi-campaign-discount">' . esc_html__( 'Member discount %', 'moksa-points-for-woocommerce' ) . '</label></th><td>';
 		echo '<input name="member_discount_pct" id="moksafopoi-campaign-discount" type="number" min="0" max="' . esc_attr( (string) Campaigns::MAX_DISCOUNT_PCT ) . '" step="1" class="small-text" value="' . esc_attr( self::fmt_mult( $discount ) ) . '">';
-		echo '<p class="description">' . esc_html__( 'The extra campaign discount percentage read by the member plugin (moformember) (0–90).', 'moksa-points-for-woocommerce' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'The extra campaign discount percentage read by a compatible membership plugin (0–90).', 'moksa-points-for-woocommerce' ) . '</p>';
 		echo '</td></tr>';
 
 		// Enabled.
@@ -253,7 +253,7 @@ final class Screen {
 		$weekly = ( 'weekly' === $recurrence ) ? $days : array();
 		echo '<tr class="moksafopoi-rec-weekly"><th scope="row">' . esc_html__( 'Repeat on these weekdays', 'moksa-points-for-woocommerce' ) . '</th><td>';
 		for ( $index = 0; $index < 7; $index++ ) {
-			echo '<label style="margin-right:12px"><input type="checkbox" name="days_weekly[]" value="' . esc_attr( (string) $index ) . '"'
+			echo '<label class="moksafopoi-weekday"><input type="checkbox" name="days_weekly[]" value="' . esc_attr( (string) $index ) . '"'
 				. checked( true, in_array( (string) $index, $weekly, true ), false ) . '> '
 				. esc_html( self::weekday_name( $index ) ) . '</label>';
 		}
@@ -487,21 +487,21 @@ final class Screen {
 	}
 
 	/**
-	 * Enqueue the badge styles on the campaigns page only (admin_enqueue_scripts — the 'common'
+	 * Enqueue the shared Moksa admin look and the badge styles on the campaigns page only (admin_enqueue_scripts — the 'common'
 	 * stylesheet is already printed by the time the page callback renders).
 	 */
 	public static function enqueue_admin(): void {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || false === strpos( (string) $screen->id, Module::PAGE ) ) {
+		$shown = AdminShell::enqueue_on(
+			Module::PAGE,
+			'.mowp-shell .moksafopoi-badge{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11px;line-height:18px}'
+			. '.mowp-shell .moksafopoi-badge.live{background:#fef7e0;color:#b06000}'
+			. '.mowp-shell .moksafopoi-badge.on{background:#e6f4ea;color:#137333}'
+			. '.mowp-shell .moksafopoi-badge.off{background:#f1f1f1;color:#777}'
+			. '.mowp-shell .moksafopoi-weekday{margin-right:12px}'
+		);
+		if ( ! $shown ) {
 			return;
 		}
-		wp_add_inline_style(
-			'common',
-			'.moksafopoi-badge{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11px;line-height:18px}'
-			. '.moksafopoi-badge.live{background:#fef7e0;color:#b06000}'
-			. '.moksafopoi-badge.on{background:#e6f4ea;color:#137333}'
-			. '.moksafopoi-badge.off{background:#f1f1f1;color:#777}'
-		);
 
 		// Show only the schedule rows belonging to the selected repeat mode. Vanilla JS attached to
 		// a core handle so no <script> is echoed.

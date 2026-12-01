@@ -35,6 +35,7 @@ final class Dashboard {
 		echo '<div class="mowp-intro"><h1>' . esc_html__( 'Moksa Points management', 'moksa-points-for-woocommerce' ) . '</h1>';
 		echo '<p>' . esc_html__( 'A central place to view the points circulation overview, manage the redemption catalog, and adjust settings.', 'moksa-points-for-woocommerce' ) . '</p></div>';
 
+		Recommended::render();
 		self::render_walkthrough();
 
 		// Stat tiles. The points-bearing tile titles carry the (customisable) unit so a rebranded
@@ -71,16 +72,20 @@ final class Dashboard {
 			__( 'Points settings', 'moksa-points-for-woocommerce' ),
 			__( 'Enable / disable each points feature module.', 'moksa-points-for-woocommerce' )
 		);
-		self::link_card(
-			admin_url( 'admin.php?page=moksafopoi-rewards' ),
-			__( 'Redemption catalog', 'moksa-points-for-woocommerce' ),
-			__( 'Manage items redeemable with points (template, cost, stock, availability).', 'moksa-points-for-woocommerce' )
-		);
-		self::link_card(
-			admin_url( 'admin.php?page=moksafopoi-campaigns' ),
-			__( 'Marketing campaigns', 'moksa-points-for-woocommerce' ),
-			__( 'A platform-wide campaign hub: limited-time double points, commission multipliers, member discounts.', 'moksa-points-for-woocommerce' )
-		);
+		if ( 'yes' === get_option( 'moksafopoi_rewardadmin_enabled', 'no' ) ) {
+			self::link_card(
+				admin_url( 'admin.php?page=moksafopoi-rewards' ),
+				__( 'Redemption catalog', 'moksa-points-for-woocommerce' ),
+				__( 'Manage items redeemable with points (template, cost, stock, availability).', 'moksa-points-for-woocommerce' )
+			);
+		}
+		if ( 'yes' === get_option( 'moksafopoi_campaign_enabled', 'no' ) ) {
+			self::link_card(
+				admin_url( 'admin.php?page=moksafopoi-campaigns' ),
+				__( 'Marketing campaigns', 'moksa-points-for-woocommerce' ),
+				__( 'A platform-wide campaign hub: limited-time double points, commission multipliers, member discounts.', 'moksa-points-for-woocommerce' )
+			);
+		}
 		echo '</div>';
 
 		echo '</div></div>';
@@ -104,7 +109,7 @@ final class Dashboard {
 		}
 
 		$settings_url = admin_url( 'admin.php?page=moksafopoi-settings' );
-		$rewards_url  = admin_url( 'admin.php?page=moksafopoi-rewards' );
+		$rewards_url  = 'yes' === get_option( 'moksafopoi_rewardadmin_enabled', 'no' ) ? admin_url( 'admin.php?page=moksafopoi-rewards' ) : $settings_url;
 
 		$step1 = null !== get_option( 'moksafopoi_points_per_currency', null );
 		$step2 = false;
