@@ -682,12 +682,21 @@ final class SettingsScreen {
 						__( 'The share of the redeemable subtotal points can offset (default 100), and the most per order (0 = no limit).', 'moksa-points-for-woocommerce' ),
 						'moksafopoi_checkoutredeem_enabled'
 					),
+					self::inline_row(
+						__( 'Minimum order', 'moksa-points-for-woocommerce' ),
+						/* translators: %1$s: number box (product subtotal needed before points can be used). */
+						__( 'Points can be used once products reach NT$%1$s', 'moksa-points-for-woocommerce' ),
+						array( 'moksafopoi_redeem_min_order' ),
+						__( 'Product subtotal including tax, before coupons; shipping is not counted (0 = no minimum).', 'moksa-points-for-woocommerce' ),
+						'moksafopoi_checkoutredeem_enabled'
+					),
 					self::number( 'moksafopoi_redeem_rate', __( 'Points per NT$1 redeemed', 'moksa-points-for-woocommerce' ), __( 'How many points are needed to redeem 1 unit of currency (default 100 points = NT$1).', 'moksa-points-for-woocommerce' ), 100, '1', '1' ),
 					self::text( 'moksafopoi_redeem_fee_label', __( 'Name of the points discount line', 'moksa-points-for-woocommerce' ), __( 'Shown on the cart, order and invoice. Leave empty for the default ("Points redemption", translated). Set a fixed name if reports or an ERP match on it; {points} is replaced by the number of points used.', 'moksa-points-for-woocommerce' ), '', __( 'Points redemption', 'moksa-points-for-woocommerce' ) ),
 					self::number( 'moksafopoi_redeem_min_points', __( 'Minimum redeemable points', 'moksa-points-for-woocommerce' ), __( 'Below this number of points, redemption cannot be used (default 100).', 'moksa-points-for-woocommerce' ), 100, '0', '1' ),
 					self::number( 'moksafopoi_redeem_step', __( 'Redemption increment (points)', 'moksa-points-for-woocommerce' ), __( 'How many points each redemption applies per unit (default 100).', 'moksa-points-for-woocommerce' ), 100, '1', '1' ),
 					self::number( 'moksafopoi_redeem_max_percent', __( 'Maximum cart discount %', 'moksa-points-for-woocommerce' ), __( 'Maximum percentage of the redeemable subtotal that points can offset (default 100).', 'moksa-points-for-woocommerce' ), 100, '0', '1' ),
 					self::number( 'moksafopoi_redeem_max_fixed', __( 'Per-order redemption cap (NT$)', 'moksa-points-for-woocommerce' ), __( 'Maximum amount that points can offset per order (0 = no limit).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
+					self::number( 'moksafopoi_redeem_min_order', __( 'Minimum order to redeem (NT$)', 'moksa-points-for-woocommerce' ), __( 'Product subtotal including tax, before coupons, that the cart must reach before points can be used (0 = no minimum).', 'moksa-points-for-woocommerce' ), 0, '0', '1' ),
 				),
 			),
 			array(

@@ -125,6 +125,34 @@ final class Module extends AbstractModule {
 		return max( 0.0, (float) get_option( 'moksafopoi_redeem_max_fixed', 0 ) );
 	}
 
+	/** Product subtotal the cart must reach before points can be used (0 = no minimum). */
+	public static function min_order(): float {
+		return max( 0.0, (float) get_option( 'moksafopoi_redeem_min_order', 0 ) );
+	}
+
+	/** Product subtotal including tax, before coupons and before points; shipping and fees excluded. */
+	public static function order_subtotal(): float {
+		if ( ! WC()->cart ) {
+			return 0.0;
+		}
+		return max( 0.0, (float) WC()->cart->get_subtotal() + (float) WC()->cart->get_subtotal_tax() );
+	}
+
+	/**
+	 * Whether the cart is still under the minimum order for redemption. The minimum is set in the
+	 * shop's base currency; a cart in another currency is converted before comparing.
+	 */
+	public static function below_min_order(): bool {
+		$min = self::min_order();
+		return $min > 0 && \Moksafopoi\Support\Rates::to_base( self::order_subtotal() ) + 0.000001 < $min;
+	}
+
+	/** The minimum order in the currency the cart is shown in. */
+	public static function min_order_display(): float {
+		$rate = \Moksafopoi\Support\Rates::to_base( 1.0 );
+		return $rate > 0 ? self::min_order() / $rate : self::min_order();
+	}
+
 	/* ------------------------------------------------------------------ math */
 
 	/**
@@ -138,7 +166,7 @@ final class Module extends AbstractModule {
 		// Redemption gates: block while a coupon is applied (option), and require a minimum member tier
 		// (option, only enforced when moformember is present). A failed gate makes NOTHING eligible, so
 		// the discount clamps to 0 — self-correcting even if points were chosen earlier in the session.
-		if ( ! self::redemption_allowed( get_current_user_id() ) ) {
+		if ( ! self::redemption_allowed( get_current_user_id() ) || self::below_min_order() ) {
 			return 0.0;
 		}
 
@@ -342,6 +370,18 @@ final class Module extends AbstractModule {
 				esc_html( number_format( $rate ) )
 			)
 			. '</p>';
+		if ( $chosen <= 0 && self::below_min_order() ) {
+			echo '<p class="moksafopoi-redeem-min-order">'
+				. sprintf(
+					/* translators: 1: minimum product subtotal, 2: current product subtotal; both formatted as currency. */
+					esc_html__( 'Points can be used once your products reach %1$s (now %2$s).', 'moksa-points-for-woocommerce' ),
+					wp_kses_post( wc_price( self::min_order_display() ) ),
+					wp_kses_post( wc_price( self::order_subtotal() ) )
+				)
+				. '</p></div>';
+			return;
+		}
+
 		echo '<p class="moksafopoi-redeem-max">'
 			. sprintf(
 				/* translators: %s: max discount amount, formatted as currency. */

@@ -7378,3 +7378,119 @@ msgstr "設定沒有儲存：下列變更不被接受，所有設定都沒有變
 msgid ""
 "The current value is not one of the allowed values; please choose again."
 msgstr "目前的值不在允許的範圍內，請重新選擇。"
+
+msgid "A percentage discount method is used there; set this by hand."
+msgstr "原外掛用的是百分比折抵方式，請手動設定。"
+
+msgid "Already the same."
+msgstr "已經相同。"
+
+msgid "Copy settings from the previous plugin"
+msgstr "帶入原外掛的設定"
+
+msgid "Copy the ticked settings"
+msgstr "帶入勾選的設定"
+
+msgid "Could not tell whether this is switched on there; set it by hand."
+msgstr "無法判斷原外掛是否開啟這項，請手動設定。"
+
+msgid "Current value here"
+msgstr "目前的值"
+
+msgid "Earning on purchases is turned off there."
+msgstr "原外掛關閉了消費賺點。"
+
+msgid "Expiry is turned off there."
+msgstr "原外掛關閉了點數到期。"
+
+msgid "Minimum order"
+msgstr "最低消費"
+
+msgid "Minimum order to redeem (NT$)"
+msgstr "折抵最低消費（NT$）"
+
+msgid "No earning rate for the store currency."
+msgstr "原外掛沒有這個商店幣別的賺點比例。"
+
+msgid "No redemption rate for the store currency."
+msgstr "原外掛沒有這個商店幣別的折抵比例。"
+
+msgid ""
+"No settings from the previous plugin were found on this site, so there is "
+"nothing to copy."
+msgstr "這個網站上找不到原外掛的設定，沒有可以帶入的項目。"
+
+msgid "Not set there."
+msgstr "原外掛沒有設定。"
+
+msgid "Nothing was copied: no ticked setting had a value to copy."
+msgstr "沒有帶入任何設定：勾選的項目都沒有可帶入的值。"
+
+msgid "Points can be used once products reach NT$%1$s"
+msgstr "商品滿 NT$%1$s 才能使用點數"
+
+msgid "Points can be used once your products reach %1$s (now %2$s)."
+msgstr "商品滿 %1$s 才能使用點數（目前 %2$s）。"
+
+msgid "Points per currency unit"
+msgstr "每 1 元得幾點"
+
+msgid "Points per currency unit redeemed"
+msgstr "折抵 1 元需要幾點"
+
+msgid ""
+"Product subtotal including tax, before coupons, that the cart must reach "
+"before points can be used (0 = no minimum)."
+msgstr "購物車的商品小計（含稅、優惠券折扣前）要達到這個金額才能使用點數（0 = 不限）。"
+
+msgid ""
+"Product subtotal including tax, before coupons; shipping is not counted (0 ="
+" no minimum)."
+msgstr "以商品小計計算，含稅、優惠券折扣前，不含運費（0 = 不限）。"
+
+msgid "Put back the values the last copy changed"
+msgstr "還原上次帶入改掉的值"
+
+msgid "Referral sign-up reward points"
+msgstr "推薦註冊獎勵點數"
+
+msgid "Rounded to whole months."
+msgstr "已四捨五入成整月。"
+
+msgid "Rules based on a number of reviews; set this by hand."
+msgstr "原外掛是依評價數量給點，請手動設定。"
+
+msgid "Setting"
+msgstr "設定"
+
+msgid ""
+"Settings copied: %d changed. Their previous values were saved and can be put"
+" back below."
+msgstr "已帶入設定：改了 %d 項。原本的值已保存，可以在下方還原。"
+
+msgid ""
+"Some settings could not be put back; the saved values are kept so you can "
+"try again or set them by hand."
+msgstr "有些設定無法還原；保存的值會留著，你可以再試一次或手動設定。"
+
+msgid "The previous plugin compared this without tax; here it includes tax."
+msgstr "原外掛用未稅金額比對，這裡是含稅。"
+
+msgid ""
+"The settings changed by the last copy are back to their previous values."
+msgstr "上次帶入改掉的設定已還原成原本的值。"
+
+msgid "The value there is outside what this setting allows; set it by hand."
+msgstr "原外掛的值超出這項設定允許的範圍，請手動設定。"
+
+msgid ""
+"Tick the settings to copy. The previous value of each copied setting is "
+"saved and can be put back with one click; other settings are not touched. "
+"Rows without a box cannot be copied; set them by hand."
+msgstr "勾選要帶入的設定。每一項帶入前的值都會保存，可以一鍵還原；其他設定不會被動到。沒有勾選框的項目無法帶入，請手動設定。"
+
+msgid "Turned off there."
+msgstr "原外掛關閉了這項。"
+
+msgid "Will become"
+msgstr "帶入後"

@@ -1621,6 +1621,12 @@ final class Ability {
 				'default' => '0',
 				'min'     => 0,
 			),
+			'moksafopoi_redeem_min_order'    => array(
+				'label'   => __( 'Minimum order to redeem (NT$)', 'moksa-points-for-woocommerce' ),
+				'type'    => 'number',
+				'default' => '0',
+				'min'     => 0,
+			),
 			// --- Branding / label ---
 			'moksafopoi_label'               => array(
 				'label'   => __( 'Points unit name', 'moksa-points-for-woocommerce' ),

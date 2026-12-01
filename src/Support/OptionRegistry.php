@@ -107,6 +107,7 @@ final class OptionRegistry {
 			'moksafopoi_rewards_legacy_changed',
 			'moksafopoi_ref_index_ready',
 			'moksafopoi_ref_index_page',
+			'moksafopoi_yith_settings_backup',
 			self::BACKFILLED,
 		);
 	}

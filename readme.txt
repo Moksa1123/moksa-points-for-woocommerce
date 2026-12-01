@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -106,7 +106,19 @@ Yes, up to 1.0.5. When a customer used points or store credit at checkout, the p
 
 Yes. All points, wallet and reward features work on a standard WooCommerce store with no AI configuration. Abilities are registered out of the box (each one capability-checked) so an agent *can* read the programme, but nothing reaches an AI service until you configure a provider in WordPress's AI Client, and the external MCP server is off entirely.
 
+= Can points only be used above a certain order amount? =
+
+Yes. Set "Minimum order" on the Redeem tab (0, the default, means no minimum). The amount compared is the cart's product subtotal including tax, before coupons and before points; shipping and fees do not count. It is set in the shop's base currency, and a cart shown in another currency is converted before comparing. Below it the cart and checkout show how much more is needed, and points already chosen are taken off.
+
+= Can I bring my settings over from another points plugin? =
+
+If YITH WooCommerce Points and Rewards is active, WooCommerce > Import points lists its settings next to the matching settings here. Tick the ones to copy: the previous value of each copied setting is saved, and one button puts those back without touching anything else. The other plugin's settings are only read, never changed. Settings with no equivalent here, or with a value this plugin does not allow, are listed with a note and not copied.
+
 == Changelog ==
+
+= 1.2.1 =
+* New: copy settings from YITH WooCommerce Points and Rewards on the import screen, with a side-by-side comparison, a backup taken first and a one-click restore.
+* New: minimum order before points can be used (Redeem tab; 0 = no minimum, the default).
 
 = 1.2.0 =
 * New: the settings pages save only what you changed, without reloading, and show how many changes are not saved yet; the save button stays in view. If someone else saved the same setting after you opened the page, you choose whose value to keep. Without JavaScript the form still saves, with the same checks.
@@ -216,6 +228,9 @@ Yes. All points, wallet and reward features work on a standard WooCommerce store
 * Fully internationalised; translations are served from translate.wordpress.org.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Copy settings from YITH Points and Rewards, and an optional minimum order for using points. Nothing changes until you use them.
 
 = 1.2.0 =
 New settings pages: save only what changed, search, section list, row lists for tables. Your settings stay as they are.

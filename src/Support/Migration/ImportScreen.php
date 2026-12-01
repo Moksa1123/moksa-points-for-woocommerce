@@ -113,6 +113,26 @@ final class ImportScreen {
 					)
 				);
 				exit;
+			case 'yith_settings':
+				$keys = isset( $_POST['yith_keys'] ) && is_array( $_POST['yith_keys'] )
+					? array_map( 'sanitize_key', wp_unslash( (array) $_POST['yith_keys'] ) )
+					: array();
+				$res    = YithSettingsMap::apply( $keys );
+				$notice = $res['ok'] ? 'yith_applied' : 'yith_none';
+				wp_safe_redirect(
+					RedirectNotice::url(
+						array(
+							'moksafopoi_legacy' => $notice,
+							'moksafopoi_looks'  => (int) $res['applied'] . '-0',
+						),
+						self::url()
+					)
+				);
+				exit;
+			case 'yith_restore':
+				$res    = YithSettingsMap::restore();
+				$notice = $res['ok'] ? 'yith_restored' : 'yith_restore_failed';
+				break;
 			case 'step':
 				LegacyJob::run_page();
 				break;
@@ -233,7 +253,11 @@ final class ImportScreen {
 
 		if ( $source->available() ) {
 			self::render_levels( $importer );
-			self::render_settings_summary( $source );
+			if ( $source instanceof YithSource ) {
+				self::render_yith_settings();
+			} else {
+				self::render_settings_summary( $source );
+			}
 		}
 
 		self::render_job( $job );
@@ -253,6 +277,9 @@ final class ImportScreen {
 			'moksafopoi_legacy_dry_old'  => __( 'The preview is more than an hour old. Run it again before importing.', 'moksa-points-for-woocommerce' ),
 			'moksafopoi_legacy_source'   => __( 'The previous points plugin must be active while importing.', 'moksa-points-for-woocommerce' ),
 			'moksafopoi_legacy_cap'      => __( 'You are not allowed to run the import.', 'moksa-points-for-woocommerce' ),
+			'yith_none'                  => __( 'Nothing was copied: no ticked setting had a value to copy.', 'moksa-points-for-woocommerce' ),
+			'yith_restored'              => __( 'The settings changed by the last copy are back to their previous values.', 'moksa-points-for-woocommerce' ),
+			'yith_restore_failed'        => __( 'Some settings could not be put back; the saved values are kept so you can try again or set them by hand.', 'moksa-points-for-woocommerce' ),
 		);
 		if ( isset( $map[ $code ] ) ) {
 			echo '<div class="notice notice-info"><p>' . esc_html( $map[ $code ] ) . '</p></div>';
@@ -265,6 +292,16 @@ final class ImportScreen {
 					__( 'Tier pictures and colours copied to %1$d tier(s). Pictures not found in this site\'s media library: %2$d (choose those by hand in Settings).', 'moksa-points-for-woocommerce' ),
 					$parts[0] ?? 0,
 					$parts[1] ?? 0
+				)
+			) . '</p></div>';
+		}
+		if ( 'yith_applied' === $code ) {
+			$parts = array_map( 'intval', explode( '-', (string) RedirectNotice::get( 'moksafopoi_looks' ) . '-0' ) );
+			echo '<div class="notice notice-success"><p>' . esc_html(
+				sprintf(
+					/* translators: %d: number of settings changed. */
+					__( 'Settings copied: %d changed. Their previous values were saved and can be put back below.', 'moksa-points-for-woocommerce' ),
+					$parts[0] ?? 0
 				)
 			) . '</p></div>';
 		}
@@ -334,6 +371,59 @@ final class ImportScreen {
 		self::form_open( 'looks' );
 		echo '<p><button type="submit" class="button">' . esc_html__( 'Copy tier pictures and colours', 'moksa-points-for-woocommerce' ) . '</button> ';
 		echo '<span class="description">' . esc_html__( 'Fills only the matched tiers that have no picture or colour yet. Save the tier ladder in Settings first.', 'moksa-points-for-woocommerce' ) . '</span></p></form>';
+		echo '</div></div>';
+	}
+
+	/** Side-by-side table of the previous plugin's settings and the values they would become here. */
+	private static function render_yith_settings(): void {
+		$rows  = YithSettingsMap::rows();
+		$found = array_filter(
+			$rows,
+			static function ( array $row ): bool {
+				return '' !== $row['from'];
+			}
+		);
+		echo '<div class="mowp-panel mowp-panel--wide"><div class="mowp-panel__head">' . esc_html__( 'Copy settings from the previous plugin', 'moksa-points-for-woocommerce' ) . '</div><div class="mowp-panel__body">';
+		if ( array() === $found ) {
+			echo '<p>' . esc_html__( 'No settings from the previous plugin were found on this site, so there is nothing to copy.', 'moksa-points-for-woocommerce' ) . '</p></div></div>';
+			return;
+		}
+		echo '<p class="description">' . esc_html__( 'Tick the settings to copy. The previous value of each copied setting is saved and can be put back with one click; other settings are not touched. Rows without a box cannot be copied; set them by hand.', 'moksa-points-for-woocommerce' ) . '</p>';
+		self::form_open( 'yith_settings' );
+		echo '<table class="widefat striped" style="max-width:1100px"><thead><tr>';
+		echo '<td class="check-column"></td>';
+		echo '<th>' . esc_html__( 'Setting', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Previous plugin', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Current value here', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Will become', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '<th>' . esc_html__( 'Note', 'moksa-points-for-woocommerce' ) . '</th>';
+		echo '</tr></thead><tbody>';
+		foreach ( $rows as $row ) {
+			$can     = '' !== $row['key'] && null !== $row['value'];
+			$value   = $can ? (string) $row['value'] : '';
+			$same    = $can && $value === $row['current'];
+			$from    = mb_strlen( $row['from'] ) > 80 ? mb_substr( $row['from'], 0, 80 ) . '…' : $row['from'];
+			echo '<tr>';
+			echo '<th scope="row" class="check-column">';
+			if ( $can ) {
+				echo '<input type="checkbox" name="yith_keys[]" value="' . esc_attr( $row['key'] ) . '"' . checked( ! $same, true, false ) . '>';
+			}
+			echo '</th>';
+			echo '<td>' . esc_html( $row['label'] ) . '</td>';
+			echo '<td><code>' . esc_html( $from ) . '</code></td>';
+			echo '<td>' . ( '' === $row['current'] ? '—' : '<code>' . esc_html( $row['current'] ) . '</code>' ) . '</td>';
+			echo '<td>' . ( $can ? '<code>' . esc_html( $value ) . '</code>' : '—' ) . '</td>';
+			echo '<td>' . esc_html( $same ? __( 'Already the same.', 'moksa-points-for-woocommerce' ) : $row['note'] ) . '</td>';
+			echo '</tr>';
+		}
+		echo '</tbody></table><p>';
+		submit_button( __( 'Copy the ticked settings', 'moksa-points-for-woocommerce' ), 'primary', 'submit', false );
+		echo '</p></form>';
+		if ( YithSettingsMap::has_backup() ) {
+			self::form_open( 'yith_restore' );
+			submit_button( __( 'Put back the values the last copy changed', 'moksa-points-for-woocommerce' ), 'secondary', 'submit', false );
+			echo '</form>';
+		}
 		echo '</div></div>';
 	}
 
