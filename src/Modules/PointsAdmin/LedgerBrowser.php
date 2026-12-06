@@ -121,7 +121,11 @@ final class LedgerBrowser {
 		echo '<td>' . esc_html( (string) $row['created_at'] ) . '</td>';
 		echo '<td><a href="' . esc_url( get_edit_user_link( $uid ) ) . '">' . esc_html( $uname ) . '</a></td>';
 		echo '<td>' . esc_html( (string) $row['type'] ) . '</td>';
-		echo '<td>' . esc_html( (string) $row['source'] ) . ( '' !== (string) $row['source_ref'] ? '<br><code class="moksafopoi-ref">' . esc_html( (string) $row['source_ref'] ) . '</code>' : '' ) . '</td>';
+		$meta = json_decode( (string) ( $row['meta'] ?? '' ), true );
+		$via  = is_array( $meta ) && isset( $meta['connector_name'] ) && is_string( $meta['connector_name'] ) ? $meta['connector_name'] : '';
+		echo '<td>' . esc_html( (string) $row['source'] ) . ( '' !== (string) $row['source_ref'] ? '<br><code class="moksafopoi-ref">' . esc_html( (string) $row['source_ref'] ) . '</code>' : '' )
+			/* translators: %s: name of the connector (outside system) that made the change. */
+			. ( '' !== $via ? '<br>' . esc_html( sprintf( __( 'Connector: %s', 'moksa-points-for-woocommerce' ), $via ) ) : '' ) . '</td>';
 		echo '<td class="moksafopoi-delta' . ( $points >= 0 ? '' : ' is-minus' ) . '">' . esc_html( ( $points > 0 ? '+' : '' ) . number_format_i18n( $points ) ) . '</td>';
 		echo '<td>' . ( 0.0 !== $amount ? esc_html( ( $amount > 0 ? '+' : '' ) . number_format_i18n( $amount, 2 ) ) : '—' ) . '</td>';
 		echo '<td>' . esc_html( number_format_i18n( (int) $row['balance_after'] ) ) . '</td>';

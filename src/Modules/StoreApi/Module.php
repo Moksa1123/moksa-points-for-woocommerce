@@ -25,12 +25,17 @@ defined( 'ABSPATH' ) || exit;
  *   GET  points/v1/ledger               since_id, limit (≤500), order_id → every member's entries after an
  *                                       id, oldest first, for a store system keeping its own copy
  *   GET  points/v1/schema               response versions and keys
+ *   GET  points/v1/health               200 only when this key, its connector and scope work right now
  *   POST points/v1/users/{id}/adjust
  *        { points, reference, action?, order_id?, note? }   (reference may also come as the
  *        Idempotency-Key header; action=refund gives points back without raising the tier total)
  *        503 also while points are being imported; 429 when over 120 writes a minute
- *   Access: the shop-manager rights below, or a user holding moksafopoi_api_read (and _write to change
- *   points) — the dedicated "Points API" role has only those. An optional address allow-list applies.
+ *   Access: an API key made on Settings › Connectors, sent as `Authorization: Bearer mfpoi_…` (or
+ *   `X-Moksa-Key`), over HTTPS; its connector switched on and the route's scopes ticked (401 forbidden with
+ *   data.reason, 403 connector_disabled / scope_denied; see Support\Connectors). Calls without a key keep
+ *   the earlier account rules while legacy access is on: the shop-manager rights below, or
+ *   moksafopoi_api_read (and _write to change points). An optional address allow-list applies; every
+ *   answer is sent with Cache-Control: no-store; 429 and 503 carry Retry-After.
  *        200 applied:true             written
  *        200 applied:false duplicate  this reference was already booked; the body repeats what the
  *                                     first call booked. A retry must treat this as success.
@@ -72,7 +77,7 @@ final class Module extends AbstractModule {
 	}
 
 	public function tagline(): string {
-		return __( 'Server-to-server endpoints for an ERP or POS: read any member\'s balance (also inside the WooCommerce customer API) and add or deduct points with a reference that is never booked twice. Needs a user with the shop manager capability.', 'moksa-points-for-woocommerce' );
+		return __( 'Server-to-server endpoints for an ERP or POS: read any member\'s balance (also inside the WooCommerce customer API) and add or deduct points with a reference that is never booked twice. Each outside system gets its own API key under Settings › Connectors.', 'moksa-points-for-woocommerce' );
 	}
 
 	/** @return array<int,string> */
@@ -82,6 +87,9 @@ final class Module extends AbstractModule {
 
 	public function boot(): void {
 		add_action( 'rest_api_init', array( self::class, 'register_routes' ) );
+		add_filter( 'rest_post_dispatch', array( self::class, 'after_dispatch' ), 10, 3 );
+		// Each dispatch starts without a connector, so an earlier internal request is never recorded twice.
+		add_filter( 'rest_pre_dispatch', array( self::class, 'before_dispatch' ), 1 );
 		add_filter( 'woocommerce_rest_prepare_customer', array( self::class, 'add_customer_field' ), 10, 2 );
 	}
 
@@ -111,39 +119,179 @@ final class Module extends AbstractModule {
 	/** Capability of the dedicated API role for adding / deducting points. */
 	public const CAP_WRITE = 'moksafopoi_api_write';
 
-	/** @return true|\WP_Error */
-	public static function can_write() {
-		$gate = self::gate( 'write' );
-		if ( true !== $gate ) {
-			return $gate;
-		}
-		if ( ( current_user_can( self::capability() ) && current_user_can( self::write_capability() ) )
-			|| ( current_user_can( self::CAP_READ ) && current_user_can( self::CAP_WRITE ) ) ) {
-			return true;
-		}
-		return new \WP_Error( 'moksafopoi_forbidden', __( 'You are not allowed to change points through the store system API.', 'moksa-points-for-woocommerce' ), array( 'status' => rest_authorization_required_code() ) );
-	}
+	/** Capability of the dedicated API role for looking members up by e-mail, phone or LINE id. */
+	public const CAP_LOOKUP = 'moksafopoi_api_lookup';
 
-	/** @return true|\WP_Error */
-	public static function can_use() {
-		$gate = self::gate( 'read' );
-		if ( true !== $gate ) {
-			return $gate;
-		}
-		if ( current_user_can( self::capability() ) || current_user_can( self::CAP_READ ) ) {
-			return true;
-		}
-		return new \WP_Error( 'moksafopoi_forbidden', __( 'You are not allowed to use the store system points API.', 'moksa-points-for-woocommerce' ), array( 'status' => rest_authorization_required_code() ) );
-	}
-
-	/** Member lookup by e-mail / phone / LINE id: read rights plus its own, tighter rate limit. */
-	public static function can_lookup() {
-		$gate = self::gate( 'lookup' );
-		return true === $gate ? self::can_use() : $gate;
+	/**
+	 * @param \WP_REST_Request|null $request Request being checked.
+	 * @return true|\WP_Error
+	 */
+	public static function can_write( $request = null ) {
+		return self::authorize( 'write', array( 'points:read', 'points:write' ), $request );
 	}
 
 	/**
-	 * Checks before the rights: the optional address allow-list and a per-account rate limit.
+	 * @param \WP_REST_Request|null $request Request being checked.
+	 * @return true|\WP_Error
+	 */
+	public static function can_use( $request = null ) {
+		return self::authorize( 'read', array( 'points:read' ), $request );
+	}
+
+	/**
+	 * Member lookup by e-mail / phone / LINE id: its own scope and a tighter rate limit.
+	 *
+	 * @param \WP_REST_Request|null $request Request being checked.
+	 * @return true|\WP_Error
+	 */
+	public static function can_lookup( $request = null ) {
+		return self::authorize( 'lookup', array( 'points:read', 'points:members:lookup' ), $request );
+	}
+
+	/**
+	 * The check every store-system route runs. A request that sends an API key is decided by the key alone
+	 * (HTTPS, the key, its connector and scopes; a sign-in cookie or application password beside it changes
+	 * nothing). Without a key, the earlier account rules apply while legacy access is on. Then the address
+	 * allow-list and the rate limit ({@see \Moksafopoi\Support\Connectors}).
+	 *
+	 * @param string                $kind    read | write | lookup (rate limit bucket).
+	 * @param array<int,string>     $scopes  Scopes the route needs.
+	 * @param \WP_REST_Request|null $request Request being checked.
+	 * @return true|\WP_Error
+	 */
+	private static function authorize( string $kind, array $scopes, $request ) {
+		\Moksafopoi\Support\Connectors::forget();
+		$token = self::sent_key( $request instanceof \WP_REST_Request ? $request : null );
+		if ( null !== $token ) {
+			return self::authorize_key( $kind, $scopes, $token );
+		}
+		$user = get_current_user_id();
+		if ( $user <= 0 ) {
+			return new \WP_Error(
+				'moksafopoi_forbidden',
+				__( 'No credentials were received. Send the API key in the Authorization header.', 'moksa-points-for-woocommerce' ),
+				array(
+					'status' => 401,
+					'reason' => 'missing_credentials',
+				)
+			);
+		}
+		if ( ! \Moksafopoi\Support\Connectors::legacy_on() ) {
+			return new \WP_Error(
+				'moksafopoi_connector_disabled',
+				__( 'Calls without an API key are switched off on this site. Ask the site owner for an API key.', 'moksa-points-for-woocommerce' ),
+				array( 'status' => 403 )
+			);
+		}
+		if ( ! self::legacy_allows( $kind ) ) {
+			// Any signed-in visitor lands here; recording it would let them flush the log of real calls.
+			return self::refused( $kind );
+		}
+		\Moksafopoi\Support\Connectors::begin_legacy( $user );
+		return self::gate( $kind );
+	}
+
+	/**
+	 * Steps for a request that sent a key.
+	 *
+	 * @param string            $kind   Rate limit bucket.
+	 * @param array<int,string> $scopes Scopes the route needs.
+	 * @param string            $token  The key as sent ('' when the two headers disagree).
+	 * @return true|\WP_Error
+	 */
+	private static function authorize_key( string $kind, array $scopes, string $token ) {
+		if ( ! self::secure() ) {
+			return new \WP_Error(
+				'moksafopoi_https_required',
+				__( 'API keys are only accepted over HTTPS.', 'moksa-points-for-woocommerce' ),
+				array( 'status' => 403 )
+			);
+		}
+		$ip  = self::remote_ip();
+		$row = \Moksafopoi\Support\Connectors::authenticate( $token );
+		if ( $row instanceof \WP_Error ) {
+			// Only failing requests are slowed down: a right key always passes, also from a busy shared address.
+			if ( \Moksafopoi\Support\Connectors::auth_blocked( $ip ) ) {
+				return new \WP_Error(
+					'moksafopoi_rate_limited',
+					__( 'Too many failed API key checks from this address; please wait a minute.', 'moksa-points-for-woocommerce' ),
+					array(
+						'status'      => 429,
+						'retryable'   => true,
+						'retry_after' => \Moksafopoi\Support\Connectors::auth_wait( $ip ),
+					)
+				);
+			}
+			\Moksafopoi\Support\Connectors::auth_failed( $ip );
+			return $row;
+		}
+		$ok = \Moksafopoi\Support\Connectors::check( $row, $scopes );
+		if ( $ok instanceof \WP_Error ) {
+			return $ok;
+		}
+		return self::gate( $kind );
+	}
+
+	/**
+	 * The API key a request sent: from `Authorization: Bearer …` or `X-Moksa-Key`. A Bearer value counts as a
+	 * sent key, so a malformed one is refused as invalid_key; the one exception, only while legacy access is on,
+	 * is a Bearer value without this plugin's prefix on a request that another authentication plugin already
+	 * signed in (a token of its own), which takes the earlier way. '' when both headers are sent and differ (refused, neither is picked);
+	 * null when no key was sent. Never read from the query string.
+	 */
+	private static function sent_key( ?\WP_REST_Request $request ): ?string {
+		$auth = null !== $request ? trim( (string) $request->get_header( 'authorization' ) ) : '';
+		$alt  = null !== $request ? trim( (string) $request->get_header( 'x_moksa_key' ) ) : '';
+		$bear = null;
+		if ( 1 === preg_match( '/^Bearer(?:\s+(.*))?$/is', $auth, $m ) ) {
+			$bear = trim( (string) ( $m[1] ?? '' ) );
+		}
+		if ( null !== $bear && '' !== $alt ) {
+			return hash_equals( $bear, $alt ) ? $bear : '';
+		}
+		if ( null !== $bear ) {
+			$ours = 0 === strncasecmp( $bear, \Moksafopoi\Support\Connectors::PREFIX . '_', strlen( \Moksafopoi\Support\Connectors::PREFIX ) + 1 );
+			return ( ! $ours && get_current_user_id() > 0 && \Moksafopoi\Support\Connectors::legacy_on() ) ? null : $bear;
+		}
+		return '' !== $alt ? $alt : null;
+	}
+
+	/** Whether this request came over HTTPS (or the site is a local development install). */
+	private static function secure(): bool {
+		/**
+		 * Whether API keys need HTTPS. Only for hosts where WordPress cannot tell that the request was
+		 * secure; turning it off sends keys in the clear.
+		 *
+		 * @param bool $required Default true.
+		 */
+		$required = (bool) apply_filters( 'moksafopoi_api_require_https', true );
+		return ! $required || is_ssl() || 'local' === wp_get_environment_type();
+	}
+
+	/** The connecting address. Forwarded-for headers are not trusted. */
+	private static function remote_ip(): string {
+		return isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER['REMOTE_ADDR'] ) ) : '';
+	}
+
+	/** The rights a user without a connector needs while legacy access is on. */
+	private static function legacy_allows( string $kind ): bool {
+		if ( 'write' === $kind ) {
+			return ( current_user_can( self::capability() ) && current_user_can( self::write_capability() ) )
+				|| ( current_user_can( self::CAP_READ ) && current_user_can( self::CAP_WRITE ) );
+		}
+		return current_user_can( self::capability() ) || current_user_can( self::CAP_READ );
+	}
+
+	private static function refused( string $kind ): \WP_Error {
+		$message = 'write' === $kind
+			? __( 'You are not allowed to change points through the store system API.', 'moksa-points-for-woocommerce' )
+			: __( 'You are not allowed to use the store system points API.', 'moksa-points-for-woocommerce' );
+		return new \WP_Error( 'moksafopoi_forbidden', $message, array( 'status' => rest_authorization_required_code() ) );
+	}
+
+	/**
+	 * Checks after the rights: the optional address allow-list and a per-connector rate limit (per user for
+	 * legacy calls).
 	 *
 	 * @return true|\WP_Error
 	 */
@@ -161,18 +309,16 @@ final class Module extends AbstractModule {
 			'lookup' => 60,
 		);
 		$user   = get_current_user_id();
-		if ( $user <= 0 ) {
-			return true; // The rights check that follows refuses it.
-		}
-		$key   = 'moksafopoi_api_rl_' . $kind . '_' . $user . '_' . gmdate( 'YmdHi' );
-		$count = (int) get_transient( $key );
+		$key    = 'moksafopoi_api_rl_' . $kind . '_' . \Moksafopoi\Support\Connectors::limit_key( $user ) . '_' . gmdate( 'YmdHi' );
+		$count  = (int) get_transient( $key );
 		if ( $count >= $limits[ $kind ] ) {
 			return new \WP_Error(
 				'moksafopoi_rate_limited',
 				__( 'Too many requests; please slow down and try again in a minute.', 'moksa-points-for-woocommerce' ),
 				array(
-					'status'    => 429,
-					'retryable' => true,
+					'status'      => 429,
+					'retryable'   => true,
+					'retry_after' => max( 1, 60 - (int) gmdate( 's' ) ),
 				)
 			);
 		}
@@ -204,6 +350,15 @@ final class Module extends AbstractModule {
 				'required'          => true,
 				'sanitize_callback' => 'absint',
 			),
+		);
+		register_rest_route(
+			self::NS,
+			'/health',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( self::class, 'get_health' ),
+				'permission_callback' => array( self::class, 'can_use' ),
+			)
 		);
 		register_rest_route(
 			self::NS,
@@ -453,6 +608,94 @@ final class Module extends AbstractModule {
 		);
 	}
 
+	/**
+	 * GET health — reached only after the full check, so a 200 means this key (or account), its connector
+	 * and scope work right now.
+	 */
+	public static function get_health(): \WP_REST_Response {
+		$row       = \Moksafopoi\Support\Connectors::current_row();
+		$importing = \Moksafopoi\Support\Migration\LegacyJob::frozen();
+		$connector = null;
+		$may_write = false;
+		if ( null !== $row ) {
+			$connector = array(
+				'id'      => (string) $row['id'],
+				'enabled' => (bool) $row['enabled'],
+				'scopes'  => array_values( (array) $row['scopes'] ),
+			);
+			$may_write = in_array( 'points:write', (array) $row['scopes'], true );
+		} else {
+			$may_write = self::legacy_allows( 'write' );
+		}
+		return new \WP_REST_Response(
+			array(
+				'ok'             => true,
+				'plugin_version' => defined( 'MOKSAFOPOI_VERSION' ) ? (string) MOKSAFOPOI_VERSION : '',
+				'api_version'    => self::SCHEMA_VERSION,
+				'connector'      => $connector,
+				'can_write'      => $may_write && ! $importing,
+				'busy'           => $importing ? 'importing' : false,
+				'time'           => gmdate( 'Y-m-d\TH:i:s\Z' ),
+			),
+			200
+		);
+	}
+
+	/**
+	 * @param mixed $result Short-circuit value, passed through.
+	 * @return mixed
+	 */
+	public static function before_dispatch( $result ) {
+		\Moksafopoi\Support\Connectors::forget();
+		return $result;
+	}
+
+	/**
+	 * After every REST call: for this API's routes, forbid caching (a key call has no signed-in user, so core
+	 * would not, and a cache in front of the site could hand a keyed answer to someone without a key), add
+	 * Retry-After to 429 / 503 answers and record the call against the connector it was checked for.
+	 *
+	 * @param mixed            $result  Response.
+	 * @param \WP_REST_Server  $server  Server.
+	 * @param \WP_REST_Request $request Request.
+	 * @return mixed
+	 */
+	public static function after_dispatch( $result, $server, $request ) {
+		unset( $server );
+		if ( ! $result instanceof \WP_REST_Response || ! $request instanceof \WP_REST_Request ) {
+			return $result;
+		}
+		// Core matches routes case-insensitively, so the namespace check must too.
+		$route = (string) $request->get_route();
+		if ( 0 !== stripos( $route, '/' . self::NS . '/' ) ) {
+			return $result;
+		}
+		$result->header( 'Cache-Control', 'no-store, private' );
+		// An `_envelope` answer is built after this filter without these headers; core's own no-cache headers cover it.
+		if ( null !== $request->get_param( '_envelope' ) ) {
+			add_filter( 'rest_send_nocache_headers', '__return_true' );
+		}
+		$data   = $result->get_data();
+		$code   = is_array( $data ) && isset( $data['code'] ) && is_string( $data['code'] ) ? $data['code'] : '';
+		$status = (int) $result->get_status();
+		if ( 0 === strpos( $code, 'moksafopoi_' ) && ( 429 === $status || 503 === $status ) ) {
+			$wait = is_array( $data['data'] ?? null ) ? (int) ( $data['data']['retry_after'] ?? 0 ) : 0;
+			$result->header( 'Retry-After', (string) max( 1, $wait > 0 ? $wait : 60 ) );
+		}
+		$matched = (string) $result->get_matched_route();
+		$reason  = is_array( $data ) && is_array( $data['data'] ?? null ) ? (string) ( $data['data']['reason'] ?? '' ) : '';
+		$started = isset( $_SERVER['REQUEST_TIME_FLOAT'] ) ? (float) $_SERVER['REQUEST_TIME_FLOAT'] : microtime( true );
+		\Moksafopoi\Support\Connectors::record(
+			(string) $request->get_method(),
+			\Moksafopoi\Support\Connectors::template( '' !== $matched ? $matched : $route ),
+			$status,
+			sanitize_key( $code ),
+			max( 0, (int) round( ( microtime( true ) - $started ) * 1000 ) ),
+			sanitize_key( $reason )
+		);
+		return $result;
+	}
+
 	/** GET schema — the version and key lists a store system can check on start-up. */
 	public static function get_schema(): \WP_REST_Response {
 		return new \WP_REST_Response(
@@ -464,6 +707,8 @@ final class Module extends AbstractModule {
 					'actions' => self::ACTIONS,
 					'max_ref' => self::REF_MAX,
 				),
+				'health'        => array( 'ok', 'plugin_version', 'api_version', 'connector', 'can_write', 'busy', 'time' ),
+				'scopes'        => \Moksafopoi\Support\Connectors::scopes(),
 			),
 			200
 		);
@@ -574,8 +819,9 @@ final class Module extends AbstractModule {
 				'moksafopoi_busy',
 				__( 'Points are being imported; please try again later.', 'moksa-points-for-woocommerce' ),
 				array(
-					'status'    => 503,
-					'retryable' => true,
+					'status'      => 503,
+					'retryable'   => true,
+					'retry_after' => 60,
 				)
 			);
 		}
@@ -607,6 +853,16 @@ final class Module extends AbstractModule {
 			$note = __( 'Store system adjustment', 'moksa-points-for-woocommerce' );
 		}
 
+		$meta = array(
+			'action'    => in_array( $action, self::ACTIONS, true ) ? $action : 'admin',
+			'reference' => $reference,
+		);
+		// A key call has no user; the ledger names the connector instead (its name as it was at the time).
+		$connector = \Moksafopoi\Support\Connectors::current_row();
+		if ( null !== $connector ) {
+			$meta['connector']      = (string) $connector['id'];
+			$meta['connector_name'] = (string) $connector['name'];
+		}
 		$res = Api::adjust_detailed(
 			$user_id,
 			$points,
@@ -615,10 +871,7 @@ final class Module extends AbstractModule {
 			array(
 				'order_id'  => $order_id,
 				'is_refund' => 'refund' === $action,
-				'meta'      => array(
-					'action'    => in_array( $action, self::ACTIONS, true ) ? $action : 'admin',
-					'reference' => $reference,
-				),
+				'meta'      => $meta,
 			)
 		);
 
@@ -670,8 +923,9 @@ final class Module extends AbstractModule {
 					'moksafopoi_busy',
 					__( 'The system is busy, please try again later.', 'moksa-points-for-woocommerce' ),
 					array(
-						'status'    => 503,
-						'retryable' => true,
+						'status'      => 503,
+						'retryable'   => true,
+						'retry_after' => 60,
 					)
 				);
 			default:

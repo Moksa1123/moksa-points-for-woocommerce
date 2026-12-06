@@ -132,7 +132,7 @@ SettingsScreen::render();
 $html = (string) ob_get_clean();
 t_ok( 'settings page HTML does not carry the secret', false === strpos( $html, 'ab%2F' ) && false === strpos( $html, esc_attr( $token ) ) );
 t_ok( 'settings page has the kit form', false !== strpos( $html, 'data-moksa-screen="moksafopoi"' ) );
-t_ok( 'settings page has search and section list', false !== strpos( $html, 'data-moksa-search=' ) && false !== strpos( $html, 'data-moksa-toc=' ) );
+t_ok( 'settings page has search and no section list', false !== strpos( $html, 'data-moksa-search=' ) && false === strpos( $html, 'data-moksa-toc=' ) );
 t_ok( 'cards show their state', false !== strpos( $html, 'data-status-template=' ) && false !== strpos( $html, 'data-status=' ) );
 t_ok( 'row lists drawn as repeaters', 7 === substr_count( $html, 'class="mowp-repeater"' ) );
 t_ok( 'sentences drawn inline', false !== strpos( $html, 'class="mowp-inline"' ) );

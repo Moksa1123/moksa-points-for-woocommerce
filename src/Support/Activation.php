@@ -50,6 +50,10 @@ final class Activation {
 		// Public leaderboard masks member names by default (privacy-first).
 		FreshOption::add( 'moksafopoi_leaderboard_mask_names', 'yes', true );
 
+		// A new site calls the store-system API only through connectors; sites upgraded from earlier
+		// versions keep their access rules ({@see Connectors::upgrade()}).
+		FreshOption::add( Connectors::LEGACY, 'no', true );
+
 		update_option( self::SENTINEL, 'yes', false );
 	}
 }

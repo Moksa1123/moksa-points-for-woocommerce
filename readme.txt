@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -114,7 +114,28 @@ Yes. Set "Minimum order" on the Redeem tab (0, the default, means no minimum). T
 
 When YITH WooCommerce Points and Rewards settings are stored on the site (the plugin can be active or not), Moksa Points > Import from YITH lists its settings next to the matching settings here. Tick the ones to copy: the previous value of each copied setting is saved, and one button puts those back without touching anything else. The other plugin's settings are only read, never changed. Settings with no equivalent here, or with a value this plugin does not allow, are listed with a note and not copied.
 
+= How do I connect an ERP or POS? =
+
+Switch on the store system API, then open Settings > Connectors and add a connector for each outside system: give it a name, tick what it may do (read balances, add or deduct points, find members) and save. The screen shows the connector's API key once; copy it to the outside system right away, because afterwards only its last four characters are kept. No WordPress account is needed.
+
+The outside system sends the key with every call as `Authorization: Bearer <key>` (or, on hosts that drop that header, `X-Moksa-Key: <key>`), over HTTPS only. The key only opens this plugin's `points/v1` endpoints; it signs nobody in and cannot reach the rest of WordPress or WooCommerce. Every call is checked in this order: an unknown, revoked or expired key answers 401 `moksafopoi_forbidden` (with `data.reason`), a switched-off connector answers 403 `moksafopoi_connector_disabled`, a scope that is not ticked answers 403 `moksafopoi_scope_denied`. `GET /wp-json/points/v1/health` answers 200 only when the key, its connector and scope work, so a single curl call shows that the connection is ready. The last 200 calls of each connector are listed on the same screen.
+
+To change a key, make a new one on the connector: the normal way keeps the current key working for 24 hours so the outside system can switch over without a break; "Revoke at once" stops it immediately, for a key that may have leaked. Only a hash of each key is stored.
+
+= I already call the store system API. Do I have to change anything? =
+
+No. Accounts that call the API with an application password (shop managers, or accounts with the "Points API" role or its capabilities) keep working as before while "Earlier access rules" is on. It is on for every site that updates; a new install starts with it off. Updating does not change any account, role or capability. To move over: add a connector, give its API key to the outside system, check on the Connectors screen that no calls arrive the earlier way any more, then switch "Earlier access rules" off.
+
 == Changelog ==
+
+= 1.4.0 =
+* New: connectors for the store system API. Each outside system gets its own API key (no WordPress account needed), its own scopes (read, add or deduct points, find members) and its own rate limit, and every call is checked against it. Keys are shown once and stored only as a hash; up to two keys per connector, with a 24-hour overlap when a key is changed or "Revoke at once" for a leaked key. Settings > Connectors lists, for each connector, the last successful call of each kind and the last 200 failed calls; while the store system API is off, the page offers to switch it on.
+* New: `GET points/v1/health`, which answers 200 only when the key, its connector and its scope work right now.
+* New: a separate "find members" scope for looking members up by e-mail, phone or LINE ID. Accounts that could look members up before keep that right.
+* New: points changed through a connector name it in the points records.
+* Change: every answer from the store system API is sent with `Cache-Control: no-store, private`; answers 429 and 503 carry a Retry-After header. API keys are accepted over HTTPS only, and repeated failed key checks from one address are slowed down (a right key always passes).
+* Change: the settings pages no longer show the "On this page" section list.
+* Compatibility: accounts calling the API with an application password keep working the earlier way until you switch "Earlier access rules" off; updating changes no account, role or capability. Existing responses, error codes and webhooks are unchanged. Two small differences: a request that is not signed in is answered 401 before the address allow-list is checked, and a member lookup counts only against the lookup rate limit.
 
 = 1.3.0 =
 * Change: a shorter admin menu: Overview, Settings, Member points and Import, plus the redemption catalog and campaigns when those features are on. The display, tools and add / deduct screens are reached from links at the top of the screen they belong to; every screen keeps its address.
@@ -240,6 +261,9 @@ When YITH WooCommerce Points and Rewards settings are stored on the site (the pl
 * Fully internationalised; translations are served from translate.wordpress.org.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Connectors for the store system API, each with its own API key, scopes, call log and a health check. Existing API accounts keep working; see the FAQ to move them over to keys.
 
 = 1.3.0 =
 A shorter admin menu, a first settings tab with the everyday switches, and the YITH import inside the points menu. Your settings and switches stay as they are.

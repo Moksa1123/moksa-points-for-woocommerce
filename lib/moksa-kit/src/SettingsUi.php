@@ -408,6 +408,8 @@ JS;
 				li.appendChild(a);
 				list.appendChild(li);
 			});
+			/* A list with one entry only repeats the tab, so the side column is left out. */
+			shell.classList.toggle('has-toc', list.children.length > 1);
 		}
 		if(tocLabel !== null && cards.length){
 			toc = document.createElement('nav');
@@ -421,7 +423,6 @@ JS;
 			inner.appendChild(h);
 			inner.appendChild(document.createElement('ul'));
 			toc.appendChild(inner);
-			shell.classList.add('has-toc');
 			shell.insertBefore(toc, shell.firstChild);
 			buildToc();
 			shell.querySelectorAll('.mowp-tabs .nav-tab').forEach(function(t){ t.addEventListener('click', function(){ setTimeout(buildToc, 0); }); });

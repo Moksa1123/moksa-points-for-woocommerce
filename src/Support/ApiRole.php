@@ -19,7 +19,7 @@ final class ApiRole {
 
 	public const ROLE    = 'moksafopoi_points_api';
 	private const OPTION = 'moksafopoi_api_role_version';
-	private const VERSION = '1';
+	private const VERSION = '2';
 
 	public static function register(): void {
 		// On every load, not only in the admin: after an automatic update the API may be used before anyone
@@ -36,8 +36,9 @@ final class ApiRole {
 
 	public static function install(): void {
 		$caps = array(
-			\Moksafopoi\Modules\StoreApi\Module::CAP_READ  => true,
-			\Moksafopoi\Modules\StoreApi\Module::CAP_WRITE => true,
+			Connectors::CAP_READ   => true,
+			Connectors::CAP_WRITE  => true,
+			Connectors::CAP_LOOKUP => true,
 		);
 		if ( null === get_role( self::ROLE ) ) {
 			add_role( self::ROLE, __( 'Points API (store system)', 'moksa-points-for-woocommerce' ), $caps );

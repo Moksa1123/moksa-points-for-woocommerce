@@ -826,7 +826,7 @@ final class LedgerStore {
 		global $wpdb;
 		return (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, user_id, points_delta, amount_delta, balance_after, type, source, source_ref, order_id, note, created_at FROM %i
+				"SELECT id, user_id, points_delta, amount_delta, balance_after, type, source, source_ref, order_id, note, created_at, meta FROM %i
 				WHERE ( %d < 0 OR user_id = %d )
 					AND ( %s = '' OR type = %s )
 					AND ( %s = '' OR source = %s )

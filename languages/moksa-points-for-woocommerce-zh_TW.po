@@ -7629,3 +7629,306 @@ msgstr[0] "目前開了 %d 個顯示與互動的額外功能。大多數商店�
 msgctxt "settings tab"
 msgid "Use points"
 msgstr "折抵"
+
+msgid "That connector no longer exists."
+msgstr "這個串接對象已經不存在。"
+
+msgid "Give the connector a name."
+msgstr "請替串接對象取個名稱。"
+
+msgid "Choose an account that cannot manage the site: an administrator cannot be an integration account."
+msgstr "請選一個不能管理網站的帳號：管理員不能當整合帳號。"
+
+msgid "That account is already used by another connector. Each connector needs its own account."
+msgstr "這個帳號已經綁在別的串接對象上。每個串接對象要用自己的帳號。"
+
+msgid "Default"
+msgstr "預設"
+
+msgid "Default %d"
+msgstr "預設 %d"
+
+msgid "This account is not set up as a connector for the store system API."
+msgstr "這個帳號沒有設成店務系統 API 的串接對象。"
+
+msgid "This connector is switched off."
+msgstr "這個串接對象已停用。"
+
+msgid "This connector may not use this endpoint."
+msgstr "這個串接對象沒有使用這個端點的權限。"
+
+msgid "Connectors"
+msgstr "串接對象"
+
+msgid "Outside systems (an ERP, a POS) that may call the store system points API. Each one signs in with its own WordPress account and an application password, and may only use the scopes ticked here."
+msgstr "可以呼叫店務系統點數 API 的外部系統（例如 ERP、POS）。每個系統用自己的 WordPress 帳號和應用程式密碼登入，只能使用這裡勾選的範圍。"
+
+msgid "Connector saved."
+msgstr "串接對象已儲存。"
+
+msgid "Connector deleted. Its account no longer has the capabilities this page added."
+msgstr "串接對象已刪除，這個頁面替它的帳號加上的權限也已拿掉。"
+
+msgid "Tick the box to confirm the deletion."
+msgstr "請勾選確認後再刪除。"
+
+msgid "Registered connectors"
+msgstr "已登記的串接對象"
+
+msgid "No connectors yet. Until one is added, only accounts using the earlier access rules can call the API (see the bottom of this page)."
+msgstr "還沒有串接對象。新增之前，只有沿用舊存取方式的帳號能呼叫 API（見本頁最下方）。"
+
+msgid "Scopes"
+msgstr "範圍"
+
+msgid "Last call"
+msgstr "最近一次呼叫"
+
+msgid "None, choose an account"
+msgstr "未設定，請選一個帳號"
+
+msgid "Request"
+msgstr "請求"
+
+msgid "Time taken"
+msgstr "耗時"
+
+msgid "Add a connector"
+msgstr "新增串接對象"
+
+msgid "Edit connector"
+msgstr "編輯串接對象"
+
+msgid "On: this connector may call the API"
+msgstr "啟用：這個串接對象可以呼叫 API"
+
+msgid "Integration account"
+msgstr "整合帳號"
+
+msgid "Choose an account"
+msgstr "選擇帳號"
+
+msgid "Create a user with no role (or the \"Points API\" role) for each outside system, then make an application password for it under Users › Profile. Administrators are not listed."
+msgstr "請替每個外部系統建立一個沒有角色（或角色為「Points API」）的使用者，再到「使用者 › 個人資料」替它產生應用程式密碼。管理員不會列在這裡。"
+
+msgid "Saving adds the matching capabilities to the account; unticking, switching off or deleting takes back the ones added here."
+msgstr "儲存時會替帳號加上對應的權限；取消勾選、停用或刪除時，會拿掉這裡加上的權限。"
+
+msgid "Add connector"
+msgstr "新增串接對象"
+
+msgid "Save connector"
+msgstr "儲存串接對象"
+
+msgid "Delete this connector and its call log. The outside system stops working at once."
+msgstr "刪除這個串接對象和它的呼叫紀錄。外部系統會立刻無法呼叫。"
+
+msgid "Delete connector"
+msgstr "刪除串接對象"
+
+msgid "Earlier access rules"
+msgstr "舊的存取方式"
+
+msgid "Before connectors, any shop manager account (or one with the Points API role) could call the API with an application password. While this is on, accounts that are not bound to a connector keep working that way. Add a connector for each outside system, check below that no calls arrive the earlier way any more, then switch this off."
+msgstr "在有串接對象之前，任何商店經理帳號（或角色為 Points API 的帳號）都能用應用程式密碼呼叫 API。這個選項開著時，沒有綁串接對象的帳號照舊可以這樣呼叫。請替每個外部系統新增串接對象，從下方確認已經沒有用舊方式進來的呼叫後，再把它關掉。"
+
+msgid "Allow accounts without a connector to call the API the earlier way"
+msgstr "允許沒有綁串接對象的帳號用舊方式呼叫 API"
+
+msgid "No calls the earlier way are recorded."
+msgstr "沒有用舊方式呼叫的紀錄。"
+
+msgid "Recent calls the earlier way"
+msgstr "最近用舊方式進來的呼叫"
+
+msgid "Read balances and the ledger"
+msgstr "查餘額和點數紀錄"
+
+msgid "Find a member by e-mail, phone or LINE ID"
+msgstr "用 Email、電話或 LINE ID 查會員"
+
+msgid "Sorry, you are not allowed to manage connectors."
+msgstr "抱歉，你沒有管理串接對象的權限。"
+
+msgid "Unknown action."
+msgstr "不明的動作。"
+
+msgid "%d recent call"
+msgid_plural "%d recent calls"
+msgstr[0] "最近 %d 次呼叫"
+
+msgid "This connector already has two keys. Revoke one before making another."
+msgstr "這個串接對象已經有兩把金鑰，請先作廢一把再產生新的。"
+
+msgid "This API key has expired: a newer key replaced it."
+msgstr "這把 API 金鑰已過期：已經換成較新的金鑰。"
+
+msgid "The API key does not exist or was revoked."
+msgstr "API 金鑰不存在或已作廢。"
+
+msgid "Outside systems (an ERP, a POS) that may call the store system points API. Each one gets its own API key and may only use the scopes ticked here. No WordPress account is needed."
+msgstr "可以呼叫店務系統點數 API 的外部系統（例如 ERP、POS）。每個系統有自己的 API 金鑰，只能使用這裡勾選的範圍，不需要 WordPress 帳號。"
+
+msgid "Connector deleted. Its API keys stopped working at once."
+msgstr "串接對象已刪除，它的 API 金鑰已立即失效。"
+
+msgid "API key revoked. It stopped working at once."
+msgstr "API 金鑰已作廢，已立即失效。"
+
+msgid "Tick the box to confirm."
+msgstr "請先勾選確認。"
+
+msgid "Tick the box to confirm that the current keys stop working at once."
+msgstr "請勾選確認：目前的金鑰會立即失效。"
+
+msgid "API key for %s"
+msgstr "%s 的 API 金鑰"
+
+msgid "Copy this key now. It is shown only this once; afterwards only its last four characters are kept."
+msgstr "請現在複製這把金鑰。它只會顯示這一次，之後只保留最後 4 碼。"
+
+msgid "API key"
+msgstr "API 金鑰"
+
+msgid "Give it to the outside system over a safe channel. It sends the key with every call; to check that it works, call the health endpoint:"
+msgstr "請用安全的管道交給外部系統，對方每次呼叫都要帶著它。要確認能不能用，可以呼叫健康檢查端點："
+
+msgid "API keys"
+msgstr "API 金鑰"
+
+msgid "No key"
+msgstr "沒有金鑰"
+
+msgid "Key"
+msgstr "金鑰"
+
+msgid "Add connector and make an API key"
+msgstr "新增串接對象並產生 API 金鑰"
+
+msgid "Delete this connector, its API keys and its call log. The outside system stops working at once."
+msgstr "刪除這個串接對象、它的 API 金鑰和呼叫紀錄。外部系統會立刻無法呼叫。"
+
+msgid "This connector has no API key yet, so it cannot call the API."
+msgstr "這個串接對象還沒有 API 金鑰，所以還不能呼叫 API。"
+
+msgid "Made"
+msgstr "建立時間"
+
+msgid "Last used"
+msgstr "最後使用"
+
+msgid "Expires"
+msgstr "到期時間"
+
+msgid "Confirm"
+msgstr "確認"
+
+msgid "Revoke"
+msgstr "作廢"
+
+msgid "Make a new key"
+msgstr "產生新金鑰"
+
+msgid "Normal change: the current key keeps working for 24 hours, so the outside system can switch over without a break."
+msgstr "一般更換：目前的金鑰再保留 24 小時，讓外部系統換新金鑰時不會中斷。"
+
+msgid "Revoke at once: the current keys stop working now. Use this when a key may have leaked."
+msgstr "立刻作廢：目前的金鑰馬上失效。金鑰可能外洩時用這個。"
+
+msgid "I understand the outside system stops working until it has the new key."
+msgstr "我了解外部系統在換上新金鑰之前會無法呼叫。"
+
+msgid "Before connectors, a shop manager account (or one with the Points API role) called the API with an application password. While this is on, such calls keep working as before. Give each outside system a connector and an API key, check below that no calls arrive the earlier way any more, then switch this off."
+msgstr "在有串接對象之前，是用商店經理帳號（或角色為 Points API 的帳號）加上應用程式密碼呼叫 API。這個選項開著時，這種呼叫照舊可用。請替每個外部系統新增串接對象並給它 API 金鑰，從下方確認已經沒有用舊方式進來的呼叫後，再把它關掉。"
+
+msgid "Allow calls without an API key, the earlier way"
+msgstr "允許不帶 API 金鑰、用舊方式呼叫"
+
+msgid "Accounts that called the earlier way"
+msgstr "用舊方式呼叫過的帳號"
+
+msgid "%1$s, last call %2$s"
+msgstr "%1$s，最後一次呼叫 %2$s"
+
+msgid "Server-to-server endpoints for an ERP or POS: read any member's balance (also inside the WooCommerce customer API) and add or deduct points with a reference that is never booked twice. Each outside system gets its own API key under Settings › Connectors."
+msgstr "提供 ERP 或 POS 伺服器對伺服器呼叫的端點：讀取任何會員的餘額（也在 WooCommerce 顧客 API 中），並以不會重複入帳的參考編號加扣點數。每個外部系統在「設定 › 串接對象」取得自己的 API 金鑰。"
+
+msgid "No credentials were received. Send the API key in the Authorization header."
+msgstr "沒有收到認證資訊。請把 API 金鑰放在 Authorization 標頭送出。"
+
+msgid "Calls without an API key are switched off on this site. Ask the site owner for an API key."
+msgstr "這個網站已關閉不帶 API 金鑰的呼叫，請向站長索取 API 金鑰。"
+
+msgid "API keys are only accepted over HTTPS."
+msgstr "API 金鑰只接受 HTTPS 連線。"
+
+msgid "Too many failed API key checks from this address; please wait a minute."
+msgstr "這個位址驗證 API 金鑰失敗太多次，請稍候一分鐘再試。"
+
+msgid "Connector: %s"
+msgstr "串接對象：%s"
+
+#. translators: %s: comma-separated account logins.
+#, php-format
+msgid "These accounts were tied to a connector, or refused, before this version: %s. They now follow the earlier rules again, so they may call the API if their role allows it. Check their role and application passwords."
+msgstr "這些帳號在這一版之前綁定過串接對象或被拒絕存取：%s。現在它們回到舊式規則，只要角色允許就能呼叫 API。請檢查它們的角色和應用程式密碼。"
+
+msgid "The store system API is off"
+msgstr "店務系統 API 未開啟"
+
+msgid "Connectors call the store system API, which is switched off on this site. Switch it on first; then add a connector here and give its API key to the outside system. Until a connector or the earlier access rules let a call in, the API refuses every call."
+msgstr "串接對象呼叫的是店務系統 API，這個網站目前沒有開啟。請先開啟，再到這裡新增串接對象，把它的 API 金鑰交給外部系統。在串接對象或舊的存取方式允許之前，API 會拒絕所有呼叫。"
+
+msgid "The store system API needs the points ledger, so the button switches the ledger on too."
+msgstr "店務系統 API 需要點數帳本，所以這個按鈕會一併開啟點數帳本。"
+
+msgid "Switch on the store system API"
+msgstr "開啟店務系統 API"
+
+msgid "The store system API is on. Add a connector to make its API key."
+msgstr "店務系統 API 已開啟。請新增串接對象來產生 API 金鑰。"
+
+msgid "Lets your ERP or POS read any member's balance and add or deduct points, server to server. Off by default. Reading: points/v1/users/{id}, and a moksa_points field in the WooCommerce customer API; adding or deducting: POST points/v1/users/{id}/adjust. Every call needs a reference (case-sensitive), and the same reference is never booked twice; a deduction larger than the balance is refused. Each outside system calls with its own API key, made under Settings › Connectors; a WooCommerce API key can read the moksa_points field only."
+msgstr "讓 ERP 或 POS 以伺服器對伺服器的方式讀取任何會員的餘額，並加點或扣點。預設關閉。讀取：points/v1/users/{id}，以及 WooCommerce 顧客 API 中的 moksa_points 欄位；加扣點：POST points/v1/users/{id}/adjust。每次呼叫都要帶參考編號（區分大小寫），同一個參考編號不會重複入帳；扣點超過餘額會被拒絕。每個外部系統用自己的 API 金鑰呼叫，金鑰在「設定 › 串接對象」產生；WooCommerce API 金鑰只能讀取 moksa_points 欄位。"
+
+#, php-format
+msgid "This key can do nothing yet: its connector has no scope ticked."
+msgstr "這把金鑰目前什麼都不能做：它的串接對象沒有勾選任何範圍。"
+
+#, php-format
+msgid "This key can: %s"
+msgstr "這把金鑰可以：%s"
+
+#, php-format
+msgid "To let the outside system add or deduct points, tick \"%s\"."
+msgstr "要讓外部系統加點或扣點，請勾選「%s」。"
+
+msgid "Successful calls: the last one for each request, updated at most once a minute. Failed calls: each of the last 200. Points added or deducted are all in the ledger."
+msgstr "成功的呼叫：每種請求只留最後一次，最多每分鐘更新一次。失敗的呼叫：保留最近 200 筆。所有加點、扣點都記在帳本裡。"
+
+msgid "Adding or deducting points and finding members also need reading, so it is ticked along with them when saved."
+msgstr "加點或扣點、查會員都需要讀取權限，所以儲存時會一併勾選「查餘額和點數紀錄」。"
+
+#, php-format
+msgid "Calls the earlier way: last success of %1$d requests, %2$d failed calls"
+msgstr "用舊方式進來的呼叫：%1$d 種請求的最後一次成功、%2$d 筆失敗"
+
+#, php-format
+msgid "Call log: last success of %1$d requests, %2$d failed calls"
+msgstr "呼叫紀錄：%1$d 種請求的最後一次成功、%2$d 筆失敗"
+
+msgid "Last success of each request"
+msgstr "每種請求最後一次成功"
+
+msgid "One line per request (method, route and key or account). The time is when the line was last written: another success of the same request less than a minute later does not change it, so the latest call can be up to a minute later than shown."
+msgstr "每種請求（方法、路由、金鑰或帳號）一行。時間是這一行最後寫入的時間：同一種請求在一分鐘內再成功，不會更新這一行，所以實際最後一次呼叫可能比顯示的晚，最多不到一分鐘。"
+
+msgid "None yet."
+msgstr "目前沒有。"
+
+#, php-format
+msgid "Failed calls (each of the last %d)"
+msgstr "失敗的呼叫（逐筆保留最近 %d 筆）"
+
+msgid "Points added or deducted are all in the ledger, one line each."
+msgstr "所有加點、扣點都逐筆記在帳本裡。"

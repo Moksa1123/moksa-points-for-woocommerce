@@ -23,6 +23,7 @@ final class AdminNav {
 	public const HIDDEN = array(
 		'moksafopoi-settings-display' => 'moksafopoi-settings',
 		'moksafopoi-settings-tools'   => 'moksafopoi-settings',
+		'moksafopoi-settings-connectors' => 'moksafopoi-settings',
 		'moksafopoi-bulk'             => 'moksafopoi-ledger',
 	);
 
@@ -41,9 +42,11 @@ final class AdminNav {
 	 * @param string   $cap   Capability.
 	 * @param string   $slug  Page slug.
 	 * @param callable $cb    Render callback.
+	 * @return string The screen's hook suffix ('' when the user may not see it).
 	 */
-	public static function hidden_page( string $title, string $cap, string $slug, callable $cb ): void {
-		add_submenu_page( self::parent(), $title, $title, $cap, $slug, $cb, 99 );
+	public static function hidden_page( string $title, string $cap, string $slug, callable $cb ): string {
+		$hook = add_submenu_page( self::parent(), $title, $title, $cap, $slug, $cb, 99 );
+		return is_string( $hook ) ? $hook : '';
 	}
 
 	/** Hide the menu items of the screens reached from a sibling, on every admin screen. */

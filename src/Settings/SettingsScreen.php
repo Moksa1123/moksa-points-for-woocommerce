@@ -965,7 +965,7 @@ final class SettingsScreen {
 				'desc'   => __( 'Opens points features to AI assistants, headless storefronts and store systems. Ability registration is off until you switch it on, and every ability is capability-checked, so an assistant can never do more than you could by hand. The external MCP server is off until you switch it on.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_restapi_enabled', __( 'Customer REST API', 'moksa-points-for-woocommerce' ), __( 'Read-only endpoints for a headless storefront or app: points/v1/me and points/v1/me/history. They always serve the logged-in customer only — there is no user_id parameter, so one member can never read another.', 'moksa-points-for-woocommerce' ) ),
-					self::toggle( 'moksafopoi_storeapi_enabled', __( 'Store system API (ERP / POS)', 'moksa-points-for-woocommerce' ), __( 'Lets your ERP or POS read any member\'s balance and add or deduct points, server to server. Off by default. Reading: points/v1/users/{id}, and a moksa_points field in the WooCommerce customer API; adding or deducting: POST points/v1/users/{id}/adjust. Every call needs a reference (case-sensitive), and the same reference is never booked twice; a deduction larger than the balance is refused. Requires a shop manager account with an Application Password, or better a user with the "Points API (store system)" role, which can do nothing else; a WooCommerce API key can read the moksa_points field only.', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_storeapi_enabled', __( 'Store system API (ERP / POS)', 'moksa-points-for-woocommerce' ), __( 'Lets your ERP or POS read any member\'s balance and add or deduct points, server to server. Off by default. Reading: points/v1/users/{id}, and a moksa_points field in the WooCommerce customer API; adding or deducting: POST points/v1/users/{id}/adjust. Every call needs a reference (case-sensitive), and the same reference is never booked twice; a deduction larger than the balance is refused. Each outside system calls with its own API key, made under Settings › Connectors; a WooCommerce API key can read the moksa_points field only.', 'moksa-points-for-woocommerce' ) ),
 					self::dep( self::text( 'moksafopoi_store_api_ips', __( 'Store system API: allowed addresses', 'moksa-points-for-woocommerce' ), __( 'Accept store system calls only from these IP addresses (comma separated); any other address is refused. Optional: leave empty to allow any address. Behind a proxy or CDN the address seen here may be the proxy\'s.', 'moksa-points-for-woocommerce' ), '', '203.0.113.10' ), 'moksafopoi_storeapi_enabled' ),
 					self::toggle( 'moksafopoi_abilities_enabled', __( 'Points AI abilities (Abilities)', 'moksa-points-for-woocommerce' ), __( 'Register points features as WordPress AI abilities (Abilities) for use by AI assistants.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_mcp_enabled', __( 'MCP module', 'moksa-points-for-woocommerce' ), __( 'Load the MCP server module (still requires the "External MCP server" toggle below to actually open access).', 'moksa-points-for-woocommerce' ) ),
@@ -1312,8 +1312,7 @@ final class SettingsScreen {
 	private static function render_shell_open( array $spec ): void {
 		echo '<div class="mowp-shell" data-ns="moksa-points-for-woocommerce"'
 			. ' data-moksa-search="' . esc_attr__( 'Search settings', 'moksa-points-for-woocommerce' ) . '"'
-			. ' data-moksa-search-empty="' . esc_attr__( 'No settings match your search.', 'moksa-points-for-woocommerce' ) . '"'
-			. ' data-moksa-toc="' . esc_attr__( 'On this page', 'moksa-points-for-woocommerce' ) . '">';
+			. ' data-moksa-search-empty="' . esc_attr__( 'No settings match your search.', 'moksa-points-for-woocommerce' ) . '">';
 		echo '<div class="mowp-intro"><h1>' . esc_html( (string) $spec['label'] ) . '</h1>'
 			. '<p>' . esc_html( (string) $spec['desc'] ) . '</p></div>';
 	}
@@ -1343,7 +1342,17 @@ final class SettingsScreen {
 			$current = $on_page === $page;
 			echo '<a class="moksafopoi-tablink' . ( $current ? ' is-current' : '' ) . '" href="' . esc_url( self::page_url( $on_page ) . '#' . $slug ) . '"' . ( $current ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
 		}
+		// Connectors: a page of its own, shown while the store-system API is on, to those who run the site.
+		if ( \Moksafopoi\Modules\StoreApi\ConnectorsScreen::available() ) {
+			$current = 'connectors' === $page;
+			echo '<a class="moksafopoi-tablink' . ( $current ? ' is-current' : '' ) . '" href="' . esc_url( \Moksafopoi\Modules\StoreApi\ConnectorsScreen::url() ) . '"' . ( $current ? ' aria-current="page"' : '' ) . '>' . esc_html__( 'Connectors', 'moksa-points-for-woocommerce' ) . '</a>';
+		}
 		echo '</div>';
+	}
+
+	/** The settings tab row for a page outside {@see pages()} (the connectors page). */
+	public static function render_nav( string $page ): void {
+		self::render_tab_row( $page, array(), '' );
 	}
 
 	/**

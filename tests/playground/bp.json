@@ -10,6 +10,7 @@
       "moksafopoi_redeem_enabled": "yes",
       "moksafopoi_earntriggers_enabled": "yes",
       "moksafopoi_storeapi_enabled": "yes",
+      "moksafopoi_api_legacy_access": "yes",
       "moksafopoi_spendrules_enabled": "yes",
       "moksafopoi_refund_enabled": "yes",
       "woocommerce_currency": "TWD",

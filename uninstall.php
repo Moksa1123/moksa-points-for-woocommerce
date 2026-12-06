@@ -26,7 +26,7 @@ declare( strict_types=1 );
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 // uninstall.php runs without the plugin's autoloader: load the few classes used here directly.
-foreach ( array( 'OptionRegistry', 'MetaKeys', 'LedgerStore', 'RewardStore', 'RefCodeIndex', 'ApiRole' ) as $moksafopoi_class ) {
+foreach ( array( 'OptionRegistry', 'MetaKeys', 'LedgerStore', 'RewardStore', 'RefCodeIndex', 'ApiRole', 'Connectors' ) as $moksafopoi_class ) {
 	require_once __DIR__ . '/src/Support/' . $moksafopoi_class . '.php';
 }
 
@@ -116,7 +116,8 @@ function moksafopoi_uninstall_site(): void {
 	// 5) Custom tables.
 	\Moksafopoi\Support\LedgerStore::drop_table();
 
-	// 6) The "Points API" role.
+	// 6) Connectors (their options and the API capabilities added to users) and the "Points API" role.
+	\Moksafopoi\Support\Connectors::uninstall();
 	\Moksafopoi\Support\ApiRole::uninstall();
 }
 

@@ -113,6 +113,9 @@ final class Plugin {
 		// Always-on: the dedicated "Points API" role for store systems.
 		Support\ApiRole::register();
 
+		// Always-on: connectors (outside systems allowed to call the store-system API) and their upgrade.
+		Support\Connectors::register();
+
 		// Always-on: 顯示型短碼([moksafopoi_balance] / [moksafopoi_show_if])。純唯讀,
 		// 不出現在內容中就零成本。
 		Support\Shortcodes::register();
@@ -127,6 +130,8 @@ final class Plugin {
 		// Admin-only: 訂單編輯畫面「點數異動」唯讀一行(賺點 / 扣點 / 儲值金,讀帳本 order_id 索引)。
 		if ( is_admin() ) {
 			Support\AdminOrderInfo::register();
+			// Always-on: the connectors page, which offers to switch the store system API on while it is off.
+			Modules\StoreApi\ConnectorsScreen::boot();
 		}
 
 		// Screens without their own menu item still highlight the item they belong to.

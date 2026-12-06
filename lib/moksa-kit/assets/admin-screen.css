@@ -5,9 +5,12 @@ form[data-moksa-ready] .mowp-save {
 	position: sticky;
 	bottom: 0;
 	z-index: 5;
-	margin-left: calc(-1 * var(--moksa-space-4, 16px));
-	margin-right: calc(-1 * var(--moksa-space-4, 16px));
+	/* Same edges as the section cards above it. */
+	margin-left: 0;
+	margin-right: 0;
 	padding: var(--moksa-space-3, 12px) var(--moksa-space-4, 16px);
+	border: 1px solid var(--moksa-border, #e2e8f0);
+	border-radius: var(--moksa-radius-m, 8px);
 	background: var(--moksa-surface, #fff);
 	box-shadow: 0 -6px 12px -8px rgba(15, 23, 42, .18);
 }
