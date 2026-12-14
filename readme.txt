@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -127,6 +127,11 @@ To change a key, make a new one on the connector: the normal way keeps the curre
 No. Accounts that call the API with an application password (shop managers, or accounts with the "Points API" role or its capabilities) keep working as before while "Earlier access rules" is on. It is on for every site that updates; a new install starts with it off. Updating does not change any account, role or capability. To move over: add a connector, give its API key to the outside system, check on the Connectors screen that no calls arrive the earlier way any more, then switch "Earlier access rules" off.
 
 == Changelog ==
+
+= 1.4.1 =
+* Change: the Overview's issuance sources show each source by name (sign-up bonus, cashback, manual adjustment and so on) instead of its code; a code another plugin adds is still shown as it is. My Points uses the same names.
+* Change: Settings > Connectors updates the last success of a request right away when that request failed since its last success, so a request that works again no longer shows its earlier failure as the latest call.
+* Change: the bundled Traditional Chinese translation drops 44 unused strings and covers the new source names.
 
 = 1.4.0 =
 * New: connectors for the store system API. Each outside system gets its own API key (no WordPress account needed), its own scopes (read, add or deduct points, find members) and its own rate limit, and every call is checked against it. Keys are shown once and stored only as a hash; up to two keys per connector, with a 24-hour overlap when a key is changed or "Revoke at once" for a leaked key. Settings > Connectors lists, for each connector, the last successful call of each kind and the last 200 failed calls; while the store system API is off, the page offers to switch it on.
@@ -261,6 +266,9 @@ No. Accounts that call the API with an application password (shop managers, or a
 * Fully internationalised; translations are served from translate.wordpress.org.
 
 == Upgrade Notice ==
+
+= 1.4.1 =
+Readable source names on the Overview and in My Points, and a call log that shows when a failed request works again. Nothing else changes.
 
 = 1.4.0 =
 Connectors for the store system API, each with its own API key, scopes, call log and a health check. Existing API accounts keep working; see the FAQ to move them over to keys.

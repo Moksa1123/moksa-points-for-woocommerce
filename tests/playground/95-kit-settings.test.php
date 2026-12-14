@@ -277,7 +277,9 @@ ob_start();
 SettingsScreen::render();
 $html = (string) ob_get_clean();
 t_eq( 'stored values out of the rules are pointed out', 2, substr_count( $html, 'moksafopoi-stored-invalid' ) );
-t_ok( 'a stored value off the list stays selected', false !== strpos( $html, '<option value="sideways" selected>' ) );
+// Attribute order is not fixed: WordPress 7.2 may print `selected` before `value`.
+$t_selected = static fn( string $h, string $v ): bool => 1 === preg_match( '/<option(?=[^>]*\svalue="' . preg_quote( $v, '/' ) . '")(?=[^>]*\sselected[\s>="])[^>]*>/', $h );
+t_ok( 'a stored value off the list stays selected', $t_selected( $html, 'sideways' ) );
 t_ok( 'the form leaves range checks to the server', false !== strpos( $html, 'novalidate' ) );
 t_eq( 'showing the page rewrote nothing', '0', get_option( 'moksafopoi_transfer_min' ) );
 
@@ -409,7 +411,7 @@ update_option( 'moksafopoi_redeem_only_cats', $b . ',999999' );
 ob_start();
 SettingsScreen::render();
 $html = (string) ob_get_clean();
-t_ok( 'picker shows the existing term only', false !== strpos( $html, '<option value="' . $b . '" selected>' ) && false === strpos( $html, 'value="999999"' ) );
+t_ok( 'picker shows the existing term only', $t_selected( $html, (string) $b ) &&false === strpos( $html, 'value="999999"' ) );
 $to = $classic(
 	array(
 		'moksafopoi_scope'            => 'main',

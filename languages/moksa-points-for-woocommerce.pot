@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-05T17:39:37+00:00\n"
-"Project-Id-Version: Moksa Points for WooCommerce 1.4.0\n"
+"POT-Creation-Date: 2026-12-14T15:42:54+00:00\n"
+"Project-Id-Version: Moksa Points for WooCommerce 1.4.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-points-for-woocommerce\n"
 "X-Domain: moksa-points-for-woocommerce\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -41,10 +41,10 @@ msgid "https://moksaweb.com/"
 msgstr ""
 
 #: moksa-points-for-woocommerce.php:84
-#: src/Modules/MyAccount/Endpoint.php:640
-#: src/Modules/MyAccount/Endpoint.php:660
-#: src/Modules/MyAccount/Endpoint.php:686
-#: src/Modules/MyAccount/Endpoint.php:697
+#: src/Modules/MyAccount/Endpoint.php:641
+#: src/Modules/MyAccount/Endpoint.php:661
+#: src/Modules/MyAccount/Endpoint.php:687
+#: src/Modules/MyAccount/Endpoint.php:698
 #: src/Modules/PointsAdmin/LedgerBrowser.php:83
 #: src/Modules/PointsAdmin/Module.php:277
 #: src/Modules/ProductPoints/Module.php:48
@@ -536,7 +536,8 @@ msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1208
 #: src/Modules/Abilities/Ability.php:2005
-#: src/Modules/MyAccount/Endpoint.php:834
+#: src/Support/SourceLabels.php:34
+#: src/Support/SourceLabels.php:35
 msgid "Manual adjustment"
 msgstr ""
 
@@ -919,46 +920,46 @@ msgstr ""
 msgid "Register points lookup / reporting / adjustment as WordPress Abilities for the command palette, REST and MCP"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:35
+#: src/Modules/AdminMenu/Dashboard.php:36
 msgid "Moksa Points management"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:36
+#: src/Modules/AdminMenu/Dashboard.php:37
 msgid "A central place to view the points circulation overview, manage the redemption catalog, and adjust settings."
 msgstr ""
 
 #. translators: %s: the (customisable) points unit, e.g.「點」「金幣」.
-#: src/Modules/AdminMenu/Dashboard.php:48
+#: src/Modules/AdminMenu/Dashboard.php:49
 #, php-format
 msgid "Total %s issued"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:53
+#: src/Modules/AdminMenu/Dashboard.php:54
 msgid "Total redeemed / applied"
 msgstr ""
 
 #. translators: %s: the (customisable) points unit, e.g.「點」「金幣」.
-#: src/Modules/AdminMenu/Dashboard.php:57
+#: src/Modules/AdminMenu/Dashboard.php:58
 #, php-format
 msgid "%s in circulation"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:62
+#: src/Modules/AdminMenu/Dashboard.php:63
 #: src/Modules/RewardAdmin/Screen.php:76
 msgid "Redemption items"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:72
+#: src/Modules/AdminMenu/Dashboard.php:73
 #: src/Settings/SettingsScreen.php:158
 #: src/Settings/SettingsScreen.php:159
 msgid "Points settings"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:73
+#: src/Modules/AdminMenu/Dashboard.php:74
 msgid "Enable / disable each points feature module."
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:78
+#: src/Modules/AdminMenu/Dashboard.php:79
 #: src/Modules/RewardAdmin/Module.php:34
 #: src/Modules/RewardAdmin/Module.php:71
 #: src/Modules/RewardAdmin/Module.php:72
@@ -966,11 +967,11 @@ msgstr ""
 msgid "Redemption catalog"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:79
+#: src/Modules/AdminMenu/Dashboard.php:80
 msgid "Manage items redeemable with points (template, cost, stock, availability)."
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:85
+#: src/Modules/AdminMenu/Dashboard.php:86
 #: src/Modules/Campaign/Module.php:35
 #: src/Modules/Campaign/Module.php:105
 #: src/Modules/Campaign/Module.php:106
@@ -979,109 +980,109 @@ msgstr ""
 msgid "Marketing campaigns"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:86
+#: src/Modules/AdminMenu/Dashboard.php:87
 msgid "A platform-wide campaign hub: limited-time double points, commission multipliers, member discounts."
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:129
+#: src/Modules/AdminMenu/Dashboard.php:130
 msgid "Set the purchase earning rate (points per NT$1)"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:130
+#: src/Modules/AdminMenu/Dashboard.php:131
 msgid "Enable at least one earning method (purchase points / behavior rewards)"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:131
+#: src/Modules/AdminMenu/Dashboard.php:132
 msgid "Create a redemption item, or enable the My Account \"My points\" page"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:137
+#: src/Modules/AdminMenu/Dashboard.php:138
 msgid "Start collecting points in three steps"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:150
+#: src/Modules/AdminMenu/Dashboard.php:151
 msgid "Don't show again"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:165
+#: src/Modules/AdminMenu/Dashboard.php:166
 msgid "Points activity in the last 30 days"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:174
+#: src/Modules/AdminMenu/Dashboard.php:175
 msgid "Issued"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:175
+#: src/Modules/AdminMenu/Dashboard.php:176
 msgid "Redeemed / applied"
 msgstr ""
 
 #. translators: %s: the highest single-day value on the chart.
-#: src/Modules/AdminMenu/Dashboard.php:179
+#: src/Modules/AdminMenu/Dashboard.php:180
 #, php-format
 msgid "Daily peak %s"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:189
+#: src/Modules/AdminMenu/Dashboard.php:190
 msgid "Issuance sources breakdown (30 days)"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:191
+#: src/Modules/AdminMenu/Dashboard.php:192
 msgid "No issuance records in this period."
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:207
+#: src/Modules/AdminMenu/Dashboard.php:212
 msgid "Top 10 balances"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:209
+#: src/Modules/AdminMenu/Dashboard.php:214
 msgid "No balance data yet."
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:383
+#: src/Modules/AdminMenu/Dashboard.php:388
 msgid "Liability and breakage forecast"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:388
+#: src/Modules/AdminMenu/Dashboard.php:393
 msgid "Outstanding liability (NT$)"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:392
+#: src/Modules/AdminMenu/Dashboard.php:397
 msgid "Expiring within 30 days"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:396
+#: src/Modules/AdminMenu/Dashboard.php:401
 msgid "Redeemed of all issued"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:400
+#: src/Modules/AdminMenu/Dashboard.php:405
 msgid "Expired unused (breakage)"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:417
+#: src/Modules/AdminMenu/Dashboard.php:422
 msgid "Entry reward"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:418
+#: src/Modules/AdminMenu/Dashboard.php:423
 msgid "Core reward"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:419
+#: src/Modules/AdminMenu/Dashboard.php:424
 msgid "Aspirational reward"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:422
+#: src/Modules/AdminMenu/Dashboard.php:427
 msgid "Suggested reward"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:422
+#: src/Modules/AdminMenu/Dashboard.php:427
 msgid "Price (points)"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:422
+#: src/Modules/AdminMenu/Dashboard.php:427
 msgid "Members within reach"
 msgstr ""
 
-#: src/Modules/AdminMenu/Dashboard.php:422
+#: src/Modules/AdminMenu/Dashboard.php:427
 msgid "Why"
 msgstr ""
 
@@ -1755,7 +1756,7 @@ msgid "Cancelled at checkout: the change in points used when the order was place
 msgstr ""
 
 #: src/Modules/CheckoutRedeem/Module.php:740
-#: src/Modules/MyAccount/Endpoint.php:402
+#: src/Modules/MyAccount/Endpoint.php:403
 #: src/Modules/Redeem/Module.php:23
 #: src/Settings/SettingsScreen.php:320
 #: src/Settings/SettingsScreen.php:693
@@ -1787,7 +1788,7 @@ msgstr ""
 
 #: src/Modules/EarnOnCoupon/Module.php:29
 #: src/Modules/EarnOnCoupon/Module.php:71
-#: src/Modules/MyAccount/Endpoint.php:830
+#: src/Support/SourceLabels.php:46
 msgid "Add points on coupon use"
 msgstr ""
 
@@ -1846,6 +1847,7 @@ msgstr ""
 #: src/Modules/EarnTriggers/Module.php:263
 #: src/Modules/Engage/HowToEarn.php:80
 #: src/Modules/Quests/Quests.php:52
+#: src/Support/SourceLabels.php:52
 msgid "Daily check-in"
 msgstr ""
 
@@ -1910,6 +1912,7 @@ msgid "Earn on every purchase"
 msgstr ""
 
 #: src/Modules/Engage/HowToEarn.php:66
+#: src/Support/SourceLabels.php:48
 msgid "Sign-up bonus"
 msgstr ""
 
@@ -1952,6 +1955,7 @@ msgid "Get %s in your birthday month."
 msgstr ""
 
 #: src/Modules/Engage/HowToEarn.php:101
+#: src/Support/SourceLabels.php:51
 msgid "Membership anniversary"
 msgstr ""
 
@@ -2152,12 +2156,13 @@ msgid "How many points one unit of this product grants. Purchased points are spe
 msgstr ""
 
 #: src/Modules/GiftCard/Module.php:268
-#: src/Modules/MyAccount/Endpoint.php:832
 #: src/Settings/SettingsScreen.php:309
+#: src/Support/SourceLabels.php:78
 msgid "Gift card top-up"
 msgstr ""
 
 #: src/Modules/GiftCard/Module.php:291
+#: src/Support/SourceLabels.php:80
 msgid "Points pack purchase"
 msgstr ""
 
@@ -2220,13 +2225,13 @@ msgstr ""
 #. translators: %s: rank position, e.g. "1".
 #. translators: %s: rank position, e.g. "3".
 #: src/Modules/Leaderboard/Module.php:366
-#: src/Modules/MyAccount/Endpoint.php:553
+#: src/Modules/MyAccount/Endpoint.php:554
 #, php-format
 msgid "No. %s"
 msgstr ""
 
 #: src/Modules/Ledger/Expiry.php:63
-#: src/Modules/MyAccount/Endpoint.php:839
+#: src/Support/SourceLabels.php:87
 msgid "Points expiry"
 msgstr ""
 
@@ -2275,275 +2280,245 @@ msgstr ""
 msgid "Offers the points Abilities as tools to external AI clients over MCP (requires the separate server toggle)"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:52
-#: src/Modules/MyAccount/Endpoint.php:57
-#: src/Modules/MyAccount/Endpoint.php:523
+#: src/Modules/MyAccount/Endpoint.php:53
+#: src/Modules/MyAccount/Endpoint.php:58
+#: src/Modules/MyAccount/Endpoint.php:524
 msgid "My points"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:66
+#: src/Modules/MyAccount/Endpoint.php:67
 msgid "Please log in to view your points."
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:99
+#: src/Modules/MyAccount/Endpoint.php:100
 msgid "Use points"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:108
+#: src/Modules/MyAccount/Endpoint.php:109
 msgid "History"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:117
+#: src/Modules/MyAccount/Endpoint.php:118
 msgid "Ways to earn"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:126
+#: src/Modules/MyAccount/Endpoint.php:127
 msgid "Tier & badges"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:189
+#: src/Modules/MyAccount/Endpoint.php:190
 msgid "My points sections"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:252
+#: src/Modules/MyAccount/Endpoint.php:253
 msgid "My achievement badges"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:255
+#: src/Modules/MyAccount/Endpoint.php:256
 msgid "No badges earned yet — keep earning points to unlock them!"
 msgstr ""
 
 #. translators: 1: next badge name (with icon), 2: points still needed.
-#: src/Modules/MyAccount/Endpoint.php:285
+#: src/Modules/MyAccount/Endpoint.php:286
 #, php-format
 msgid "%2$s to go until the next badge \"%1$s\""
 msgstr ""
 
 #. translators: 1: points amount (e.g. "300 點"), 2: expiry date (e.g. "2026-07-14").
-#: src/Modules/MyAccount/Endpoint.php:327
+#: src/Modules/MyAccount/Endpoint.php:328
 #, php-format
 msgid "Expiring soon: %1$s will expire on %2$s"
 msgstr ""
 
 #. translators: 1: points earned per NT$1 spent (number); 2: the points unit, e.g.「點」.
-#: src/Modules/MyAccount/Endpoint.php:346
+#: src/Modules/MyAccount/Endpoint.php:347
 #, php-format
 msgid "Earn %1$s %2$s per NT$1 spent"
 msgstr ""
 
 #. translators: 1: points required to redeem NT$1 (with unit, e.g.「100 點」).
-#: src/Modules/MyAccount/Endpoint.php:352
+#: src/Modules/MyAccount/Endpoint.php:353
 #, php-format
 msgid "%s = NT$1"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:357
+#: src/Modules/MyAccount/Endpoint.php:358
 msgid "Earning / redemption rate"
 msgstr ""
 
 #. translators: %s: minimum points (with unit) needed to start redeeming, e.g.「100 點」.
-#: src/Modules/MyAccount/Endpoint.php:365
+#: src/Modules/MyAccount/Endpoint.php:366
 #, php-format
 msgid "Reach %s to redeem at checkout"
 msgstr ""
 
 #. translators: %s: points still needed for this reward, with unit.
-#: src/Modules/MyAccount/Endpoint.php:419
+#: src/Modules/MyAccount/Endpoint.php:420
 #, php-format
 msgid "%s more needed"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:428
+#: src/Modules/MyAccount/Endpoint.php:429
 #: src/Modules/MyAccount/Mall.php:124
 msgid "Out of stock"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:428
+#: src/Modules/MyAccount/Endpoint.php:429
 #: src/Modules/MyAccount/Mall.php:128
 msgid "Redeem now"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:428
+#: src/Modules/MyAccount/Endpoint.php:429
 #: src/Modules/MyAccount/Mall.php:126
 msgid "Insufficient points"
 msgstr ""
 
 #. translators: %s: the created order number.
-#: src/Modules/MyAccount/Endpoint.php:497
+#: src/Modules/MyAccount/Endpoint.php:498
 #, php-format
 msgid "Redemption successful! We have created gift order #%s and will ship it shortly."
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:501
+#: src/Modules/MyAccount/Endpoint.php:502
 msgid "Redemption successful! Your gift order has been created and will ship shortly."
 msgstr ""
 
 #. translators: %s: minted coupon code.
-#: src/Modules/MyAccount/Endpoint.php:507
+#: src/Modules/MyAccount/Endpoint.php:508
 #, php-format
 msgid "Redemption successful! Your coupon code: %s"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:512
+#: src/Modules/MyAccount/Endpoint.php:513
 msgid "Redemption successful!"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:527
+#: src/Modules/MyAccount/Endpoint.php:528
 #: src/Modules/PointsAdmin/Module.php:280
 msgid "Current points"
 msgstr ""
 
 #. translators: %s: what the member's points take off at checkout, e.g. "NT$25".
-#: src/Modules/MyAccount/Endpoint.php:534
+#: src/Modules/MyAccount/Endpoint.php:535
 #, php-format
 msgid "Worth about %s at checkout"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:542
-#: src/Modules/MyAccount/Endpoint.php:641
-#: src/Modules/MyAccount/Endpoint.php:661
+#: src/Modules/MyAccount/Endpoint.php:543
+#: src/Modules/MyAccount/Endpoint.php:642
+#: src/Modules/MyAccount/Endpoint.php:662
 #: src/Modules/PointsAdmin/LedgerBrowser.php:83
+#: src/Support/SourceLabels.php:76
 msgid "Store credit"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:549
+#: src/Modules/MyAccount/Endpoint.php:550
 msgid "Leaderboard"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:563
+#: src/Modules/MyAccount/Endpoint.php:564
 msgid "Tier"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:588
+#: src/Modules/MyAccount/Endpoint.php:589
 #: src/Modules/TierLadder/Module.php:127
 msgid "You have reached the highest tier — thank you!"
 msgstr ""
 
 #. translators: %s: the next tier name.
-#: src/Modules/MyAccount/Endpoint.php:598
+#: src/Modules/MyAccount/Endpoint.php:599
 #: src/Modules/TierLadder/Module.php:138
 #, php-format
 msgid "Next tier: %s"
 msgstr ""
 
 #. translators: 1: points still needed, with unit, e.g.「2,400 點」; 2: the next tier name.
-#: src/Modules/MyAccount/Endpoint.php:607
+#: src/Modules/MyAccount/Endpoint.php:608
 #: src/Modules/TierLadder/Module.php:147
 #, php-format
 msgid "%1$s to go until %2$s"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:628
+#: src/Modules/MyAccount/Endpoint.php:629
 msgid "Points history"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:631
+#: src/Modules/MyAccount/Endpoint.php:632
 msgid "No points history yet. Points you earn and spend will be listed here."
-msgstr ""
-
-#: src/Modules/MyAccount/Endpoint.php:638
-#: src/Modules/MyAccount/Endpoint.php:658
-#: src/Modules/MyAccount/Endpoint.php:684
-#: src/Modules/MyAccount/Endpoint.php:695
-msgid "Date"
 msgstr ""
 
 #: src/Modules/MyAccount/Endpoint.php:639
 #: src/Modules/MyAccount/Endpoint.php:659
 #: src/Modules/MyAccount/Endpoint.php:685
 #: src/Modules/MyAccount/Endpoint.php:696
+msgid "Date"
+msgstr ""
+
+#: src/Modules/MyAccount/Endpoint.php:640
+#: src/Modules/MyAccount/Endpoint.php:660
+#: src/Modules/MyAccount/Endpoint.php:686
+#: src/Modules/MyAccount/Endpoint.php:697
 msgid "Item"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:642
-#: src/Modules/MyAccount/Endpoint.php:662
+#: src/Modules/MyAccount/Endpoint.php:643
+#: src/Modules/MyAccount/Endpoint.php:663
 #: src/Modules/PointsAdmin/LedgerBrowser.php:83
 msgid "Balance"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:681
+#: src/Modules/MyAccount/Endpoint.php:682
 msgid "Earlier points records"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:682
+#: src/Modules/MyAccount/Endpoint.php:683
 msgid "Records from the points system this shop used before. Your balance already includes them."
 msgstr ""
 
 #. translators: %d: order number.
-#: src/Modules/MyAccount/Endpoint.php:692
+#: src/Modules/MyAccount/Endpoint.php:693
 #, php-format
 msgid "(order #%d)"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:710
+#: src/Modules/MyAccount/Endpoint.php:711
 msgid "Points history pages"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:713
+#: src/Modules/MyAccount/Endpoint.php:714
 msgid "Previous"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:717
+#: src/Modules/MyAccount/Endpoint.php:718
 msgid "Next"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:831
-msgid "Purchase cashback"
-msgstr ""
-
-#: src/Modules/MyAccount/Endpoint.php:833
-#: src/Modules/SpendRules/Module.php:34
-#: src/Modules/SpendRules/Module.php:257
-#: src/Settings/SettingsScreen.php:189
-msgid "Earn points on purchase"
-msgstr ""
-
 #: src/Modules/MyAccount/Endpoint.php:835
-msgid "Redeem for a coupon"
-msgstr ""
-
-#: src/Modules/MyAccount/Endpoint.php:836
-msgid "Redeem for a product"
-msgstr ""
-
-#: src/Modules/MyAccount/Endpoint.php:837
-msgid "Checkout redemption"
-msgstr ""
-
-#: src/Modules/MyAccount/Endpoint.php:838
-msgid "Refund reversal"
-msgstr ""
-
-#: src/Modules/MyAccount/Endpoint.php:840
-msgid "Opening balance import"
-msgstr ""
-
-#: src/Modules/MyAccount/Endpoint.php:846
 msgid "Earned"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:847
+#: src/Modules/MyAccount/Endpoint.php:836
 msgid "Redeemed"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:848
+#: src/Modules/MyAccount/Endpoint.php:837
 #: src/Modules/StoreApi/ConnectorsScreen.php:344
 msgid "Expired"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:849
+#: src/Modules/MyAccount/Endpoint.php:838
 msgid "Adjustment"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:850
+#: src/Modules/MyAccount/Endpoint.php:839
 msgid "Top-up"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:851
+#: src/Modules/MyAccount/Endpoint.php:840
 msgid "Deducted"
 msgstr ""
 
-#: src/Modules/MyAccount/Endpoint.php:853
+#: src/Modules/MyAccount/Endpoint.php:842
 #: src/Settings/SettingsScreen.php:3340
 #: src/Settings/SettingsScreen.php:3360
 msgid "Change"
@@ -3026,6 +3001,8 @@ msgid "This discount reward is misconfigured (no amount)."
 msgstr ""
 
 #: src/Modules/Redeem/Service.php:315
+#: src/Support/SourceLabels.php:67
+#: src/Support/SourceLabels.php:69
 msgid "Redeemed points for store credit"
 msgstr ""
 
@@ -3100,10 +3077,12 @@ msgid "No referral reward for this purchase (%s)."
 msgstr ""
 
 #: src/Modules/Referral/Module.php:353
+#: src/Support/SourceLabels.php:59
 msgid "Referral reward"
 msgstr ""
 
 #: src/Modules/Referral/Module.php:370
+#: src/Support/SourceLabels.php:60
 msgid "Referred friend reward"
 msgstr ""
 
@@ -3135,6 +3114,7 @@ msgstr ""
 
 #: src/Modules/Referral/SignupReward.php:244
 #: src/Settings/SettingsScreen.php:866
+#: src/Support/SourceLabels.php:62
 msgid "Referral sign-up reward"
 msgstr ""
 
@@ -3350,6 +3330,7 @@ msgstr ""
 
 #: src/Modules/RewardAdmin/Screen.php:242
 #: src/Modules/RewardAdmin/Screen.php:435
+#: src/Support/SourceLabels.php:64
 msgid "Redemption code"
 msgstr ""
 
@@ -3437,6 +3418,13 @@ msgstr ""
 #: src/Modules/SpendRules/EarnPreview.php:109
 #: src/Settings/SettingsScreen.php:359
 msgid "Earn about {points} {points_label} on purchase"
+msgstr ""
+
+#: src/Modules/SpendRules/Module.php:34
+#: src/Modules/SpendRules/Module.php:257
+#: src/Settings/SettingsScreen.php:189
+#: src/Support/SourceLabels.php:43
+msgid "Earn points on purchase"
 msgstr ""
 
 #: src/Modules/SpendRules/Module.php:42
@@ -3969,6 +3957,7 @@ msgid "Transfer failed; please try again later."
 msgstr ""
 
 #: src/Modules/Transfer/Service.php:166
+#: src/Support/SourceLabels.php:84
 msgid "Auto-refund on failed transfer"
 msgstr ""
 
@@ -7138,10 +7127,12 @@ msgid "Unknown import step."
 msgstr ""
 
 #: src/Support/Migration/LegacyOrders.php:107
+#: src/Support/SourceLabels.php:40
 msgid "Points from the previous plugin taken back on refund"
 msgstr ""
 
 #: src/Support/Migration/LegacyOrders.php:130
+#: src/Support/SourceLabels.php:41
 msgid "Points spent in the previous plugin given back on refund"
 msgstr ""
 
@@ -7363,6 +7354,144 @@ msgstr ""
 
 #: src/Support/SiblingCredits.php:50
 msgid "Affiliate commission credited to store credit"
+msgstr ""
+
+#: src/Support/SourceLabels.php:23
+msgid "Product review"
+msgstr ""
+
+#: src/Support/SourceLabels.php:36
+msgid "Balance import"
+msgstr ""
+
+#: src/Support/SourceLabels.php:37
+msgid "Opening balance import"
+msgstr ""
+
+#: src/Support/SourceLabels.php:38
+#: src/Support/SourceLabels.php:39
+msgid "Imported from the previous plugin"
+msgstr ""
+
+#: src/Support/SourceLabels.php:42
+msgid "Carried-over balance"
+msgstr ""
+
+#: src/Support/SourceLabels.php:44
+msgid "Purchase cashback"
+msgstr ""
+
+#: src/Support/SourceLabels.php:45
+msgid "Purchase cashback: refunded"
+msgstr ""
+
+#: src/Support/SourceLabels.php:47
+msgid "Subscription renewal"
+msgstr ""
+
+#: src/Support/SourceLabels.php:49
+msgid "First order bonus"
+msgstr ""
+
+#: src/Support/SourceLabels.php:50
+msgid "Birthday bonus"
+msgstr ""
+
+#: src/Support/SourceLabels.php:53
+msgid "LINE account linked"
+msgstr ""
+
+#: src/Support/SourceLabels.php:54
+msgid "Completed profile"
+msgstr ""
+
+#: src/Support/SourceLabels.php:55
+msgid "Completed profile: taken back"
+msgstr ""
+
+#: src/Support/SourceLabels.php:56
+msgid "Tier reward"
+msgstr ""
+
+#: src/Support/SourceLabels.php:57
+msgid "Quest reward"
+msgstr ""
+
+#: src/Support/SourceLabels.php:58
+msgid "Shared a link"
+msgstr ""
+
+#: src/Support/SourceLabels.php:61
+msgid "Referral reward: taken back"
+msgstr ""
+
+#: src/Support/SourceLabels.php:63
+msgid "Referral sign-up reward: taken back"
+msgstr ""
+
+#: src/Support/SourceLabels.php:65
+msgid "Redeem for a coupon"
+msgstr ""
+
+#: src/Support/SourceLabels.php:66
+msgid "Redeem for a product"
+msgstr ""
+
+#: src/Support/SourceLabels.php:68
+msgid "Redemption: refunded"
+msgstr ""
+
+#: src/Support/SourceLabels.php:70
+msgid "Points order: refunded"
+msgstr ""
+
+#: src/Support/SourceLabels.php:71
+msgid "Bought with points"
+msgstr ""
+
+#: src/Support/SourceLabels.php:72
+msgid "Bought with points: refunded"
+msgstr ""
+
+#: src/Support/SourceLabels.php:73
+#: src/Support/SourceLabels.php:75
+msgid "Checkout redemption"
+msgstr ""
+
+#: src/Support/SourceLabels.php:74
+msgid "Checkout redemption: refunded"
+msgstr ""
+
+#: src/Support/SourceLabels.php:77
+msgid "Store credit: refunded"
+msgstr ""
+
+#: src/Support/SourceLabels.php:79
+msgid "Gift card top-up: refunded"
+msgstr ""
+
+#: src/Support/SourceLabels.php:81
+msgid "Points pack purchase: refunded"
+msgstr ""
+
+#: src/Support/SourceLabels.php:82
+msgid "Transfer received"
+msgstr ""
+
+#: src/Support/SourceLabels.php:83
+msgid "Transfer sent"
+msgstr ""
+
+#: src/Support/SourceLabels.php:85
+msgid "Refund: earned points taken back"
+msgstr ""
+
+#: src/Support/SourceLabels.php:86
+msgid "Refund reversal"
+msgstr ""
+
+#: src/Support/SourceLabels.php:88
+msgid "Affiliate commission"
 msgstr ""
 
 #. translators: %s: tier name.

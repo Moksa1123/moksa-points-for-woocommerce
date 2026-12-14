@@ -10,6 +10,7 @@ use Moksafopoi\Api;
 use Moksafopoi\Support\Input;
 use Moksafopoi\Support\ImageField;
 use Moksafopoi\Support\Label;
+use Moksafopoi\Support\SourceLabels;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -826,21 +827,9 @@ final class Endpoint {
 
 	/** Human-readable fallback label for a ledger row when no note was stored. */
 	private static function source_label( string $source, string $type ): string {
-		$map = array(
-			'coupon_redeemed' => __( 'Add points on coupon use', 'moksa-points-for-woocommerce' ),
-			'cashback'        => __( 'Purchase cashback', 'moksa-points-for-woocommerce' ),
-			'giftcard'        => __( 'Gift card top-up', 'moksa-points-for-woocommerce' ),
-			'spend_rule'      => __( 'Earn points on purchase', 'moksa-points-for-woocommerce' ),
-			'manual'          => __( 'Manual adjustment', 'moksa-points-for-woocommerce' ),
-			'redeem_coupon'   => __( 'Redeem for a coupon', 'moksa-points-for-woocommerce' ),
-			'redeem_product'  => __( 'Redeem for a product', 'moksa-points-for-woocommerce' ),
-			'checkout_wallet' => __( 'Checkout redemption', 'moksa-points-for-woocommerce' ),
-			'refund'          => __( 'Refund reversal', 'moksa-points-for-woocommerce' ),
-			'expiry'          => __( 'Points expiry', 'moksa-points-for-woocommerce' ),
-			'migration'       => __( 'Opening balance import', 'moksa-points-for-woocommerce' ),
-		);
-		if ( isset( $map[ $source ] ) ) {
-			return $map[ $source ];
+		$named = SourceLabels::label( $source );
+		if ( null !== $named ) {
+			return $named;
 		}
 		$types = array(
 			'earn'   => __( 'Earned', 'moksa-points-for-woocommerce' ),

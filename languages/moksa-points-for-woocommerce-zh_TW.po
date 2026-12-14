@@ -1079,10 +1079,6 @@ msgstr "兌換得起的會員"
 msgid "Why"
 msgstr "原因"
 
-#: src/Modules/AdminMenu/Menu.php:49 src/Modules/AdminMenu/Menu.php:50
-msgid "Dashboard"
-msgstr "控制台"
-
 #: src/Modules/AdminMenu/Module.php:25
 msgid "Points management menu"
 msgstr "點數管理選單"
@@ -2291,10 +2287,6 @@ msgstr "目前點數"
 msgid "Worth about %s at checkout"
 msgstr "結帳約可折抵 %s"
 
-#: src/Modules/MyAccount/Endpoint.php:446
-msgid "Store credit balance"
-msgstr "儲值金餘額"
-
 #: src/Modules/MyAccount/Endpoint.php:452
 msgid "Leaderboard"
 msgstr "排行榜"
@@ -3356,16 +3348,6 @@ msgstr "這筆消費獲得 %s 點。"
 msgid "Store system API (ERP / POS)"
 msgstr "店務系統 API（ERP／POS）"
 
-#: src/Modules/StoreApi/Module.php:75
-msgid ""
-"Server-to-server endpoints for an ERP or POS: read any member's balance "
-"(also inside the WooCommerce customer API) and add or deduct points with a "
-"reference that is never booked twice. Needs a user with the shop manager "
-"capability."
-msgstr ""
-"提供 ERP 或 POS 伺服器對伺服器呼叫的端點：讀取任何會員的餘額（也在 WooCommerce 顧客 API "
-"中），並以不會重複入帳的參考編號加扣點數。需要具備商店管理員權限的使用者。"
-
 #: src/Modules/StoreApi/Module.php:124
 msgid "You are not allowed to change points through the store system API."
 msgstr "你不能透過店務系統 API 變更點數。"
@@ -3677,17 +3659,9 @@ msgstr "未送出：請先設定簽章密鑰。"
 msgid "Settings"
 msgstr "設定"
 
-#: src/Settings/SettingsScreen.php:53
-msgid "General"
-msgstr "一般"
-
 #: src/Settings/SettingsScreen.php:54 src/Settings/SettingsScreen.php:250
 msgid "Earn points"
 msgstr "賺點"
-
-#: src/Settings/SettingsScreen.php:55
-msgid "Redeem"
-msgstr "兌換"
 
 #: src/Settings/SettingsScreen.php:56
 msgid "Display"
@@ -3734,12 +3708,6 @@ msgstr "匯出／匯入設定，並查看設定變更紀錄。"
 msgid "Core"
 msgstr "核心"
 
-#: src/Settings/SettingsScreen.php:142
-msgid ""
-"Turns the core parts of the points system on or off. Keep the points ledger "
-"on: every other points feature reads and writes balances through it."
-msgstr "開關點數系統的核心功能。點數帳本請保持啟用：其他所有點數功能都透過它讀寫餘額。"
-
 #: src/Settings/SettingsScreen.php:144
 msgid ""
 "Records each member's points and store credit balance; the foundation of all"
@@ -3768,10 +3736,6 @@ msgid ""
 " member discount (other plugins apply the same active campaign)."
 msgstr "全站活動：限時加倍點數、佣金倍數與會員折扣（其他外掛套用同一個進行中的活動）。"
 
-#: src/Settings/SettingsScreen.php:152
-msgid "Gamification (leaderboard / badges)"
-msgstr "遊戲化（排行榜／徽章）"
-
 #: src/Settings/SettingsScreen.php:153
 msgid ""
 "Optional extras that give members a reason to come back: a leaderboard, "
@@ -3780,12 +3744,6 @@ msgid ""
 "when total points earned crosses a threshold."
 msgstr ""
 "讓會員更想回來的加分功能：排行榜、徽章、等級、任務與回饋小工具。排行榜依「累計賺得點數」排名（可隱藏部分姓名），累計賺得點數超過門檻時頒發成就徽章。"
-
-#: src/Settings/SettingsScreen.php:155
-msgid ""
-"Provides the [moksafopoi_leaderboard] shortcode and shows \"My rank\" on "
-"\"My points\"."
-msgstr "提供 [moksafopoi_leaderboard] 短代碼，並在「我的點數」顯示「我的排名」。"
 
 #: src/Settings/SettingsScreen.php:156
 msgid "Mask names on leaderboard"
@@ -3803,29 +3761,12 @@ msgid ""
 "threshold, and show them on \"My points\"."
 msgstr "累計賺得點數超過門檻時頒發徽章（銅、銀、金），並顯示在「我的點數」。"
 
-#: src/Settings/SettingsScreen.php:158
-msgid ""
-"Show the member's current tier and the distance to the next one on \"My "
-"points\", plus the [moksafopoi_tier] shortcode. When the membership plugin "
-"(moformember) is installed its tiers are used; otherwise the ladder below "
-"applies."
-msgstr ""
-"在「我的點數」顯示會員目前等級與離下一級的距離，並提供 [moksafopoi_tier] "
-"短代碼。有安裝會員外掛（moformember）時使用它的等級，否則使用下方的階梯。"
-
 #: src/Settings/SettingsScreen.php:159
 msgid ""
 "Add the points balance / tier / quests / how-to-earn / leaderboard / "
 "redemption mall as blocks in the editor. Each block renders exactly what its"
 " shortcode renders."
 msgstr "在編輯器以區塊加入點數餘額、會員等級、任務、賺點說明、排行榜與兌換商城。每個區塊顯示的內容與對應短代碼完全相同。"
-
-#: src/Settings/SettingsScreen.php:160
-msgid ""
-"Missions such as \"complete 3 orders\" or \"leave a review\" that pay out "
-"points when finished. Progress shows on \"My points\" and through the "
-"[moksafopoi_quests] shortcode."
-msgstr "完成「完成 3 筆訂單」、「留下評論」等任務即可獲得點數。進度顯示在「我的點數」與 [moksafopoi_quests] 短代碼。"
 
 #: src/Settings/SettingsScreen.php:161
 msgid ""
@@ -4182,12 +4123,6 @@ msgid ""
 " deduct box."
 msgstr "讓工作人員在後台批次或針對單一會員加扣點數。批次發放或收回可依角色或名單；客服可搜尋單一會員手動加扣點；會員編輯頁也能快速加扣點。"
 
-#: src/Settings/SettingsScreen.php:271
-msgid ""
-"Members refer friends with a personal link; both sides earn points after the"
-" friend completes their first purchase. Shortcode [moksafopoi_referral]."
-msgstr "會員用個人連結推薦朋友；朋友完成首購後雙方都能獲得點數。短代碼 [moksafopoi_referral]。"
-
 #: src/Settings/SettingsScreen.php:272
 msgid ""
 "Earn / redeem events trigger custom notification emails (recipient / "
@@ -4388,13 +4323,6 @@ msgstr "下方三項的總開關。"
 #: src/Settings/SettingsScreen.php:342
 msgid "\"How to earn points\" guide"
 msgstr "「如何賺點數」說明"
-
-#: src/Settings/SettingsScreen.php:342
-msgid ""
-"Show the guide under \"My points\" and provide the [moksafopoi_how_to_earn] "
-"shortcode. Its content is assembled automatically from the enabled earning "
-"features."
-msgstr "在「我的點數」下方顯示說明，並提供 [moksafopoi_how_to_earn] 短代碼。內容依已啟用的賺點功能自動組成。"
 
 #: src/Settings/SettingsScreen.php:343
 msgid "Earned-points toast"
@@ -4791,25 +4719,9 @@ msgstr "設定了點數售價的商品，會員可在商品頁直接用點數兌
 msgid "Points transfer (between members)"
 msgstr "點數轉贈（會員之間）"
 
-#: src/Settings/SettingsScreen.php:543
-msgid ""
-"Lets members send points to other members. Place the shortcode "
-"[moksafopoi_transfer] in the My Account area or on any page. Point deduction"
-" uses a per-user lock to prevent concurrent double-spending, and the total "
-"amount is conserved."
-msgstr ""
-"讓會員把點數轉給其他會員。把短代碼 [moksafopoi_transfer] "
-"放在我的帳號區或任何頁面。扣點時逐一鎖定會員，避免同時重複扣點，總量不變。"
-
 #: src/Settings/SettingsScreen.php:545
 msgid "Enable points transfer"
 msgstr "啟用點數轉贈"
-
-#: src/Settings/SettingsScreen.php:545
-msgid ""
-"Provide the [moksafopoi_transfer] shortcode so members can transfer points "
-"to each other."
-msgstr "提供 [moksafopoi_transfer] 短代碼讓會員互相轉贈點數。"
 
 #: src/Settings/SettingsScreen.php:546
 msgid "Minimum points per transfer"
@@ -5029,26 +4941,9 @@ msgstr ""
 msgid "Check-in / birthday earning (repeatable trigger)"
 msgstr "簽到／生日賺點（可重複觸發）"
 
-#: src/Settings/SettingsScreen.php:600
-msgid ""
-"Daily check-in and birthday gift. Place the check-in shortcode "
-"[moksafopoi_checkin] on the member page, limited to once per day; the "
-"birthday gift is once per year (birthdays from a user meta key you name, or "
-"from a member plugin). Requires the \"Earning triggers\" module to be "
-"enabled."
-msgstr ""
-"每日簽到與生日禮。把簽到短代碼 [moksafopoi_checkin] 放在會員頁面，每天限一次；生日禮每年一次（生日來自你指定的使用者 meta "
-"鍵，或來自會員外掛）。需要啟用「賺點觸發」模組。"
-
 #: src/Settings/SettingsScreen.php:602
 msgid "Daily check-in points"
 msgstr "每日簽到點數"
-
-#: src/Settings/SettingsScreen.php:602
-msgid ""
-"Points a member can earn for daily check-in (0 = off; shortcode "
-"[moksafopoi_checkin])."
-msgstr "會員每日簽到可得的點數（0＝關閉；短代碼 [moksafopoi_checkin]）。"
 
 #: src/Settings/SettingsScreen.php:603
 msgid "Birthday gift points"
@@ -5311,17 +5206,6 @@ msgid ""
 "Member ID / email / username, one per line or comma-separated. Items that "
 "cannot be found are automatically ignored."
 msgstr "會員 ID／電子郵件／使用者名稱，每行一個或以逗號分隔。找不到的項目會自動忽略。"
-
-#: src/Settings/SettingsScreen.php:689
-msgid ""
-"Members refer friends via a dedicated link ?mfp_ref=; after a friend "
-"registers and completes their first purchase, both sides each earn points "
-"(once per friend, with a configurable per-period cap). Shortcode "
-"[moksafopoi_referral]. Requires the \"Referral points\" module to be "
-"enabled."
-msgstr ""
-"會員透過專屬連結 ?mfp_ref= 推薦朋友；朋友註冊並完成首購後雙方各得點數（每位朋友一次，可設定每期間上限）。短代碼 "
-"[moksafopoi_referral]。需要啟用「推薦點數」模組。"
 
 #: src/Settings/SettingsScreen.php:691
 msgid "Referrer reward points"
@@ -5733,16 +5617,6 @@ msgstr "會員完成任務時 POST 一個事件。"
 msgid "AI and external access (MCP)"
 msgstr "AI 與外部存取（MCP）"
 
-#: src/Settings/SettingsScreen.php:800
-msgid ""
-"Opens points features to AI assistants, headless storefronts and store "
-"systems. Ability registration is on by default and every ability is "
-"capability-checked, so an assistant can never do more than you could by "
-"hand. The external MCP server is off until you switch it on."
-msgstr ""
-"把點數功能開放給 AI 助理、無頭商店前台與店務系統。Ability 註冊預設開啟，每個 ability 都會檢查權限，所以 AI "
-"助理能做的不會超過你自己動手能做的。外部 MCP 伺服器要你開啟後才會啟用。"
-
 #: src/Settings/SettingsScreen.php:802
 msgid ""
 "Read-only endpoints for a headless storefront or app: points/v1/me and "
@@ -5751,23 +5625,6 @@ msgid ""
 msgstr ""
 "給無頭商店或 App 用的唯讀端點：points/v1/me 與 points/v1/me/history。永遠只回傳已登入的顧客自己——沒有 "
 "user_id 參數，會員無法讀取別人的資料。"
-
-#: src/Settings/SettingsScreen.php:803
-msgid ""
-"Lets your ERP or POS read any member's balance and add or deduct points, "
-"server to server. Off by default. Reading: points/v1/users/{id}, and a "
-"moksa_points field in the WooCommerce customer API; adding or deducting: "
-"POST points/v1/users/{id}/adjust. Every call needs a reference (case-"
-"sensitive), and the same reference is never booked twice; a deduction larger"
-" than the balance is refused. Requires a shop manager account with an "
-"Application Password, or better a user with the \"Points API (store "
-"system)\" role, which can do nothing else; a WooCommerce API key can read "
-"the moksa_points field only."
-msgstr ""
-"讓 ERP 或 POS 以伺服器對伺服器的方式讀取任何會員的餘額並加扣點數。預設關閉。讀取：points/v1/users/{id}，以及 "
-"WooCommerce 顧客 API 中的 moksa_points 欄位；加扣點：POST "
-"points/v1/users/{id}/adjust。每次呼叫都需要參考編號（區分大小寫），同一個參考編號永遠不會重複入帳；扣點超過餘額會被拒絕。需要有應用程式密碼的商店管理員帳號，最好是只有「點數"
-" API（店務系統）」角色、不能做其他事的使用者；WooCommerce API 金鑰只能讀取 moksa_points 欄位。"
 
 #: src/Settings/SettingsScreen.php:804
 msgid "Store system API: allowed addresses"
@@ -5941,10 +5798,6 @@ msgstr "計算項目"
 #: src/Settings/SettingsScreen.php:1854
 msgid "Reward points"
 msgstr "獎勵點數"
-
-#: src/Settings/SettingsScreen.php:1954
-msgid "No payment methods are installed yet."
-msgstr "目前還沒有安裝付款方式。"
 
 #: src/Settings/SettingsScreen.php:1959
 msgid "Payment method"
@@ -6449,12 +6302,6 @@ msgstr "先前的外掛"
 #: src/Support/Migration/ImportScreen.php:218
 msgid "active, can be read."
 msgstr "已啟用，可以讀取。"
-
-#: src/Support/Migration/ImportScreen.php:219
-msgid ""
-"not active. Activate it to preview or import (undo and the reconciliation of"
-" what was already imported still work)."
-msgstr "未啟用。請啟用它以預覽或匯入（復原與已匯入資料的對帳仍可使用）。"
 
 #. translators: %d: number of days.
 #: src/Support/Migration/ImportScreen.php:226
@@ -7165,10 +7012,6 @@ msgid "No settings match your search."
 msgstr "找不到符合的設定。"
 
 #: src/Settings/SettingsScreen.php
-msgid "On this page"
-msgstr "這一頁的區塊"
-
-#: src/Settings/SettingsScreen.php
 msgid ""
 "Settings were not saved: a value was not accepted. Nothing was changed."
 msgstr "設定沒有儲存：有一個值不被接受，所有設定都沒有變更。"
@@ -7556,9 +7399,6 @@ msgstr "已套用建議設定，列出的功能都已關閉；需要時可以在
 msgid "The switches most stores need: keep the points ledger on (every other points feature reads and writes balances through it), give points on purchases and let customers use them at checkout. The rates below decide how many points an order earns and what a point is worth."
 msgstr "大多數商店需要的開關：點數帳本請保持開啟（其他點數功能都透過它記帳），再開啟消費送點和結帳折抵。下方的比例決定一張訂單送幾點、1 點值多少錢。"
 
-msgid "These features will be switched off. Their settings and every member's points stay as they are, and you can switch them back on with one click."
-msgstr "下列功能會被關閉。它們的設定和每位會員的點數都會保留，之後可以一鍵開回來。"
-
 msgid "Tiers and gamification"
 msgstr "等級與遊戲化"
 
@@ -7567,11 +7407,6 @@ msgstr "這個網站上有 YITH 點數的設定。先把設定帶入這裡，再
 
 msgid "its points cannot be read right now. Importing members' points needs YITH Points and Rewards Premium active; its settings can still be copied below, and undo and the reconciliation of what was already imported still work."
 msgstr "目前讀不到它的點數。匯入會員點數需要啟用 YITH Points and Rewards Premium；它的設定仍然可以在下方帶入，已匯入資料的復原和對帳也照常可用。"
-
-#. translators: %d: number of features.
-msgid "%d feature outside the core is switched on. Most stores start with only the core: giving points on purchases, using them at checkout, taking them back on refunds, and the My Account page."
-msgid_plural "%d features outside the core are switched on. Most stores start with only the core: giving points on purchases, using them at checkout, taking them back on refunds, and the My Account page."
-msgstr[0] "目前開了 %d 個核心以外的功能。大多數商店一開始只用核心功能：消費送點、結帳折抵、退款收回點數，以及「我的帳號」點數頁。"
 
 msgid "Points overview"
 msgstr "點數總覽"
@@ -7636,21 +7471,6 @@ msgstr "這個串接對象已經不存在。"
 msgid "Give the connector a name."
 msgstr "請替串接對象取個名稱。"
 
-msgid "Choose an account that cannot manage the site: an administrator cannot be an integration account."
-msgstr "請選一個不能管理網站的帳號：管理員不能當整合帳號。"
-
-msgid "That account is already used by another connector. Each connector needs its own account."
-msgstr "這個帳號已經綁在別的串接對象上。每個串接對象要用自己的帳號。"
-
-msgid "Default"
-msgstr "預設"
-
-msgid "Default %d"
-msgstr "預設 %d"
-
-msgid "This account is not set up as a connector for the store system API."
-msgstr "這個帳號沒有設成店務系統 API 的串接對象。"
-
 msgid "This connector is switched off."
 msgstr "這個串接對象已停用。"
 
@@ -7660,17 +7480,8 @@ msgstr "這個串接對象沒有使用這個端點的權限。"
 msgid "Connectors"
 msgstr "串接對象"
 
-msgid "Outside systems (an ERP, a POS) that may call the store system points API. Each one signs in with its own WordPress account and an application password, and may only use the scopes ticked here."
-msgstr "可以呼叫店務系統點數 API 的外部系統（例如 ERP、POS）。每個系統用自己的 WordPress 帳號和應用程式密碼登入，只能使用這裡勾選的範圍。"
-
 msgid "Connector saved."
 msgstr "串接對象已儲存。"
-
-msgid "Connector deleted. Its account no longer has the capabilities this page added."
-msgstr "串接對象已刪除，這個頁面替它的帳號加上的權限也已拿掉。"
-
-msgid "Tick the box to confirm the deletion."
-msgstr "請勾選確認後再刪除。"
 
 msgid "Registered connectors"
 msgstr "已登記的串接對象"
@@ -7683,9 +7494,6 @@ msgstr "範圍"
 
 msgid "Last call"
 msgstr "最近一次呼叫"
-
-msgid "None, choose an account"
-msgstr "未設定，請選一個帳號"
 
 msgid "Request"
 msgstr "請求"
@@ -7702,26 +7510,8 @@ msgstr "編輯串接對象"
 msgid "On: this connector may call the API"
 msgstr "啟用：這個串接對象可以呼叫 API"
 
-msgid "Integration account"
-msgstr "整合帳號"
-
-msgid "Choose an account"
-msgstr "選擇帳號"
-
-msgid "Create a user with no role (or the \"Points API\" role) for each outside system, then make an application password for it under Users › Profile. Administrators are not listed."
-msgstr "請替每個外部系統建立一個沒有角色（或角色為「Points API」）的使用者，再到「使用者 › 個人資料」替它產生應用程式密碼。管理員不會列在這裡。"
-
-msgid "Saving adds the matching capabilities to the account; unticking, switching off or deleting takes back the ones added here."
-msgstr "儲存時會替帳號加上對應的權限；取消勾選、停用或刪除時，會拿掉這裡加上的權限。"
-
-msgid "Add connector"
-msgstr "新增串接對象"
-
 msgid "Save connector"
 msgstr "儲存串接對象"
-
-msgid "Delete this connector and its call log. The outside system stops working at once."
-msgstr "刪除這個串接對象和它的呼叫紀錄。外部系統會立刻無法呼叫。"
 
 msgid "Delete connector"
 msgstr "刪除串接對象"
@@ -7729,17 +7519,8 @@ msgstr "刪除串接對象"
 msgid "Earlier access rules"
 msgstr "舊的存取方式"
 
-msgid "Before connectors, any shop manager account (or one with the Points API role) could call the API with an application password. While this is on, accounts that are not bound to a connector keep working that way. Add a connector for each outside system, check below that no calls arrive the earlier way any more, then switch this off."
-msgstr "在有串接對象之前，任何商店經理帳號（或角色為 Points API 的帳號）都能用應用程式密碼呼叫 API。這個選項開著時，沒有綁串接對象的帳號照舊可以這樣呼叫。請替每個外部系統新增串接對象，從下方確認已經沒有用舊方式進來的呼叫後，再把它關掉。"
-
-msgid "Allow accounts without a connector to call the API the earlier way"
-msgstr "允許沒有綁串接對象的帳號用舊方式呼叫 API"
-
 msgid "No calls the earlier way are recorded."
 msgstr "沒有用舊方式呼叫的紀錄。"
-
-msgid "Recent calls the earlier way"
-msgstr "最近用舊方式進來的呼叫"
 
 msgid "Read balances and the ledger"
 msgstr "查餘額和點數紀錄"
@@ -7752,10 +7533,6 @@ msgstr "抱歉，你沒有管理串接對象的權限。"
 
 msgid "Unknown action."
 msgstr "不明的動作。"
-
-msgid "%d recent call"
-msgid_plural "%d recent calls"
-msgstr[0] "最近 %d 次呼叫"
 
 msgid "This connector already has two keys. Revoke one before making another."
 msgstr "這個串接對象已經有兩把金鑰，請先作廢一把再產生新的。"
@@ -7903,9 +7680,6 @@ msgstr "這把金鑰可以：%s"
 msgid "To let the outside system add or deduct points, tick \"%s\"."
 msgstr "要讓外部系統加點或扣點，請勾選「%s」。"
 
-msgid "Successful calls: the last one for each request, updated at most once a minute. Failed calls: each of the last 200. Points added or deducted are all in the ledger."
-msgstr "成功的呼叫：每種請求只留最後一次，最多每分鐘更新一次。失敗的呼叫：保留最近 200 筆。所有加點、扣點都記在帳本裡。"
-
 msgid "Adding or deducting points and finding members also need reading, so it is ticked along with them when saved."
 msgstr "加點或扣點、查會員都需要讀取權限，所以儲存時會一併勾選「查餘額和點數紀錄」。"
 
@@ -7932,3 +7706,116 @@ msgstr "失敗的呼叫（逐筆保留最近 %d 筆）"
 
 msgid "Points added or deducted are all in the ledger, one line each."
 msgstr "所有加點、扣點都逐筆記在帳本裡。"
+
+
+#: src/Support/SourceLabels.php:23
+msgid "Product review"
+msgstr "商品評論獎勵"
+
+#: src/Support/SourceLabels.php:43
+msgid "Balance import"
+msgstr "餘額匯入"
+
+#: src/Support/SourceLabels.php:49
+msgid "Carried-over balance"
+msgstr "結轉餘額"
+
+#: src/Support/SourceLabels.php:52
+msgid "Purchase cashback: refunded"
+msgstr "購物回饋：退款扣回"
+
+#: src/Support/SourceLabels.php:54
+msgid "Subscription renewal"
+msgstr "訂閱續訂"
+
+#: src/Support/SourceLabels.php:56
+msgid "First order bonus"
+msgstr "首購禮"
+
+#: src/Support/SourceLabels.php:57
+msgid "Birthday bonus"
+msgstr "生日禮"
+
+#: src/Support/SourceLabels.php:60
+msgid "LINE account linked"
+msgstr "綁定 LINE 帳號"
+
+#: src/Support/SourceLabels.php:61
+msgid "Completed profile"
+msgstr "完成個人資料"
+
+#: src/Support/SourceLabels.php:62
+msgid "Completed profile: taken back"
+msgstr "完成個人資料：扣回"
+
+#: src/Support/SourceLabels.php:63
+msgid "Tier reward"
+msgstr "等級獎勵"
+
+#: src/Support/SourceLabels.php:64
+msgid "Quest reward"
+msgstr "任務獎勵"
+
+#: src/Support/SourceLabels.php:65
+msgid "Shared a link"
+msgstr "分享連結"
+
+#: src/Support/SourceLabels.php:68
+msgid "Referral reward: taken back"
+msgstr "推薦獎勵：扣回"
+
+#: src/Support/SourceLabels.php:70
+msgid "Referral sign-up reward: taken back"
+msgstr "推薦註冊獎勵：扣回"
+
+#: src/Support/SourceLabels.php:74
+msgid "Redemption: refunded"
+msgstr "兌換：退款退回"
+
+#: src/Support/SourceLabels.php:76
+msgid "Points order: refunded"
+msgstr "點數兌換訂單：退款退回"
+
+#: src/Support/SourceLabels.php:77
+msgid "Bought with points"
+msgstr "用點數購買"
+
+#: src/Support/SourceLabels.php:78
+msgid "Bought with points: refunded"
+msgstr "用點數購買：退款退回"
+
+#: src/Support/SourceLabels.php:80
+msgid "Checkout redemption: refunded"
+msgstr "結帳折抵：退款退回"
+
+#: src/Support/SourceLabels.php:83
+msgid "Store credit: refunded"
+msgstr "儲值金：退款退回"
+
+#: src/Support/SourceLabels.php:85
+msgid "Gift card top-up: refunded"
+msgstr "禮品卡儲值：退款扣回"
+
+#: src/Support/SourceLabels.php:87
+msgid "Points pack purchase: refunded"
+msgstr "購買點數包：退款扣回"
+
+#: src/Support/SourceLabels.php:88
+msgid "Transfer received"
+msgstr "收到轉贈"
+
+#: src/Support/SourceLabels.php:89
+msgid "Transfer sent"
+msgstr "轉贈給他人"
+
+#: src/Support/SourceLabels.php:90
+msgid "Refund: earned points taken back"
+msgstr "退款：扣回已發點數"
+
+#: src/Support/SourceLabels.php:38
+msgid "Imported from the previous plugin"
+msgstr "從先前外掛匯入"
+
+#: src/Support/SourceLabels.php:88
+msgid "Affiliate commission"
+msgstr "聯盟行銷佣金"

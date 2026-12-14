@@ -641,9 +641,9 @@ final class Connectors {
 
 	/**
 	 * Record a checked call. A failed call (status 400 or more) is added to the list of the last LOG_MAX
-	 * failures. A successful call only updates the last success for its method, route and account, at most
-	 * once a minute, so busy connectors do not rewrite an option on every call; points added or deducted are
-	 * in the ledger with the connector's name either way.
+	 * failures. A successful call only updates the last success for its method, route and account when
+	 * {@see success_due()} says so (about once a minute), so busy connectors do not rewrite an option on
+	 * every call. Points added or deducted are in the ledger with the connector's name either way.
 	 */
 	public static function record( string $method, string $route, int $status, string $code, int $ms, string $reason = '' ): void {
 		if ( '' === self::$current ) {
@@ -664,7 +664,7 @@ final class Connectors {
 			$last = get_option( $name, array() );
 			$last = is_array( $last ) ? $last : array();
 			$slot = $method . ' ' . $route . ' ' . self::$current_user;
-			if ( ! is_array( $last[ $slot ] ?? null ) || time() - (int) $last[ $slot ][0] >= MINUTE_IN_SECONDS ) {
+			if ( self::success_due( $last[ $slot ] ?? null, $method, $route, $status ) ) {
 				$last[ $slot ] = $line;
 				if ( count( $last ) > self::LOG_MAX ) {
 					uasort( $last, static fn( $a, $b ): int => (int) $b[0] <=> (int) $a[0] );
@@ -674,6 +674,41 @@ final class Connectors {
 			}
 		}
 		self::forget();
+	}
+
+	/**
+	 * Whether a success should rewrite the stored last success of its request. It does when none is stored,
+	 * when the stored one is a minute old or more, when its status differs, or when the same request failed
+	 * at or after the stored success, so the log never shows a failure as the latest call once it works again.
+	 *
+	 * @param mixed  $stored Stored line of the last success, or null.
+	 * @param string $method HTTP method.
+	 * @param string $route  Route.
+	 * @param int    $status HTTP status of this success.
+	 */
+	private static function success_due( $stored, string $method, string $route, int $status ): bool {
+		$stored = is_array( $stored ) ? array_values( $stored ) : array();
+		if ( count( $stored ) < 4 ) {
+			return true;
+		}
+		$at = (int) $stored[0];
+		if ( time() - $at >= MINUTE_IN_SECONDS || (int) $stored[3] !== $status ) {
+			return true;
+		}
+		$failed = get_option( self::LOG_PREFIX . self::$current, array() );
+		foreach ( array_reverse( is_array( $failed ) ? $failed : array() ) as $line ) {
+			$line = is_array( $line ) ? array_values( $line ) : array();
+			if ( count( $line ) < 3 ) {
+				continue;
+			}
+			if ( (int) $line[0] < $at ) {
+				break;
+			}
+			if ( $method === $line[1] && $route === $line[2] ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

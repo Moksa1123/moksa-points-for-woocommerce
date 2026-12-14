@@ -8,6 +8,7 @@ use Moksafopoi\Support\RewardStore;
 use Moksafopoi\Support\LedgerStore;
 use Moksafopoi\Support\Input;
 use Moksafopoi\Support\Schema;
+use Moksafopoi\Support\SourceLabels;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -194,7 +195,11 @@ final class Dashboard {
 			echo '<table class="mowp-datatable">';
 			foreach ( $data['sources'] as $s ) {
 				$pct = round( (int) $s['total'] / $sum * 100, 1 );
-				echo '<tr><td><code>' . esc_html( (string) $s['source'] ) . '</code></td>'
+				$code  = (string) $s['source'];
+				$named = SourceLabels::label( $code );
+				echo '<tr><td>' . ( null === $named
+					? '<code>' . esc_html( $code ) . '</code>'
+					: '<span title="' . esc_attr( $code ) . '">' . esc_html( $named ) . '</span>' ) . '</td>'
 					. '<td class="num">' . esc_html( number_format_i18n( (int) $s['total'] ) ) . '</td>'
 					. '<td><span class="mowp-bar"><span class="mowp-bar__fill" style="width:' . esc_attr( (string) min( 100, $pct ) ) . '%"></span></span> '
 					. esc_html( (string) $pct ) . '%</td></tr>';
