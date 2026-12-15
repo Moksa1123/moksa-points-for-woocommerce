@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T03:30:16+00:00\n"
-"Project-Id-Version: Moksa Points for WooCommerce 1.5.0\n"
+"POT-Creation-Date: 2026-12-15T17:19:34+00:00\n"
+"Project-Id-Version: Moksa Points for WooCommerce 1.5.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-points-for-woocommerce\n"
 "X-Domain: moksa-points-for-woocommerce\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -961,8 +961,8 @@ msgstr ""
 
 #: src/Modules/AdminMenu/Dashboard.php:79
 #: src/Modules/RewardAdmin/Module.php:34
-#: src/Modules/RewardAdmin/Module.php:71
-#: src/Modules/RewardAdmin/Module.php:72
+#: src/Modules/RewardAdmin/Module.php:74
+#: src/Modules/RewardAdmin/Module.php:75
 #: src/Modules/RewardAdmin/Screen.php:33
 msgid "Redemption catalog"
 msgstr ""
@@ -1186,12 +1186,12 @@ msgid "Bronze"
 msgstr ""
 
 #: src/Modules/Badges/Module.php:270
-#: src/Support/Tiers.php:292
+#: src/Support/Tiers.php:312
 msgid "Silver"
 msgstr ""
 
 #: src/Modules/Badges/Module.php:275
-#: src/Support/Tiers.php:297
+#: src/Support/Tiers.php:317
 msgid "Gold"
 msgstr ""
 
@@ -1569,7 +1569,7 @@ msgid "Daily time window"
 msgstr ""
 
 #: src/Modules/Campaign/Screen.php:280
-msgid "Leave both blank for the whole day. Times are the site timezone, e.g. 20:00–23:59 for an evening flash sale."
+msgid "Leave both blank for the whole day. Times are the site timezone, e.g. 20:00–23:59 for an evening flash sale. An end earlier than the start runs past midnight, e.g. 22:00–02:00 ends at 02:00 the next day."
 msgstr ""
 
 #: src/Modules/Campaign/Screen.php:420
@@ -1598,6 +1598,12 @@ msgstr ""
 #: src/Modules/Campaign/Screen.php:453
 #, php-format
 msgid "Every year on %s"
+msgstr ""
+
+#. translators: 1: start time (HH:MM), 2: end time (HH:MM) on the following day.
+#: src/Modules/Campaign/Screen.php:462
+#, php-format
+msgid "%1$s–%2$s the next day"
 msgstr ""
 
 #: src/Modules/Cashback/Module.php:35
@@ -2197,7 +2203,7 @@ msgstr ""
 #: src/Modules/PointsAdmin/LedgerBrowser.php:83
 #: src/Settings/SettingsScreen.php:245
 #: src/Settings/SettingsScreen.php:264
-#: src/Support/Tiers.php:287
+#: src/Support/Tiers.php:307
 msgid "Member"
 msgstr ""
 
@@ -7500,7 +7506,7 @@ msgstr ""
 msgid "Bonus for reaching %s"
 msgstr ""
 
-#: src/Support/Tiers.php:302
+#: src/Support/Tiers.php:322
 msgid "Platinum"
 msgstr ""
 

@@ -277,7 +277,7 @@ final class Screen {
 		echo '<tr class="moksafopoi-rec-window"><th scope="row"><label for="moksafopoi-campaign-time-start">' . esc_html__( 'Daily time window', 'moksa-points-for-woocommerce' ) . '</label></th><td>';
 		echo '<input name="time_start" id="moksafopoi-campaign-time-start" type="time" value="' . esc_attr( $time_start ) . '"> — ';
 		echo '<input name="time_end" id="moksafopoi-campaign-time-end" type="time" value="' . esc_attr( $time_end ) . '">';
-		echo '<p class="description">' . esc_html__( 'Leave both blank for the whole day. Times are the site timezone, e.g. 20:00–23:59 for an evening flash sale.', 'moksa-points-for-woocommerce' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Leave both blank for the whole day. Times are the site timezone, e.g. 20:00–23:59 for an evening flash sale. An end earlier than the start runs past midnight, e.g. 22:00–02:00 ends at 02:00 the next day.', 'moksa-points-for-woocommerce' ) . '</p>';
 		echo '</td></tr>';
 	}
 
@@ -455,8 +455,15 @@ final class Screen {
 
 		$from = isset( $campaign['time_start'] ) ? (string) $campaign['time_start'] : '';
 		$to   = isset( $campaign['time_end'] ) ? (string) $campaign['time_end'] : '';
-		if ( '' !== $from || '' !== $to ) {
-			$text .= ' ' . ( '' !== $from ? $from : '00:00' ) . '–' . ( '' !== $to ? $to : '23:59' );
+		if ( '' !== Campaigns::clock( $from ) || '' !== Campaigns::clock( $to ) ) {
+			list( $from, $to, $overnight ) = Campaigns::daily_window( $from, $to );
+			if ( $overnight ) {
+				/* translators: 1: start time (HH:MM), 2: end time (HH:MM) on the following day. */
+				$range = sprintf( __( '%1$s–%2$s the next day', 'moksa-points-for-woocommerce' ), $from, $to );
+			} else {
+				$range = $from . '–' . $to;
+			}
+			$text .= ' ' . $range;
 		}
 
 		return $text;

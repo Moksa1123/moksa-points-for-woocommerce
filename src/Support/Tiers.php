@@ -84,6 +84,26 @@ final class Tiers {
 		return (array) apply_filters( 'moksafopoi_tier_ladder', $ladder );
 	}
 
+	/** Is the member tier module switched on? */
+	public static function module_on(): bool {
+		return 'yes' === get_option( 'moksafopoi_tierladder_enabled', 'no' );
+	}
+
+	/**
+	 * {@see status()} for customer- and store-facing reads (REST, store API). With the tier
+	 * module off the native ladder is not in use, so a tier is reported only when a membership
+	 * sibling supplies the ladder; otherwise null, instead of placing the member on the starter
+	 * ladder.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	public static function public_status( int $user_id ): ?array {
+		if ( ! self::module_on() && null === self::sibling_ladder() ) {
+			return null;
+		}
+		return self::status( $user_id );
+	}
+
 	/**
 	 * Where a member stands: their current tier, the next one, and how far away it is.
 	 *

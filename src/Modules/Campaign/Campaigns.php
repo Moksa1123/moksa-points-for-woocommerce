@@ -22,11 +22,16 @@ defined( 'ABSPATH' ) || exit;
  *   days                 array   — the recurrence selector: weekday numbers 0..6 (weekly),
  *                                  month days 1..31 (monthly), or 'MM-DD' dates (yearly).
  *   time_start/time_end  string  — 'HH:MM' daily window applied to each recurring occurrence;
- *                                  blank / equal / reversed means the whole day.
+ *                                  both blank or both equal means the whole day, a blank start
+ *                                  means 00:00, a blank end means 23:59, and an end earlier than
+ *                                  the start runs past midnight into the next day (22:00–02:00).
  *
  * A recurring campaign uses `start`/`end` as an OUTER validity range (0 = unbounded) and only runs
- * on the days its selector matches, inside the daily time window. Its `ends_at` is the end of the
- * occurrence running right now, so countdowns and the "soonest end wins" rule stay meaningful.
+ * on the days its selector matches, inside the daily time window. An occurrence that runs past
+ * midnight belongs to the day it starts on. Its `ends_at` is the end of the unbroken run it is in
+ * right now: occurrences that follow on without a gap (whole days such as Saturday and Sunday or
+ * every day, or a window whose end meets the next day's start) count as one run, so a weekend countdown reaches Sunday night and an every-day campaign ranks by its outer
+ * end (or as open-ended) instead of looking like it ends tonight.
  *
  * The resolver {@see active()} returns the campaign whose window covers "now" and which is enabled;
  * when several overlap it returns the one ending SOONEST (smallest effective end) so a short flash
@@ -123,18 +128,15 @@ final class Campaigns {
 				continue; // Already ended (outer range).
 			}
 
-			// Recurring campaigns must ALSO be inside one of their occurrences right now; the
-			// occurrence end (not the outer end) is what counts down and what ranks.
+			// Recurring campaigns must ALSO be inside one of their occurrences right now; the end of
+			// the unbroken run (not just today's occurrence) is what counts down and what ranks.
 			$effective_end = $campaign['end'];
 			if ( 'none' !== $campaign['recurrence'] ) {
 				$occurrence = self::occurrence( $campaign, $now );
 				if ( null === $occurrence ) {
 					continue; // Not a matching day / outside the daily window.
 				}
-				// A bounded outer end that lands before the occurrence end still wins the countdown.
-				$effective_end = ( $campaign['end'] > 0 && $campaign['end'] < $occurrence['end'] )
-					? $campaign['end']
-					: $occurrence['end'];
+				$effective_end = self::run_end( $campaign, $occurrence['end'] );
 			}
 
 			// Multiple active → keep the one ending soonest (smallest end). An end of 0 means
@@ -187,28 +189,89 @@ final class Campaigns {
 			return null;
 		}
 
-		if ( ! self::matches_day( $recurrence, $days, $today ) ) {
-			return null;
-		}
-
-		list( $from, $to ) = self::daily_window(
+		list( $from, $to, $overnight ) = self::daily_window(
 			isset( $campaign['time_start'] ) ? (string) $campaign['time_start'] : '',
 			isset( $campaign['time_end'] ) ? (string) $campaign['time_end'] : ''
 		);
 
-		$start = $today->setTime( (int) substr( $from, 0, 2 ), (int) substr( $from, 3, 2 ), 0 )->getTimestamp();
-		// The window is inclusive of its last minute: 18:00–23:59 runs until 23:59:59.
-		$end   = $today->setTime( (int) substr( $to, 0, 2 ), (int) substr( $to, 3, 2 ), 59 )->getTimestamp();
-
-		if ( $now < $start || $now > $end ) {
-			return null;
+		// An occurrence belongs to the day it starts on, so after midnight the one that started
+		// yesterday evening may still be running.
+		$candidates = $overnight ? array( $today->modify( '-1 day' ), $today ) : array( $today );
+		foreach ( $candidates as $day ) {
+			if ( ! self::matches_day( $recurrence, $days, $day ) ) {
+				continue;
+			}
+			$start   = $day->setTime( (int) substr( $from, 0, 2 ), (int) substr( $from, 3, 2 ), 0 )->getTimestamp();
+			$end_day = $overnight ? $day->modify( '+1 day' ) : $day;
+			// The window is inclusive of its last minute: 18:00–23:59 runs until 23:59:59.
+			$end = $end_day->setTime( (int) substr( $to, 0, 2 ), (int) substr( $to, 3, 2 ), 59 )->getTimestamp();
+			if ( $now >= $start && $now <= $end ) {
+				return array(
+					'start' => $start,
+					'end'   => $end,
+				);
+			}
 		}
 
-		return array(
-			'start' => $start,
-			'end'   => $end,
-		);
+		return null;
 	}
+
+	/** How many back-to-back occurrences {@see run_end()} follows before treating the run as open-ended. */
+	private const RUN_LOOKAHEAD = 400;
+
+	/**
+	 * End of the unbroken run that contains an occurrence ending at `$occurrence_end`: while the
+	 * next occurrence starts the second after the previous one ends, the run continues. A bounded
+	 * outer `end` caps it; a run that never breaks within the lookahead is open-ended (0) unless
+	 * the outer `end` bounds it.
+	 *
+	 * @param array<string,mixed> $campaign
+	 */
+	private static function run_end( array $campaign, int $occurrence_end ): int {
+		// The storefront asks for the active campaign several times per request; walking an
+		// every-day run is the same answer each time.
+		$key = md5( (string) wp_json_encode( $campaign ) ) . ':' . $occurrence_end;
+		if ( isset( self::$run_ends[ $key ] ) ) {
+			return self::$run_ends[ $key ];
+		}
+
+		$outer = (int) $campaign['end'];
+
+		// Every day of the week, the whole day: one unbroken run up to the outer end. Answered
+		// directly, without walking day by day (which a clock change at midnight would break).
+		$window = self::daily_window(
+			isset( $campaign['time_start'] ) ? (string) $campaign['time_start'] : '',
+			isset( $campaign['time_end'] ) ? (string) $campaign['time_end'] : ''
+		);
+		$days   = isset( $campaign['days'] ) && is_array( $campaign['days'] ) ? array_map( 'strval', $campaign['days'] ) : array();
+		if ( 'weekly' === $campaign['recurrence'] && array( '00:00', '23:59', false ) === $window
+			&& array() === array_diff( array( '0', '1', '2', '3', '4', '5', '6' ), $days ) ) {
+			self::$run_ends[ $key ] = $outer;
+			return $outer;
+		}
+
+		$end   = $occurrence_end;
+		$found = $outer;
+
+		for ( $i = 0; $i < self::RUN_LOOKAHEAD; $i++ ) {
+			if ( $outer > 0 && $end >= $outer ) {
+				$found = $outer;
+				break;
+			}
+			$next = self::occurrence( $campaign, $end + 1 );
+			if ( null === $next || $next['end'] <= $end ) {
+				$found = $end;
+				break;
+			}
+			$end = $next['end'];
+		}
+
+		self::$run_ends[ $key ] = $found;
+		return $found;
+	}
+
+	/** @var array<string,int> Run ends already worked out in this request. */
+	private static array $run_ends = array();
 
 	/** Does the given site-local date match the recurrence selector? */
 	private static function matches_day( string $recurrence, array $days, \DateTimeImmutable $date ): bool {
@@ -241,26 +304,27 @@ final class Campaigns {
 	}
 
 	/**
-	 * Normalise the daily window to a `[from, to]` pair of 'HH:MM' strings. Blank, invalid, or a
-	 * `to` that is not after `from` all mean "the whole day".
+	 * Normalise the daily window to `[from, to, overnight]`. Both blank (or invalid) or both equal
+	 * mean the whole day; a blank start is 00:00 and a blank end is 23:59; a `to` earlier than
+	 * `from` runs past midnight and ends at `to` on the next day.
 	 *
-	 * @return array{0:string,1:string}
+	 * @return array{0:string,1:string,2:bool}
 	 */
-	private static function daily_window( string $from, string $to ): array {
+	public static function daily_window( string $from, string $to ): array {
 		$from = self::clock( $from );
 		$to   = self::clock( $to );
 
-		if ( '' === $from && '' === $to ) {
-			return array( '00:00', '23:59' );
+		if ( ( '' === $from && '' === $to ) || $from === $to ) {
+			return array( '00:00', '23:59', false );
 		}
 		if ( '' === $from ) {
 			$from = '00:00';
 		}
-		if ( '' === $to || strcmp( $to, $from ) <= 0 ) {
+		if ( '' === $to ) {
 			$to = '23:59';
 		}
 
-		return array( $from, $to );
+		return array( $from, $to, strcmp( $to, $from ) < 0 );
 	}
 
 	/** Coerce a raw time input to a canonical 'HH:MM' string, or '' when unusable. */

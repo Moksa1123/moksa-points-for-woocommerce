@@ -507,7 +507,7 @@ final class Module extends AbstractModule {
 			'next_tier' => null,
 			'expiring'  => null,
 		);
-		$status = Tiers::status( $user_id );
+		$status = Tiers::public_status( $user_id );
 		if ( null !== $status && null !== $status['tier'] ) {
 			$out['tier']     = (string) $status['tier']['label'];
 			$out['tier_key'] = (string) $status['tier']['key'];

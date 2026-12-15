@@ -24,15 +24,14 @@ final class Registry {
 	 * @return string[]
 	 */
 	public static function abilities(): array {
-		$abilities = (array) apply_filters( 'moksa_ai_abilities', array() );
-		$clean     = array();
-		$can_check = function_exists( 'wp_get_ability' );
-
-		foreach ( $abilities as $name ) {
-			$name = (string) $name;
-			if ( '' === $name || in_array( $name, $clean, true ) ) {
-				continue;
-			}
+		$can_check = function_exists( 'wp_get_abilities' ) && function_exists( 'wp_get_ability' );
+		if ( $can_check ) {
+			// 這裡是真的要把工具交給模型（對話 REST、確認關卡），先讓 Abilities API 註冊完，
+			// 各外掛的 moksa_ai_abilities filter 才看得到別的外掛已註冊的能力.
+			wp_get_abilities();
+		}
+		$clean = array();
+		foreach ( self::names() as $name ) {
 			// 只暴露「真的註冊在 Abilities API 裡」的能力。外掛常常寫死一份名單，
 			// 但實際註冊那些能力的模組可能是關的 —— 把不存在的工具名交給模型，
 			// 它不會報錯，而是照著工具名編一個答案出來.
@@ -42,6 +41,34 @@ final class Registry {
 			$clean[] = $name;
 		}
 		return $clean;
+	}
+
+	/**
+	 * 各外掛透過 moksa_ai_abilities 交出的 ability 名稱，不碰 Abilities API。
+	 *
+	 * 只用來判斷「有沒有人提供能力」這種不需要 Ability 物件的事：讀 Abilities API 會觸發
+	 * wp_abilities_api_init，讓每一頁都載入各外掛的 ability 類別。filter 交出的可能是字串，
+	 * 也可能是 Ability 物件或帶 name 的陣列，三種都收.
+	 *
+	 * @return string[]
+	 */
+	public static function names(): array {
+		$names = array();
+		foreach ( (array) apply_filters( 'moksa_ai_abilities', array() ) as $item ) {
+			if ( is_object( $item ) && method_exists( $item, 'get_name' ) ) {
+				$item = $item->get_name();
+			} elseif ( is_array( $item ) ) {
+				$item = $item['name'] ?? '';
+			}
+			if ( ! is_scalar( $item ) ) {
+				continue;
+			}
+			$name = (string) $item;
+			if ( '' !== $name && ! in_array( $name, $names, true ) ) {
+				$names[] = $name;
+			}
+		}
+		return $names;
 	}
 
 	/**
@@ -228,7 +255,7 @@ final class Registry {
 	public static function has_agent(): bool {
 		return ! self::host_suppressed()
 			&& function_exists( 'wp_ai_client_prompt' )
-			&& array() !== self::abilities();
+			&& array() !== self::names();
 	}
 
 	/**

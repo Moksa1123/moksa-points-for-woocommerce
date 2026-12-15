@@ -1487,8 +1487,16 @@ msgstr "每日時段"
 #: src/Modules/Campaign/Screen.php:280
 msgid ""
 "Leave both blank for the whole day. Times are the site timezone, e.g. "
-"20:00–23:59 for an evening flash sale."
-msgstr "兩個都留空表示整天。時間依網站時區，例如晚間快閃 20:00–23:59。"
+"20:00–23:59 for an evening flash sale. An end earlier than the start runs "
+"past midnight, e.g. 22:00–02:00 ends at 02:00 the next day."
+msgstr ""
+"兩個都留空表示整天。時間依網站時區，例如晚間快閃 20:00–23:59。結束時間早於開"
+"始時間會跨過午夜，例如 22:00–02:00 會到隔天 02:00 結束。"
+
+#: src/Modules/Campaign/Screen.php:462
+#, php-format
+msgid "%1$s–%2$s the next day"
+msgstr "%1$s–隔天 %2$s"
 
 #: src/Modules/Campaign/Screen.php:420 src/Modules/Campaign/Screen.php:421
 #: src/Modules/RewardAdmin/Screen.php:134

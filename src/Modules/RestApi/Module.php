@@ -128,7 +128,7 @@ final class Module extends AbstractModule {
 			'unit'         => Label::unit(),
 		);
 
-		$status = Tiers::status( $user_id );
+		$status = Tiers::public_status( $user_id );
 		if ( null !== $status ) {
 			$body['tier'] = array(
 				'label'     => ( null !== $status['tier'] ) ? (string) $status['tier']['label'] : '',
@@ -164,6 +164,7 @@ final class Module extends AbstractModule {
 			$row     = (array) $row;
 			$items[] = array(
 				'date'         => (string) ( $row['created_at'] ?? '' ),
+				'date_iso'     => \Moksafopoi\Modules\StoreApi\Module::iso( (string) ( $row['created_at'] ?? '' ) ),
 				'points'       => (int) ( $row['points_delta'] ?? 0 ),
 				'credit'       => (float) ( $row['amount_delta'] ?? 0 ),
 				'type'         => (string) ( $row['type'] ?? '' ),

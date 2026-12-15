@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -127,6 +127,14 @@ To change a key, make a new one on the connector: the normal way keeps the curre
 No. Accounts that call the API with an application password (shop managers, or accounts with the "Points API" role or its capabilities) keep working as before while "Earlier access rules" is on. It is on for every site that updates; a new install starts with it off. Updating does not change any account, role or capability. To move over: add a connector, give its API key to the outside system, check on the Connectors screen that no calls arrive the earlier way any more, then switch "Earlier access rules" off.
 
 == Changelog ==
+
+= 1.5.1 =
+* Fix: when several campaigns run at the same time, a campaign that repeats every day no longer takes priority over a one-off campaign that ends sooner.
+* Change: the end time of a repeating campaign (`ends_at` in `moksafopoi_active_campaign()`, the API and the abilities) is now the end of the whole run it is in, not the end of today. A Saturday-and-Sunday campaign ends on Sunday night instead of Saturday midnight. A campaign that repeats every day and has no end date reports no end time (0): it keeps running, it does not end tonight. The storefront campaign badge does not show an end time, so it looks the same as before.
+* Fix: a daily time window whose end is earlier than its start, such as 22:00–02:00, now runs past midnight and ends at 02:00 the next day; before, it stopped at 23:59. The same start and end time now means the whole day. The campaign list shows such a window as "22:00–02:00 the next day".
+* Change: when the member tier module is switched off, the store system API (`points/v1/users/{id}` and `moksa_points` on `wc/v3/customers`) and the customer REST API (`points/v1/me`) no longer report a tier. In the store system API `tier` is empty and `next_tier` is null; in `points/v1/me` the `tier` object is left out, as it already was when no tier ladder exists. Before, they placed every member on the starter ladder even though tiers were not in use. With the tier module on, or with tiers from the Moksa membership plugin, nothing changes. If a store system reads the tier, switch the tier module on.
+* New: entries from `points/v1/me/history` carry `date_iso`, the same time in UTC with its offset. `date` is unchanged.
+* Change: the shared Moksa AI library is updated to 1.3.15: admin pages no longer load the list of abilities on every page.
 
 = 1.5.0 =
 * Change: lighter on admin pages and storefront pages that are not the points screens. The settings read on most pages are loaded together in one query, and the code for a feature is loaded only when that feature runs: on a fresh install the WordPress dashboard runs about 35 fewer database queries and loads about 35 fewer files of this plugin.
@@ -271,6 +279,9 @@ No. Accounts that call the API with an application password (shop managers, or a
 * Fully internationalised; translations are served from translate.wordpress.org.
 
 == Upgrade Notice ==
+
+= 1.5.1 =
+Campaign fixes. A saved daily window that ends before it starts now runs into the next day; one with the same start and end runs all day. With the tier module off and no membership plugin tiers, the APIs report no tier: switch it on if a store system reads tiers.
 
 = 1.5.0 =
 Fewer database queries and less code loaded on admin and storefront pages. Nothing else changes.

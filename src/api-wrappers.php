@@ -42,8 +42,10 @@ if ( ! function_exists( 'moksafopoi_active_campaign' ) ) {
 	 * (smallest ends_at) is returned. Shape:
 	 *   array{
 	 *     id:string, name:string, points_mult:float, commission_mult:float,
-	 *     member_discount_pct:float, ends_at:int   // ends_at = unix seconds
+	 *     member_discount_pct:float, ends_at:int   // ends_at = unix seconds, 0 = no end
 	 *   }
+	 * A repeating campaign reports the end of the unbroken run it is in; one that repeats every day
+	 * with no end date reports 0.
 	 *
 	 * @return array{id:string,name:string,points_mult:float,commission_mult:float,member_discount_pct:float,ends_at:int}|null
 	 */
