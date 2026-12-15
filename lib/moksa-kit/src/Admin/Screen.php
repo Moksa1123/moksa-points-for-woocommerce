@@ -19,6 +19,10 @@
  *  - audit       callable `( string $id, mixed $old, mixed $new, string $source ): void`, optional.
  *                 A secret is reported as old `''`, new `*`; its value never reaches the audit.
  *  - store_get / store_set callable, optional ({@see Store}).
+ *  - trim_commands bool, default true. Leaves the Command Palette scripts off this screen's own
+ *                 page, together with WooCommerce's editor data store (`wc-entities`) and the block
+ *                 editor packages it pulls in; every other admin page keeps them. Set it to false if
+ *                 this settings page itself uses WooCommerce or block editor components.
  *
  * @package Moksa\Kit
  */
@@ -356,18 +360,19 @@ final class Screen {
 			return null;
 		}
 		return array(
-			'id'         => $id,
-			'prefix'     => $prefix,
-			'rest_ns'    => $ns,
-			'capability' => $cap,
-			'pages'      => $pages,
-			'fields'     => $config['fields'],
-			'format'     => 'wc' === ( $config['format'] ?? '' ) ? 'wc' : 'moksa',
-			'current'    => is_callable( $config['current'] ?? null ) ? $config['current'] : null,
-			'messages'   => isset( $config['messages'] ) && is_array( $config['messages'] ) ? $config['messages'] : array(),
-			'audit'      => is_callable( $config['audit'] ?? null ) ? $config['audit'] : null,
-			'store_get'  => is_callable( $config['store_get'] ?? null ) ? $config['store_get'] : null,
-			'store_set'  => is_callable( $config['store_set'] ?? null ) ? $config['store_set'] : null,
+			'id'            => $id,
+			'prefix'        => $prefix,
+			'rest_ns'       => $ns,
+			'capability'    => $cap,
+			'pages'         => $pages,
+			'fields'        => $config['fields'],
+			'format'        => 'wc' === ( $config['format'] ?? '' ) ? 'wc' : 'moksa',
+			'current'       => is_callable( $config['current'] ?? null ) ? $config['current'] : null,
+			'messages'      => isset( $config['messages'] ) && is_array( $config['messages'] ) ? $config['messages'] : array(),
+			'audit'         => is_callable( $config['audit'] ?? null ) ? $config['audit'] : null,
+			'store_get'     => is_callable( $config['store_get'] ?? null ) ? $config['store_get'] : null,
+			'store_set'     => is_callable( $config['store_set'] ?? null ) ? $config['store_set'] : null,
+			'trim_commands' => ! array_key_exists( 'trim_commands', $config ) || ! empty( $config['trim_commands'] ),
 		);
 	}
 

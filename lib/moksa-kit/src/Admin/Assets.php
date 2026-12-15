@@ -34,6 +34,9 @@ final class Assets {
 			}
 			self::enqueue_base();
 			self::enqueue_screen( $screen, $page );
+			if ( ! empty( $screen['trim_commands'] ) ) {
+				\Moksa\Kit\OpsUi::trim_command_palette();
+			}
 		}
 	}
 
@@ -46,13 +49,17 @@ final class Assets {
 		$root    = dirname( __DIR__, 2 );
 		$version = self::version( $root );
 		wp_enqueue_style( self::HANDLE, plugins_url( 'assets/admin-screen.css', $root . '/moksa-kit.php' ), array(), $version );
+		wp_style_add_data( self::HANDLE, 'path', $root . '/assets/admin-screen.css' );
 		wp_add_inline_style( self::HANDLE, Tokens::css() );
 		wp_enqueue_script(
 			self::HANDLE,
 			plugins_url( 'assets/admin-screen.js', $root . '/moksa-kit.php' ),
 			array( 'wp-api-fetch', 'wp-dom-ready', 'wp-a11y' ),
 			$version,
-			true
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
 		);
 	}
 

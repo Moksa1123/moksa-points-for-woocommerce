@@ -25,19 +25,88 @@ defined( 'ABSPATH' ) || exit;
 
 // Bump this string when shipping a newer bundled kit. Highest version wins the election.
 $GLOBALS['moksa_kit_pool'][] = array(
-	'version' => '1.2.3',
+	'version' => '1.3.0',
 	'dir'     => __DIR__,
 );
+
+if ( ! function_exists( 'moksa_kit_register_options' ) ) {
+	/**
+	 * Register option names a plugin reads on most requests, so every Moksa plugin's settings come
+	 * from one database query instead of one query per setting that was never saved.
+	 *
+	 * Call it from the plugin's main file, right after including its bundled kit. It needs no kit class,
+	 * so it works before the election settles. Names registered before `plugins_loaded` are loaded together
+	 * at the start of `plugins_loaded`; a name registered later is loaded at once. The same list is
+	 * available as {@see \Moksa\Kit\Options::register()}.
+	 *
+	 * @param string   $plugin Plugin code, e.g. `moksafocou`. Registering again adds to the list.
+	 * @param string[] $names  Option names. Anything that is not a non-empty string is ignored.
+	 */
+	function moksa_kit_register_options( string $plugin, array $names ): void {
+		$plugin = strtolower( preg_replace( '/[^a-zA-Z0-9_\-]/', '', $plugin ) );
+		if ( '' === $plugin ) {
+			return;
+		}
+		$clean = array();
+		foreach ( $names as $name ) {
+			if ( is_string( $name ) && '' !== $name && strlen( $name ) <= 191 ) {
+				$clean[ $name ] = true;
+			}
+		}
+		if ( ! $clean ) {
+			return;
+		}
+		$list = isset( $GLOBALS['moksa_kit_options'][ $plugin ] ) && is_array( $GLOBALS['moksa_kit_options'][ $plugin ] ) ? $GLOBALS['moksa_kit_options'][ $plugin ] : array();
+
+		$GLOBALS['moksa_kit_options'][ $plugin ] = $list + $clean;
+
+		if ( ! empty( $GLOBALS['moksa_kit_options_primed'] ) && function_exists( 'wp_prime_option_caches' ) ) {
+			wp_prime_option_caches( array_keys( $clean ) );
+		}
+	}
+
+	/**
+	 * Load every registered option with one query. Found values go into the options cache; names that
+	 * are not in the database are recorded as missing, so later reads of them do not query again.
+	 * Names already in the autoloaded set or already cached are skipped by WordPress itself.
+	 */
+	function moksa_kit_prime_options(): void {
+		if ( ! empty( $GLOBALS['moksa_kit_options_primed'] ) ) {
+			return;
+		}
+		$GLOBALS['moksa_kit_options_primed'] = true;
+
+		$all = array();
+		foreach ( (array) ( $GLOBALS['moksa_kit_options'] ?? array() ) as $list ) {
+			$all += (array) $list;
+		}
+		if ( $all && function_exists( 'wp_prime_option_caches' ) ) {
+			wp_prime_option_caches( array_map( 'strval', array_keys( $all ) ) );
+		}
+	}
+
+	add_action( 'plugins_loaded', 'moksa_kit_prime_options', PHP_INT_MIN );
+}
 
 if ( ! function_exists( 'moksa_kit_dir' ) ) {
 	/**
 	 * The directory of the highest-version bundled copy.
 	 *
-	 * Re-elected on every call rather than memoised once: a copy registered by a plugin that loads
-	 * later must still be able to win, and the pool is at most a handful of entries.
+	 * The election is remembered until the pool changes. A plugin that loads later appends to the pool,
+	 * so the pool size and its last entry together tell whether the stored answer is still current.
 	 */
 	function moksa_kit_dir(): string {
+		static $cached_key = null;
+		static $cached_dir = '';
+
 		$pool = isset( $GLOBALS['moksa_kit_pool'] ) && is_array( $GLOBALS['moksa_kit_pool'] ) ? $GLOBALS['moksa_kit_pool'] : array();
+		$last = empty( $pool ) ? array() : (array) end( $pool );
+		$key  = count( $pool ) . '|' . (string) ( $last['version'] ?? '' ) . '|' . (string) ( $last['dir'] ?? '' );
+		if ( $key === $cached_key ) {
+			return $cached_dir;
+		}
+		$cached_key = $key;
+		$cached_dir = '';
 		if ( empty( $pool ) ) {
 			return '';
 		}
@@ -54,6 +123,7 @@ if ( ! function_exists( 'moksa_kit_dir' ) ) {
 				$best_ver = $ver;
 			}
 		}
+		$cached_dir = $best;
 		return $best;
 	}
 
@@ -62,7 +132,9 @@ if ( ! function_exists( 'moksa_kit_dir' ) ) {
 	 *
 	 * An autoloader rather than an eager require: the kit has no boot moment, its classes are used at
 	 * very different points in a request (admin_enqueue_scripts, a settings save, an import), and a
-	 * consumer must never have to care whether some other plugin has loaded yet.
+	 * consumer must never have to care whether some other plugin has loaded yet. The path comes from
+	 * the class name and is checked before it is required, so a class that only some copies carry can
+	 * never stop the request.
 	 *
 	 * @param string $class_name Fully-qualified class name being autoloaded.
 	 */

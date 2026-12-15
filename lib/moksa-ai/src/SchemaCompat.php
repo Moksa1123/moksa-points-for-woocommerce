@@ -38,6 +38,7 @@ final class SchemaCompat {
 	 */
 	private static array $pending = array();
 
+	/** Launcher 自己用類別名稱掛同樣的掛勾，不呼叫這裡；保留給直接使用的人。 */
 	public static function init(): void {
 		// 20 = 比外掛自己可能掛的 filter 晚，收到的是最終形狀。
 		add_filter( 'wp_register_ability_args', array( self::class, 'compat_args' ), 20, 2 );

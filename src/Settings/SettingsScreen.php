@@ -116,32 +116,7 @@ final class SettingsScreen {
 	 * @return array<string,array{slug:string,label:string,menu:string,desc:string,cb:callable,tabs:array<int,string>}>
 	 */
 	public static function pages(): array {
-		return array(
-			'main'    => array(
-				'slug'  => self::SLUG,
-				'label' => __( 'Basic settings', 'moksa-points-for-woocommerce' ),
-				'menu'  => __( 'Settings', 'moksa-points-for-woocommerce' ),
-				'desc'  => __( 'Choose the points and member reward features you want to enable. Click each section heading to collapse it and focus on the settings you need.', 'moksa-points-for-woocommerce' ),
-				'cb'    => array( self::class, 'render' ),
-				'tabs'  => array( 'general', 'earn', 'redeem', 'gamify', 'advanced' ),
-			),
-			'display' => array(
-				'slug'  => self::SLUG . '-display',
-				'label' => __( 'Display and emails', 'moksa-points-for-woocommerce' ),
-				'menu'  => __( 'Display and emails', 'moksa-points-for-woocommerce' ),
-				'desc'  => __( 'Adjust how points appear on the product page, cart, and My Account, and the look and content of notification emails.', 'moksa-points-for-woocommerce' ),
-				'cb'    => array( self::class, 'render_display' ),
-				'tabs'  => array( 'display', 'email' ),
-			),
-			'tools'   => array(
-				'slug'  => self::SLUG . '-tools',
-				'label' => __( 'Tools / History', 'moksa-points-for-woocommerce' ),
-				'menu'  => __( 'Tools / History', 'moksa-points-for-woocommerce' ),
-				'desc'  => __( 'Export / import settings, and view the settings change log.', 'moksa-points-for-woocommerce' ),
-				'cb'    => array( self::class, 'render_tools' ),
-				'tabs'  => array( 'tools' ),
-			),
-		);
+		return Pages::all();
 	}
 
 	/** Admin URL of one settings sub-page (unknown key falls back to the main page). */
@@ -1675,6 +1650,7 @@ final class SettingsScreen {
 		}
 
 		$posted = array();
+		self::kit();
 		foreach ( KitScreen::writable_ids( self::KIT_ID, $scope ) as $fid ) {
 			// Markers the kit reads: a row list shown on the form, a secret to clear.
 			foreach ( array( '__present', '__clear' ) as $marker ) {
@@ -1702,7 +1678,7 @@ final class SettingsScreen {
 		}
 		// Same rules as the REST save: values that are the stored ones count as untouched, and only the
 		// changed ones are validated; nothing is written unless every changed value is accepted.
-		$screen  = KitScreen::get( self::KIT_ID );
+		$screen  = self::kit();
 		$changes = self::drop_unchanged( $scope, self::posted_changes( $scope, $posted ) );
 		$result  = null === $screen
 			? new \WP_Error( 'moksa_unknown_screen', 'moksa_unknown_screen' )
@@ -1740,7 +1716,7 @@ final class SettingsScreen {
 	 * @return array<string,mixed>
 	 */
 	private static function posted_changes( string $page, array $posted ): array {
-		$screen = KitScreen::get( self::KIT_ID );
+		$screen = self::kit();
 		if ( null === $screen ) {
 			return array();
 		}
@@ -1920,7 +1896,7 @@ final class SettingsScreen {
 	 * @return array<string,bool>
 	 */
 	private static function invalid_stored( string $page ): array {
-		$screen = KitScreen::get( self::KIT_ID );
+		$screen = self::kit();
 		if ( null === $screen ) {
 			return array();
 		}
@@ -2076,7 +2052,7 @@ final class SettingsScreen {
 	 * @return array<string,mixed>
 	 */
 	private static function drop_unchanged( string $page, array $changes ): array {
-		$screen = KitScreen::get( self::KIT_ID );
+		$screen = self::kit();
 		if ( null === $screen ) {
 			return $changes;
 		}
@@ -3491,6 +3467,17 @@ final class SettingsScreen {
 	}
 
 	/* ------------------------------------------------------------------ moksa-kit */
+
+	/**
+	 * This screen's moksa-kit entry, registering it first when this request has not yet (it is only
+	 * registered up front on REST requests and on the screen itself).
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private static function kit(): ?array {
+		\Moksafopoi\Plugin::register_settings_kit();
+		return KitScreen::get( self::KIT_ID );
+	}
 
 	/**
 	 * Register this screen with moksa-kit: REST save of the changed fields only, first-paint preload,

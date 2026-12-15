@@ -3,7 +3,7 @@
  * Plugin Name:        Moksa Points for WooCommerce
  * Plugin URI:         https://github.com/Moksa1123/moksa-points-for-woocommerce
  * Description:        The value engine for the Moksa platform: an idempotent points / store-credit ledger, earn rules, redeem, a checkout wallet, and Abilities/MCP. The single source of truth for customer balance — companion plugins read it, never store their own.
- * Version:            1.4.1
+ * Version:            1.5.0
  * Requires at least:  7.0
  * Requires PHP:       8.2
  * Requires Plugins:   woocommerce
@@ -24,7 +24,7 @@ declare( strict_types=1 );
 defined( 'ABSPATH' ) || exit;
 
 /* Constants */
-const MOKSAFOPOI_VERSION    = '1.4.1';
+const MOKSAFOPOI_VERSION    = '1.5.0';
 const MOKSAFOPOI_DB_VERSION = '1';
 const MOKSAFOPOI_MIN_PHP    = '8.2';
 const MOKSAFOPOI_MIN_WP     = '7.0';
@@ -37,28 +37,23 @@ define( 'MOKSAFOPOI_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'MOKSAFOPOI_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
 /*
- * Autoload — prefer Composer's autoloader; otherwise fall back to a built-in PSR-4
- * autoloader so the plugin works without Composer (it has no runtime dependencies).
+ * Autoload: one PSR-4 closure for src/. The plugin has no runtime dependencies, so it needs no
+ * Composer autoloader (which would add five files to every request).
  */
-$moksafopoi_autoload = MOKSAFOPOI_PLUGIN_DIR . 'vendor/autoload.php';
-if ( is_readable( $moksafopoi_autoload ) ) {
-	require_once $moksafopoi_autoload;
-} else {
-	spl_autoload_register(
-		static function ( string $class_name ): void {
-			$prefix = 'Moksafopoi\\';
-			$length = strlen( $prefix );
-			if ( strncmp( $prefix, $class_name, $length ) !== 0 ) {
-				return;
-			}
-			$relative = substr( $class_name, $length );
-			$path     = MOKSAFOPOI_PLUGIN_DIR . 'src/' . str_replace( '\\', '/', $relative ) . '.php';
-			if ( is_readable( $path ) ) {
-				require_once $path;
-			}
+spl_autoload_register(
+	static function ( string $class_name ): void {
+		$prefix = 'Moksafopoi\\';
+		$length = strlen( $prefix );
+		if ( strncmp( $prefix, $class_name, $length ) !== 0 ) {
+			return;
 		}
-	);
-}
+		$relative = substr( $class_name, $length );
+		$path     = MOKSAFOPOI_PLUGIN_DIR . 'src/' . str_replace( '\\', '/', $relative ) . '.php';
+		if ( is_readable( $path ) ) {
+			require_once $path;
+		}
+	}
+);
 
 /*
  * Shared Moksa Kit (bundled library; single-instance version election across the suite).
@@ -67,6 +62,14 @@ if ( is_readable( $moksafopoi_autoload ) ) {
  * it registers an autoloader and nothing else, makes no request and touches no option by itself.
  */
 require_once __DIR__ . '/lib/moksa-kit/moksa-kit.php';
+
+/*
+ * Settings read on most requests, loaded together in one query by moksa-kit (names that are not
+ * stored yet are remembered as missing, so they are not looked up one by one).
+ */
+if ( function_exists( 'moksa_kit_register_options' ) ) {
+	moksa_kit_register_options( 'moksafopoi', \Moksafopoi\ModuleRegistry::preload_options() );
+}
 
 /* Shared Moksa AI launcher (bundled; single-instance version election across the suite). */
 require_once __DIR__ . '/lib/moksa-ai/moksa-ai.php';

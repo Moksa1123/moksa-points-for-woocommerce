@@ -43,13 +43,13 @@ final class Module extends AbstractModule {
 	public function boot(): void {
 		add_action( 'init', array( Endpoint::class, 'add_endpoint' ) );
 		add_filter( 'woocommerce_account_menu_items', array( Endpoint::class, 'add_menu_item' ) );
-		add_action( 'woocommerce_account_' . Endpoint::SLUG . '_endpoint', array( Endpoint::class, 'render' ) );
+		add_action( 'woocommerce_account_my-points_endpoint', array( Endpoint::class, 'render' ) );
 		add_action( 'wp_enqueue_scripts', array( Endpoint::class, 'enqueue' ) );
 		// Front-end redeem button posts here (any logged-in customer; nonce + cap checked in handler).
 		add_action( 'admin_post_moksafopoi_redeem', array( Endpoint::class, 'handle_redeem' ) );
 
 		// 兌點碼:會員中心「輸入代碼領點」表單的處理器(限登入;rate-limit + 全域上限 + 每人一次)。
-		add_action( 'admin_post_' . RedeemCode::ACTION, array( RedeemCode::class, 'handle' ) );
+		add_action( 'admin_post_moksafopoi_redeem_code', array( RedeemCode::class, 'handle' ) );
 
 		// 點數商城前台:把所有上架兌換項目以商城網格呈現,沿用上面同一個 redeem 處理器與每項 nonce。
 		add_shortcode( 'moksafopoi_mall', array( Mall::class, 'shortcode' ) );

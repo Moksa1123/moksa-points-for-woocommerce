@@ -32,8 +32,11 @@ final class Module extends AbstractModule {
 	}
 
 	public function boot(): void {
-		// Cheap guard so a manual upgrade that skipped activation still gets the tables.
-		Schema::maybe_upgrade();
+		// A manual upgrade that skipped activation still gets the tables (until this version is marked
+		// done, after which the schema is known to be current).
+		if ( MOKSAFOPOI_VERSION !== get_option( \Moksafopoi\Plugin::MAINTAINED ) ) {
+			Schema::maybe_upgrade();
+		}
 		add_action( 'moksafopoi_daily', array( Expiry::class, 'run' ) );
 	}
 }

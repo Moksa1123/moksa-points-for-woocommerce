@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Bump this string when shipping a newer bundled launcher. Highest version wins the election.
 $GLOBALS['moksa_ai_pool'][] = array(
-	'version' => '1.3.13',
+	'version' => '1.3.14',
 	'dir'     => __DIR__,
 );
 

@@ -60,6 +60,11 @@ final class OptionRegistry {
 		return is_array( $names ) ? array_values( array_filter( $names, 'is_string' ) ) : array();
 	}
 
+	/** Options written before the registry existed have been added to it. */
+	public static function is_backfilled(): bool {
+		return 'yes' === get_option( self::BACKFILLED );
+	}
+
 	/** One-time back-fill for sites that had options before the registry existed. */
 	public static function maybe_backfill(): void {
 		if ( 'yes' === get_option( self::BACKFILLED ) ) {

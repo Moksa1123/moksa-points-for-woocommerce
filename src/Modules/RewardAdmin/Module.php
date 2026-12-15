@@ -48,8 +48,11 @@ final class Module extends AbstractModule {
 	}
 
 	public function boot(): void {
-		// Cheap guard so a manual upgrade that skipped activation still has the rewards table.
-		Schema::maybe_upgrade();
+		// A manual upgrade that skipped activation still has the rewards table (until this version is
+		// marked done, after which the schema is known to be current).
+		if ( MOKSAFOPOI_VERSION !== get_option( \Moksafopoi\Plugin::MAINTAINED ) ) {
+			Schema::maybe_upgrade();
+		}
 
 		add_action( 'admin_menu', array( $this, 'register_menu' ), 20 );
 		add_action( 'admin_enqueue_scripts', array( Screen::class, 'enqueue_admin' ) );

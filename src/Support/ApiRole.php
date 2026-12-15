@@ -27,6 +27,11 @@ final class ApiRole {
 		add_action( 'init', array( self::class, 'maybe_install' ), 5 );
 	}
 
+	/** The role is installed at its current version. */
+	public static function is_current(): bool {
+		return self::VERSION === (string) get_option( self::OPTION, '' );
+	}
+
 	public static function maybe_install(): void {
 		if ( self::VERSION === (string) get_option( self::OPTION, '' ) ) {
 			return;

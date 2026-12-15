@@ -56,7 +56,7 @@ final class Menu {
 
 		// One menu item for settings; the display and tools pages are reached from the links at the
 		// top of each settings page.
-		foreach ( SettingsScreen::pages() as $key => $spec ) {
+		foreach ( \Moksafopoi\Settings\Pages::all() as $key => $spec ) {
 			if ( 'main' === $key ) {
 				add_submenu_page( self::TOPLEVEL, (string) $spec['label'], (string) $spec['menu'], self::CAP, (string) $spec['slug'], $spec['cb'], 5 );
 				continue;

@@ -23,7 +23,10 @@ final class Host {
 	private static bool $booted = false;
 	private static string $dir  = '';
 
-	/** $dir = 選舉勝出那份副本的目錄（資源都在它底下）。 */
+	/**
+	 * $dir = 選舉勝出那份副本的目錄（資源都在它底下）。
+	 * Launcher 自己用類別名稱掛同樣兩個掛勾，不呼叫這裡；保留給直接使用的人。
+	 */
 	public static function init( string $dir ): void {
 		if ( self::$booted ) {
 			return;
@@ -45,8 +48,10 @@ final class Host {
 			return;
 		}
 		// 樣式由 chat.js 自己注入（它是自足元件），所以只需要 dashicons + 這支 JS.
-		$js  = plugins_url( 'assets/chat.js', self::$dir . '/moksa-ai.php' );
-		$ver = (string) ( file_exists( self::$dir . '/assets/chat.js' ) ? filemtime( self::$dir . '/assets/chat.js' ) : '1' );
+		// 沒經過 init() 時，這個檔所在副本就是勝出的那份（自動載入只讀勝出副本的 src/）.
+		$dir = '' !== self::$dir ? self::$dir : dirname( __DIR__ );
+		$js  = plugins_url( 'assets/chat.js', $dir . '/moksa-ai.php' );
+		$ver = (string) ( file_exists( $dir . '/assets/chat.js' ) ? filemtime( $dir . '/assets/chat.js' ) : '1' );
 
 		wp_enqueue_style( 'dashicons' );
 		wp_enqueue_script( 'moksa-ai-chat', $js, array( 'wp-api-fetch' ), $ver, true );

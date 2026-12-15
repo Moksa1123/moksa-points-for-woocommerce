@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Bump this string when shipping a newer bundled copy. Highest version wins the election.
 $GLOBALS['moksa_mcp_pool'][] = array(
-	'version' => '1.1.2',
+	'version' => '1.1.3',
 	'dir'     => __DIR__,
 );
 
@@ -44,9 +44,8 @@ if ( ! function_exists( 'moksa_mcp_boot' ) ) {
 		if ( '' === $dir || ! is_readable( $dir . '/src/Server.php' ) ) {
 			return;
 		}
-		foreach ( array( 'Strings', 'Audit', 'CallGuard', 'Catalog', 'Confirm', 'Server' ) as $moksa_mcp_class ) {
-			require_once $dir . '/src/' . $moksa_mcp_class . '.php';
-		}
+		// Server::init() registers the autoloader for the rest of the classes.
+		require_once $dir . '/src/Server.php';
 		if ( class_exists( '\Moksa\MCP\Server' ) ) {
 			\Moksa\MCP\Server::init( $dir, (string) ( $latest['version'] ?? '' ) );
 		}

@@ -41,16 +41,27 @@ final class Module extends AbstractModule {
 		add_action( 'admin_menu', array( Menu::class, 'register' ), 9 );
 
 		// The "recommended set-up" switch on the overview.
-		Recommended::boot();
+		add_action( 'admin_post_moksafopoi_recommended', array( Recommended::class, 'handle' ) );
 
 		// Style the hub dashboard landing page.
-		add_action( 'admin_enqueue_scripts', array( Dashboard::class, 'enqueue_admin' ) );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_dashboard' ) );
 
 		// Reparent the 兌換型錄 sub-page from WooCommerce to our top-level menu.
 		add_filter( 'moksafopoi_rewardadmin_parent', array( self::class, 'rewardadmin_parent' ) );
 
 		// Reparent the 行銷活動 sub-page from WooCommerce to our top-level menu.
 		add_filter( 'moksafopoi_campaign_parent', array( self::class, 'rewardadmin_parent' ) );
+	}
+
+	/**
+	 * The overview's styles, loading the overview class only on its own page.
+	 *
+	 * @param string $hook Admin page hook suffix.
+	 */
+	public static function enqueue_dashboard( $hook = '' ): void {
+		if ( is_string( $hook ) && false !== strpos( $hook, Menu::TOPLEVEL ) ) {
+			Dashboard::enqueue_admin( $hook );
+		}
 	}
 
 	public static function rewardadmin_parent(): string {

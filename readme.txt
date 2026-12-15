@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -127,6 +127,11 @@ To change a key, make a new one on the connector: the normal way keeps the curre
 No. Accounts that call the API with an application password (shop managers, or accounts with the "Points API" role or its capabilities) keep working as before while "Earlier access rules" is on. It is on for every site that updates; a new install starts with it off. Updating does not change any account, role or capability. To move over: add a connector, give its API key to the outside system, check on the Connectors screen that no calls arrive the earlier way any more, then switch "Earlier access rules" off.
 
 == Changelog ==
+
+= 1.5.0 =
+* Change: lighter on admin pages and storefront pages that are not the points screens. The settings read on most pages are loaded together in one query, and the code for a feature is loaded only when that feature runs: on a fresh install the WordPress dashboard runs about 35 fewer database queries and loads about 35 fewer files of this plugin.
+* Change: the shared Moksa admin library is updated to 1.3.0 (it also loads the settings of the other Moksa plugins together, and the settings pages load less JavaScript).
+* Compatibility: nothing changes in settings, balances or the API. One-time upgrade steps still run after each update until they are done.
 
 = 1.4.1 =
 * Change: the Overview's issuance sources show each source by name (sign-up bonus, cashback, manual adjustment and so on) instead of its code; a code another plugin adds is still shown as it is. My Points uses the same names.
@@ -266,6 +271,9 @@ No. Accounts that call the API with an application password (shop managers, or a
 * Fully internationalised; translations are served from translate.wordpress.org.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+Fewer database queries and less code loaded on admin and storefront pages. Nothing else changes.
 
 = 1.4.1 =
 Readable source names on the Overview and in My Points, and a call log that shows when a failed request works again. Nothing else changes.

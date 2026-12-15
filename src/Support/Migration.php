@@ -19,6 +19,11 @@ final class Migration {
 	private const SENTINEL  = 'moksafopoi_migrated_storecredit';
 	private const LEGACY_KEY = '_moforcoupon_store_credit';
 
+	/** The one-time store-credit move has run. */
+	public static function is_done(): bool {
+		return 'yes' === get_option( self::SENTINEL );
+	}
+
 	/** Run once after upgrades, on admin_init. Cheap sentinel guard. */
 	public static function maybe_run(): void {
 		if ( 'yes' === get_option( self::SENTINEL ) ) {

@@ -438,6 +438,11 @@ final class Connectors {
 
 	// ---------------------------------------------------------------- upgrade
 
+	/** The connector store is at its current schema. */
+	public static function is_current(): bool {
+		return self::SCHEMA === (string) get_option( self::VERSION, '' );
+	}
+
 	public static function maybe_upgrade(): void {
 		if ( self::SCHEMA === (string) get_option( self::VERSION, '' ) ) {
 			return;

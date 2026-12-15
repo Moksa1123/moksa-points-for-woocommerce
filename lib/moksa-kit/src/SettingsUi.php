@@ -143,13 +143,6 @@ final class SettingsUi {
 .mowp-shell.is-searching [data-pane]{display:block!important}
 .mowp-shell.is-searching .mowp-tabs{opacity:.45;pointer-events:none}
 .mowp-shell .is-search-hidden,.mowp-shell .is-search-miss{display:none!important}
-.mowp-shell .mowp-toc{display:none}
-@media (min-width:1280px){.mowp-shell.has-toc{position:relative;padding-left:224px}.mowp-shell.has-toc .mowp-toc{display:block;position:absolute;left:0;top:0;bottom:0;width:200px}.mowp-shell .mowp-toc__inner{position:sticky;top:48px}}
-.mowp-shell .mowp-toc__title{margin:0 0 8px;font-weight:600;color:var(--moksa-text,#0f172a)}
-.mowp-shell .mowp-toc ul{margin:0;padding:0;list-style:none}
-.mowp-shell .mowp-toc li{margin:0}
-.mowp-shell .mowp-toc a{display:block;padding:6px 10px;border-radius:6px;color:#50575e;font-size:13px;text-decoration:none}
-.mowp-shell .mowp-toc a:hover,.mowp-shell .mowp-toc a:focus{background:var(--moksa-surface-alt,#f1f5f9);color:var(--moksa-text,#0f172a)}
 .mowp-shell .mowp-inline{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .mowp-shell .mowp-inline input[type=number],.mowp-shell .mowp-inline input[type=text]{width:80px}
 .mowp-shell .mowp-empty{padding:24px;border:1px dashed var(--moksa-border,#e2e8f0);border-radius:8px;color:#50575e;text-align:center}
@@ -333,10 +326,9 @@ JS;
 	 * Opt-in page helpers, switched on by attributes the plugin prints:
 	 *  - `.mowp-shell[data-moksa-search]`: a search box over every tab (`data-moksa-search` is the
 	 *    box label, `data-moksa-search-empty` the "no match" sentence); `/` focuses it, Esc clears.
-	 *  - `.mowp-shell[data-moksa-toc]`: on wide screens a list of the current tab's sections at the
-	 *    side (`data-moksa-toc` is its heading).
 	 *  - `.mowp-section-card[data-status]`: a short state shown next to the title even when folded;
 	 *    `data-status-template` ("%1$d of %2$d on") counts the card's switches live instead.
+	 *  `data-moksa-toc` is no longer read; a plugin that still prints it gets no side list.
 	 */
 	private static function js_extras(): string {
 		return <<<'JS'
@@ -347,7 +339,6 @@ JS;
 		if(!shell){ return; }
 		var cards = Array.prototype.slice.call(shell.querySelectorAll('.mowp-section-card'));
 		function titleOf(card){ var t = card.querySelector('.mowp-section-card__title'); return t ? t.textContent.trim() : ''; }
-		function paneOf(el){ return el.closest ? el.closest('[data-pane]') : null; }
 		function activePane(){
 			var t = shell.querySelector('.mowp-tabs .nav-tab-active');
 			return t ? t.getAttribute('data-tab') : null;
@@ -380,53 +371,6 @@ JS;
 			update();
 			card.addEventListener('change', update);
 		});
-
-		/* table of contents */
-		var tocLabel = shell.getAttribute('data-moksa-toc');
-		var toc = null;
-		function buildToc(){
-			if(!toc){ return; }
-			var list = toc.querySelector('ul');
-			list.textContent = '';
-			var slug = activePane();
-			cards.forEach(function(card){
-				var pane = paneOf(card);
-				if(!shell.classList.contains('is-searching') && slug && pane && pane.getAttribute('data-pane') !== slug){ return; }
-				if(card.classList.contains('is-search-hidden')){ return; }
-				var li = document.createElement('li');
-				var a = document.createElement('a');
-				a.href = '#';
-				a.textContent = titleOf(card);
-				a.addEventListener('click', function(e){
-					e.preventDefault();
-					if(pane){ showPane(pane.getAttribute('data-pane')); }
-					card.classList.remove('is-collapsed');
-					var head = card.querySelector('.mowp-section-card__head');
-					if(head){ head.setAttribute('aria-expanded', 'true'); }
-					card.scrollIntoView({ block: 'start', behavior: 'smooth' });
-				});
-				li.appendChild(a);
-				list.appendChild(li);
-			});
-			/* A list with one entry only repeats the tab, so the side column is left out. */
-			shell.classList.toggle('has-toc', list.children.length > 1);
-		}
-		if(tocLabel !== null && cards.length){
-			toc = document.createElement('nav');
-			toc.className = 'mowp-toc';
-			toc.setAttribute('aria-label', tocLabel);
-			var inner = document.createElement('div');
-			inner.className = 'mowp-toc__inner';
-			var h = document.createElement('p');
-			h.className = 'mowp-toc__title';
-			h.textContent = tocLabel;
-			inner.appendChild(h);
-			inner.appendChild(document.createElement('ul'));
-			toc.appendChild(inner);
-			shell.insertBefore(toc, shell.firstChild);
-			buildToc();
-			shell.querySelectorAll('.mowp-tabs .nav-tab').forEach(function(t){ t.addEventListener('click', function(){ setTimeout(buildToc, 0); }); });
-		}
 
 		/* row lists */
 		var rowSeq = 0;
@@ -488,7 +432,6 @@ JS;
 				showPane(saved.pane);
 				saved = null;
 			}
-			buildToc();
 		}
 		function run(){
 			var q = input.value.trim().toLowerCase();
@@ -509,7 +452,6 @@ JS;
 				if(any){ card.classList.remove('is-collapsed'); hits++; }
 			});
 			empty.hidden = hits !== 0;
-			buildToc();
 		}
 		var timer = null;
 		input.addEventListener('input', function(){ clearTimeout(timer); timer = setTimeout(run, 120); });

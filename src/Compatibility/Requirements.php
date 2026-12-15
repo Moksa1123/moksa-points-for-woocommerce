@@ -13,20 +13,7 @@ defined( 'ABSPATH' ) || exit;
 final class Requirements {
 
 	public static function met(): bool {
-		if ( version_compare( PHP_VERSION, MOKSAFOPOI_MIN_PHP, '<' ) ) {
-			return false;
-		}
-		global $wp_version;
-		if ( version_compare( (string) $wp_version, MOKSAFOPOI_MIN_WP, '<' ) ) {
-			return false;
-		}
-		if ( ! class_exists( 'WooCommerce' ) ) {
-			return false;
-		}
-		if ( defined( 'WC_VERSION' ) && version_compare( WC_VERSION, MOKSAFOPOI_MIN_WC, '<' ) ) {
-			return false;
-		}
-		return true;
+		return \Moksafopoi\Plugin::requirements_met();
 	}
 
 	public static function register_admin_notice(): void {

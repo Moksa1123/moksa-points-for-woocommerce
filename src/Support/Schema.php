@@ -63,6 +63,11 @@ final class Schema {
 		update_option( 'moksafopoi_db_version', MOKSAFOPOI_DB_VERSION, false );
 	}
 
+	/** The tables are at this version's schema. */
+	public static function is_current(): bool {
+		return (string) get_option( 'moksafopoi_db_version', '0' ) === MOKSAFOPOI_DB_VERSION;
+	}
+
 	/** Run install() when the stored db-version is behind the code (cheap idempotent guard). */
 	public static function maybe_upgrade(): void {
 		if ( (string) get_option( 'moksafopoi_db_version', '0' ) !== MOKSAFOPOI_DB_VERSION ) {

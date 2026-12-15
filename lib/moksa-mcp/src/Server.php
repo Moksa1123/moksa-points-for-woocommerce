@@ -48,6 +48,10 @@ final class Server {
 	/**
 	 * Boot (called once by moksa_mcp_boot with the winning copy).
 	 *
+	 * The other classes load on first use from the winning copy's src/ (an older loader may still
+	 * have required them all; both work). Hooks name their class, so pages that never reach MCP
+	 * read only this file.
+	 *
 	 * @param string $dir     Library directory.
 	 * @param string $version Library version.
 	 */
@@ -57,7 +61,24 @@ final class Server {
 		}
 		self::$dir     = $dir;
 		self::$version = $version;
-		Audit::init();
+
+		$src = __DIR__ . '/';
+		spl_autoload_register(
+			static function ( string $class_name ) use ( $src ): void {
+				$prefix = __NAMESPACE__ . '\\';
+				if ( 0 !== strncmp( $prefix, $class_name, strlen( $prefix ) ) ) {
+					return;
+				}
+				$file = $src . str_replace( '\\', '/', substr( $class_name, strlen( $prefix ) ) ) . '.php';
+				if ( is_readable( $file ) ) {
+					require_once $file;
+				}
+			}
+		);
+
+		// Same hooks as Audit::init(), named here so they load Audit only when they run.
+		add_filter( 'wp_privacy_personal_data_exporters', array( Audit::class, 'register_exporter' ) );
+		add_filter( 'wp_privacy_personal_data_erasers', array( Audit::class, 'register_eraser' ) );
 		add_action( 'rest_api_init', array( self::class, 'register' ) );
 	}
 

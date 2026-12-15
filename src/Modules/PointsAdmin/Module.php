@@ -30,6 +30,9 @@ final class Module extends AbstractModule {
 	private const CAP           = 'manage_woocommerce';
 	private const BATCH_ACTION  = 'moksafopoi_bulk_apply';
 	private const SINGLE_ACTION = 'moksafopoi_single_apply';
+
+	/** LedgerBrowser::PAGE, written out so the menu does not load that class on every admin page. */
+	public const LEDGER_PAGE = 'moksafopoi-ledger';
 	private const NONCE         = 'moksafopoi_pointsadmin';
 	private const USER_NONCE    = 'moksafopoi_user_adjust';
 
@@ -53,12 +56,14 @@ final class Module extends AbstractModule {
 		add_action( 'admin_menu', array( $this, 'register_menu' ), 25 );
 		add_action( 'admin_post_' . self::BATCH_ACTION, array( self::class, 'handle_batch' ) );
 		add_action( 'admin_post_' . self::SINGLE_ACTION, array( self::class, 'handle_single' ) );
-		add_action( 'admin_post_' . LedgerBrowser::ACTION, array( LedgerBrowser::class, 'handle_reverse' ) );
-		add_action( 'admin_post_' . LedgerBrowser::EXPORT_ACTION, array( LedgerBrowser::class, 'handle_export' ) );
+		// Hook names are written out (LedgerBrowser::ACTION / EXPORT_ACTION, BulkPoints::CRON_HOOK) so
+		// those classes load only when their hook runs; tests/playground/99-v150.test.php keeps them equal.
+		add_action( 'admin_post_moksafopoi_ledger_reverse', array( LedgerBrowser::class, 'handle_reverse' ) );
+		add_action( 'admin_post_moksafopoi_ledger_export', array( LedgerBrowser::class, 'handle_export' ) );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_admin' ) );
 
 		// Cron continuation for large batches.
-		add_action( BulkPoints::CRON_HOOK, array( BulkPoints::class, 'run_batch' ), 10, 1 );
+		add_action( 'moksafopoi_bulk_run', array( BulkPoints::class, 'run_batch' ), 10, 1 );
 
 		// User-edit screen balance + quick adjust.
 		add_action( 'edit_user_profile', array( self::class, 'render_user_box' ) );
@@ -77,8 +82,8 @@ final class Module extends AbstractModule {
 			self::parent_slug(),
 			__( 'Points records', 'moksa-points-for-woocommerce' ),
 			__( 'Member points', 'moksa-points-for-woocommerce' ),
-			LedgerBrowser::CAP,
-			LedgerBrowser::PAGE,
+			self::CAP,
+			self::LEDGER_PAGE,
 			array( LedgerBrowser::class, 'render' ),
 			10
 		);
@@ -106,7 +111,10 @@ final class Module extends AbstractModule {
 	}
 
 	/** The shared Moksa admin look, on the batch screen and the points records screen only. */
-	public static function enqueue_admin(): void {
+	public static function enqueue_admin( string $hook = '' ): void {
+		if ( ! str_ends_with( $hook, self::PAGE ) && ! str_ends_with( $hook, self::LEDGER_PAGE ) ) {
+			return;
+		}
 		if ( ! AdminShell::enqueue_on( self::PAGE ) ) {
 			AdminShell::enqueue_on( LedgerBrowser::PAGE, LedgerBrowser::css() );
 		}

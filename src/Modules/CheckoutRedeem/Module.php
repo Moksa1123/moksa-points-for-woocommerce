@@ -80,7 +80,10 @@ final class Module extends AbstractModule {
 		add_action( 'wp_ajax_moksafopoi_remove_redeem', array( self::class, 'ajax_remove' ) );
 
 		// Native block Cart/Checkout: Store API endpoint data + update callback (no full reload).
-		StoreApi::register();
+		// Not needed in wp-admin: the cart and checkout blocks reach it through REST or the storefront.
+		if ( ! is_admin() ) {
+			StoreApi::register();
+		}
 
 		// Land the chosen points ON THE ORDER at creation (session is reliable here, and Block
 		// checkout only hands us the order object) so commit never depends on a late/lost session.

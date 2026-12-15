@@ -38,12 +38,28 @@ final class ImportScreen {
 		}
 	}
 
+	/**
+	 * Whether the previous plugin's settings are stored on this site (see YithSettingsMap::detected()).
+	 * The three names are read in one query.
+	 */
+	public static function yith_detected(): bool {
+		$names = array( 'ywpar_earn_points_conversion_rate', 'ywpar_rewards_conversion_rate', 'ywpar_enable_points_upon_sales' );
+		wp_prime_option_caches( $names );
+		foreach ( $names as $name ) {
+			if ( null !== get_option( $name, null ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static function menu(): void {
 		add_submenu_page(
 			\Moksafopoi\Support\AdminNav::parent(),
 			__( 'Import points from another plugin', 'moksa-points-for-woocommerce' ),
-			YithSettingsMap::detected() ? __( 'Import from YITH', 'moksa-points-for-woocommerce' ) : __( 'Import points', 'moksa-points-for-woocommerce' ),
-			LegacyJob::CAP_A,
+			self::yith_detected() ? __( 'Import from YITH', 'moksa-points-for-woocommerce' ) : __( 'Import points', 'moksa-points-for-woocommerce' ),
+			// LegacyJob::CAP_A, written out so building the menu does not load the import job.
+			'manage_options',
 			self::PAGE,
 			array( self::class, 'render' ),
 			40

@@ -44,7 +44,7 @@ final class AdminNav {
 	 * @param callable $cb    Render callback.
 	 * @return string The screen's hook suffix ('' when the user may not see it).
 	 */
-	public static function hidden_page( string $title, string $cap, string $slug, callable $cb ): string {
+	public static function hidden_page( string $title, string $cap, string $slug, array|string|\Closure $cb ): string {
 		$hook = add_submenu_page( self::parent(), $title, $title, $cap, $slug, $cb, 99 );
 		return is_string( $hook ) ? $hook : '';
 	}

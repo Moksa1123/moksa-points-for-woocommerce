@@ -52,12 +52,7 @@ final class YithSettingsMap {
 	 * behind, so the answer is the same whether that plugin is active, inactive or a different edition.
 	 */
 	public static function detected(): bool {
-		foreach ( array( 'ywpar_earn_points_conversion_rate', 'ywpar_rewards_conversion_rate', 'ywpar_enable_points_upon_sales' ) as $name ) {
-			if ( null !== get_option( $name, null ) ) {
-				return true;
-			}
-		}
-		return false;
+		return ImportScreen::yith_detected();
 	}
 
 	/**

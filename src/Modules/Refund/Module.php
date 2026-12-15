@@ -58,7 +58,7 @@ final class Module extends AbstractModule {
 		add_action( 'woocommerce_order_status_cancelled', array( self::class, 'clawback' ) );
 		add_action( 'woocommerce_order_refunded', array( self::class, 'on_refunded' ), 10, 2 );
 		add_action( 'woocommerce_order_status_changed', array( self::class, 'on_status_changed' ), 10, 3 );
-		\Moksafopoi\Support\ExternalOrders::init();
+		add_action( 'woocommerce_order_status_refunded', array( \Moksafopoi\Support\ExternalOrders::class, 'mark_status_refund' ), 1 );
 	}
 
 	/**
