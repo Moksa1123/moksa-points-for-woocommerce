@@ -59,6 +59,14 @@ final class Module extends AbstractModule {
 	/** Reference prefix inside the ledger, so an ERP reference can never collide with an admin bucket. */
 	private const REF_PREFIX = 'ext:';
 
+	/**
+	 * Requests already counted towards the rate limits. WordPress runs the permission callbacks of a route
+	 * again after dispatch to build the Allow header; those later checks read the limits but take nothing from them.
+	 *
+	 * @var \WeakMap<\WP_REST_Request,bool>|null
+	 */
+	private static ?\WeakMap $counted = null;
+
 	/** Longest reference a caller may send (prefix + reference must fit Api::REF_MAX). */
 	public const REF_MAX = 60;
 
@@ -161,9 +169,15 @@ final class Module extends AbstractModule {
 	 */
 	private static function authorize( string $kind, array $scopes, $request ) {
 		\Moksafopoi\Support\Connectors::forget();
+		$count = true;
+		if ( $request instanceof \WP_REST_Request ) {
+			self::$counted ??= new \WeakMap();
+			$count = ! isset( self::$counted[ $request ] );
+			self::$counted[ $request ] = true;
+		}
 		$token = self::sent_key( $request instanceof \WP_REST_Request ? $request : null );
 		if ( null !== $token ) {
-			return self::authorize_key( $kind, $scopes, $token );
+			return self::authorize_key( $kind, $scopes, $token, $count );
 		}
 		$user = get_current_user_id();
 		if ( $user <= 0 ) {
@@ -188,7 +202,7 @@ final class Module extends AbstractModule {
 			return self::refused( $kind );
 		}
 		\Moksafopoi\Support\Connectors::begin_legacy( $user );
-		return self::gate( $kind );
+		return self::gate( $kind, $count );
 	}
 
 	/**
@@ -197,9 +211,10 @@ final class Module extends AbstractModule {
 	 * @param string            $kind   Rate limit bucket.
 	 * @param array<int,string> $scopes Scopes the route needs.
 	 * @param string            $token  The key as sent ('' when the two headers disagree).
+	 * @param bool              $count  Whether this check counts towards the rate limits.
 	 * @return true|\WP_Error
 	 */
-	private static function authorize_key( string $kind, array $scopes, string $token ) {
+	private static function authorize_key( string $kind, array $scopes, string $token, bool $count ) {
 		if ( ! self::secure() ) {
 			return new \WP_Error(
 				'moksafopoi_https_required',
@@ -222,14 +237,16 @@ final class Module extends AbstractModule {
 					)
 				);
 			}
-			\Moksafopoi\Support\Connectors::auth_failed( $ip );
+			if ( $count ) {
+				\Moksafopoi\Support\Connectors::auth_failed( $ip );
+			}
 			return $row;
 		}
 		$ok = \Moksafopoi\Support\Connectors::check( $row, $scopes );
 		if ( $ok instanceof \WP_Error ) {
 			return $ok;
 		}
-		return self::gate( $kind );
+		return self::gate( $kind, $count );
 	}
 
 	/**
@@ -293,9 +310,11 @@ final class Module extends AbstractModule {
 	 * Checks after the rights: the optional address allow-list and a per-connector rate limit (per user for
 	 * legacy calls).
 	 *
+	 * @param string $kind  read | write | lookup.
+	 * @param bool   $count Whether this check takes one from the limit; a repeated check of the same request only reads it.
 	 * @return true|\WP_Error
 	 */
-	private static function gate( string $kind ) {
+	private static function gate( string $kind, bool $count = true ) {
 		$allowed = self::allowed_ips();
 		if ( array() !== $allowed ) {
 			$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER['REMOTE_ADDR'] ) ) : '';
@@ -310,8 +329,8 @@ final class Module extends AbstractModule {
 		);
 		$user   = get_current_user_id();
 		$key    = 'moksafopoi_api_rl_' . $kind . '_' . \Moksafopoi\Support\Connectors::limit_key( $user ) . '_' . gmdate( 'YmdHi' );
-		$count  = (int) get_transient( $key );
-		if ( $count >= $limits[ $kind ] ) {
+		$used   = (int) get_transient( $key );
+		if ( $used >= $limits[ $kind ] ) {
 			return new \WP_Error(
 				'moksafopoi_rate_limited',
 				__( 'Too many requests; please slow down and try again in a minute.', 'moksa-points-for-woocommerce' ),
@@ -322,7 +341,9 @@ final class Module extends AbstractModule {
 				)
 			);
 		}
-		set_transient( $key, $count + 1, 2 * MINUTE_IN_SECONDS );
+		if ( $count ) {
+			set_transient( $key, $used + 1, 2 * MINUTE_IN_SECONDS );
+		}
 		return true;
 	}
 

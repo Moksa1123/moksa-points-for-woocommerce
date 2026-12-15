@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T17:19:34+00:00\n"
-"Project-Id-Version: Moksa Points for WooCommerce 1.5.1\n"
+"POT-Creation-Date: 2026-12-15T19:31:36+00:00\n"
+"Project-Id-Version: Moksa Points for WooCommerce 1.5.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-points-for-woocommerce\n"
 "X-Domain: moksa-points-for-woocommerce\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -552,7 +552,7 @@ msgid "Not deducted: the customer has only %2$s point(s), fewer than the %1$s re
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1227
-#: src/Modules/StoreApi/Module.php:924
+#: src/Modules/StoreApi/Module.php:945
 #: src/Support/UserLock.php:76
 msgid "The system is busy, please try again later."
 msgstr ""
@@ -3771,93 +3771,93 @@ msgstr ""
 msgid "Unknown action."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:72
+#: src/Modules/StoreApi/Module.php:80
 #: src/Settings/SettingsScreen.php:943
 msgid "Store system API (ERP / POS)"
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:80
+#: src/Modules/StoreApi/Module.php:88
 msgid "Server-to-server endpoints for an ERP or POS: read any member's balance (also inside the WooCommerce customer API) and add or deduct points with a reference that is never booked twice. Each outside system gets its own API key under Settings › Connectors."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:172
+#: src/Modules/StoreApi/Module.php:186
 msgid "No credentials were received. Send the API key in the Authorization header."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:182
+#: src/Modules/StoreApi/Module.php:196
 msgid "Calls without an API key are switched off on this site. Ask the site owner for an API key."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:206
+#: src/Modules/StoreApi/Module.php:221
 msgid "API keys are only accepted over HTTPS."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:217
+#: src/Modules/StoreApi/Module.php:232
 msgid "Too many failed API key checks from this address; please wait a minute."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:287
+#: src/Modules/StoreApi/Module.php:304
 msgid "You are not allowed to change points through the store system API."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:288
+#: src/Modules/StoreApi/Module.php:305
 msgid "You are not allowed to use the store system points API."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:303
+#: src/Modules/StoreApi/Module.php:322
 msgid "This address may not use the store system points API."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:317
+#: src/Modules/StoreApi/Module.php:336
 msgid "Too many requests; please slow down and try again in a minute."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:550
+#: src/Modules/StoreApi/Module.php:571
 msgid "Give exactly one of email, phone or line_user_id."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:569
+#: src/Modules/StoreApi/Module.php:590
 msgid "Looking up by LINE needs Moksa for LINE 1.2.0 or later."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:582
-#: src/Modules/StoreApi/Module.php:945
+#: src/Modules/StoreApi/Module.php:603
+#: src/Modules/StoreApi/Module.php:966
 msgid "No such member."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:820
+#: src/Modules/StoreApi/Module.php:841
 msgid "Points are being imported; please try again later."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:838
+#: src/Modules/StoreApi/Module.php:859
 msgid "The Idempotency-Key header and the reference differ."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:844
+#: src/Modules/StoreApi/Module.php:865
 msgid "reference must be 1-60 characters of plain text, without tags, line breaks or repeated spaces."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:850
+#: src/Modules/StoreApi/Module.php:871
 msgid "points must be non-zero and reference must not be empty."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:853
+#: src/Modules/StoreApi/Module.php:874
 msgid "Store system adjustment"
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:894
+#: src/Modules/StoreApi/Module.php:915
 msgid "The member does not have enough points; nothing was deducted."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:904
+#: src/Modules/StoreApi/Module.php:925
 msgid "This reference was already used with a different number of points; nothing was changed."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:915
+#: src/Modules/StoreApi/Module.php:936
 msgid "The adjustment could not be saved; nothing was changed. Please try again."
 msgstr ""
 
-#: src/Modules/StoreApi/Module.php:932
+#: src/Modules/StoreApi/Module.php:953
 msgid "Invalid request."
 msgstr ""
 
