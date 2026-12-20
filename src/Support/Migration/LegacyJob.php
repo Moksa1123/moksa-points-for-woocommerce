@@ -21,15 +21,17 @@ defined( 'ABSPATH' ) || exit;
  */
 final class LegacyJob {
 
-	public const OPTION    = 'moksafopoi_legacy_job';
-	public const LAST_DRY  = 'moksafopoi_legacy_last_dry';
-	public const FREEZE    = 'moksafopoi_legacy_freeze';
-	public const CRON_HOOK = 'moksafopoi_legacy_job_page';
-	public const CAP_A     = 'manage_options';
-	public const CAP_B     = 'manage_woocommerce';
-	private const LOCK     = 'moksafopoi_legacy_job';
-	private const PAGE     = 50;
-	private const MAX_FLAG = 500;
+	public const OPTION         = 'moksafopoi_legacy_job';
+	public const LAST_DRY       = 'moksafopoi_legacy_last_dry';
+	public const FREEZE         = 'moksafopoi_legacy_freeze';
+	public const CRON_HOOK      = 'moksafopoi_legacy_job_page';
+	public const CAP_A          = 'manage_options';
+	public const CAP_B          = 'manage_woocommerce';
+	private const LOCK          = 'moksafopoi_legacy_job';
+	private const PAGE_LOCK     = 'moksafopoi_legacy_page';
+	private const PAGE_LOCK_TTL = 120;
+	private const PAGE          = 50;
+	private const MAX_FLAG      = 500;
 
 	public static function register(): void {
 		add_action( self::CRON_HOOK, array( self::class, 'run_page' ) );
@@ -117,12 +119,67 @@ final class LegacyJob {
 		return true;
 	}
 
-	/** One page of the running job. Also callable directly (WP-CLI, tests). */
+	/**
+	 * One page of the running job. Also callable directly (WP-CLI, tests).
+	 *
+	 * Only one runner works on a page at a time: WP-Cron, a request to wp-cron.php and a WP-CLI run can
+	 * all fire this together. A runner that finds the page taken leaves it to the holder, which schedules
+	 * the next page itself; it only makes sure a next run is scheduled, so a busy page does not stall the
+	 * job. The holder renews the lock while it works; if the lock still lapses and another runner takes
+	 * it, the first one stops without writing anything back and leaves the other runner's lock alone.
+	 */
 	public static function run_page(): void {
-		$job = self::current();
-		if ( null === $job || 'running' !== $job['state'] ) {
+		if ( ! class_exists( 'WP_Upgrader', false ) ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		}
+		if ( ! \WP_Upgrader::create_lock( self::PAGE_LOCK, self::PAGE_LOCK_TTL ) ) {
+			$job = self::current();
+			if ( null !== $job && 'running' === $job['state'] && ! wp_next_scheduled( self::CRON_HOOK ) ) {
+				wp_schedule_single_event( time() + 5, self::CRON_HOOK );
+			}
 			return;
 		}
+		$stamp = self::lock_stamp();
+		try {
+			// Read again under the lock: another runner may have moved the page on or ended the job.
+			wp_cache_delete( self::OPTION, 'options' );
+			$job = self::current();
+			if ( null === $job || 'running' !== $job['state'] ) {
+				return;
+			}
+			self::run_locked_page( $job, $stamp );
+		} finally {
+			if ( self::lock_stamp() === $stamp ) {
+				\WP_Upgrader::release_lock( self::PAGE_LOCK );
+			}
+		}
+	}
+
+	/** The page lock's current value (the time it was taken or last renewed), read from the database. */
+	private static function lock_stamp(): string {
+		wp_cache_delete( self::PAGE_LOCK . '.lock', 'options' );
+		return (string) get_option( self::PAGE_LOCK . '.lock', '' );
+	}
+
+	/**
+	 * Renew the page lock if this runner still holds it.
+	 *
+	 * @param string $stamp The value this runner last wrote; updated on success.
+	 */
+	private static function renew_lock( string &$stamp ): bool {
+		if ( self::lock_stamp() !== $stamp ) {
+			return false;
+		}
+		$stamp = (string) time();
+		update_option( self::PAGE_LOCK . '.lock', $stamp, false );
+		return true;
+	}
+
+	/**
+	 * @param array<string,mixed> $job   The running job, read under the page lock.
+	 * @param string              $stamp The page lock value this runner holds; renewed while it works.
+	 */
+	private static function run_locked_page( array $job, string &$stamp ): void {
 		if ( ! self::can_run( (int) $job['by'] ) ) {
 			self::finish( $job, 'stopped' );
 			return;
@@ -143,8 +200,19 @@ final class LegacyJob {
 		$ids = array_map( 'intval', (array) $ids );
 		update_meta_cache( 'user', $ids );
 
-		foreach ( $ids as $user_id ) {
+		foreach ( $ids as $i => $user_id ) {
+			// A page that runs longer than the lock lasts must not be shared: renew it as the page goes.
+			if ( 0 === $i % 10 && ! self::renew_lock( $stamp ) ) {
+				return;
+			}
 			self::process( $importer, (string) $job['mode'], $user_id, $job );
+		}
+
+		// The job may have been stopped, or moved on by another runner, while this page ran: then leave it.
+		wp_cache_delete( self::OPTION, 'options' );
+		$now = self::current();
+		if ( null === $now || 'running' !== $now['state'] || $now['id'] !== $job['id'] || (int) $now['page'] !== (int) $job['page'] || ! self::renew_lock( $stamp ) ) {
+			return;
 		}
 
 		if ( count( $ids ) < self::PAGE ) {

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T19:31:36+00:00\n"
-"Project-Id-Version: Moksa Points for WooCommerce 1.5.2\n"
+"POT-Creation-Date: 2026-12-20T21:19:44+00:00\n"
+"Project-Id-Version: Moksa Points for WooCommerce 1.5.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-points-for-woocommerce\n"
 "X-Domain: moksa-points-for-woocommerce\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -6734,27 +6734,27 @@ msgid "Not started: tick the backup box and type the confirmation word exactly."
 msgstr ""
 
 #: src/Support/Migration/ImportScreen.php:295
-#: src/Support/Migration/LegacyJob.php:96
+#: src/Support/Migration/LegacyJob.php:98
 msgid "Another import step is already running."
 msgstr ""
 
 #: src/Support/Migration/ImportScreen.php:296
-#: src/Support/Migration/LegacyJob.php:86
+#: src/Support/Migration/LegacyJob.php:88
 msgid "Run a fresh preview first; the import must follow the preview you checked."
 msgstr ""
 
 #: src/Support/Migration/ImportScreen.php:297
-#: src/Support/Migration/LegacyJob.php:89
+#: src/Support/Migration/LegacyJob.php:91
 msgid "The preview is more than an hour old. Run it again before importing."
 msgstr ""
 
 #: src/Support/Migration/ImportScreen.php:298
-#: src/Support/Migration/LegacyJob.php:81
+#: src/Support/Migration/LegacyJob.php:83
 msgid "The previous points plugin must be active while importing."
 msgstr ""
 
 #: src/Support/Migration/ImportScreen.php:299
-#: src/Support/Migration/LegacyJob.php:77
+#: src/Support/Migration/LegacyJob.php:79
 msgid "You are not allowed to run the import."
 msgstr ""
 
@@ -7128,7 +7128,7 @@ msgstr ""
 msgid "Negative balance carried over"
 msgstr ""
 
-#: src/Support/Migration/LegacyJob.php:74
+#: src/Support/Migration/LegacyJob.php:76
 msgid "Unknown import step."
 msgstr ""
 

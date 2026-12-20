@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -127,6 +127,9 @@ To change a key, make a new one on the connector: the normal way keeps the curre
 No. Accounts that call the API with an application password (shop managers, or accounts with the "Points API" role or its capabilities) keep working as before while "Earlier access rules" is on. It is on for every site that updates; a new install starts with it off. Updating does not change any account, role or capability. To move over: add a connector, give its API key to the outside system, check on the Connectors screen that no calls arrive the earlier way any more, then switch "Earlier access rules" off.
 
 == Changelog ==
+
+= 1.5.3 =
+* Fix: importing from YITH Points and Rewards runs each page of members once, even when WP-Cron, a request to wp-cron.php and WP-CLI push the import at the same time. A stopped import stays stopped, and the count of written rows is exact.
 
 = 1.5.2 =
 * Fix: API calls are counted more accurately. Each store system API request now counts once towards the per-minute limits and the failed API key limit.
@@ -282,6 +285,9 @@ No. Accounts that call the API with an application password (shop managers, or a
 * Fully internationalised; translations are served from translate.wordpress.org.
 
 == Upgrade Notice ==
+
+= 1.5.3 =
+The YITH import now processes each page once when several cron runners push it together. Nothing else changes.
 
 = 1.5.2 =
 API calls are counted more accurately against the per-minute limits. Nothing else changes.
