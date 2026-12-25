@@ -159,8 +159,9 @@ CSS;
 (function(){
 	function ready(fn){ if(document.readyState!=='loading'){ fn(); } else { document.addEventListener('DOMContentLoaded', fn); } }
 	ready(function(){
-		var shell = document.querySelector('.mowp-shell');
-		if(!shell){ return; }
+		// Every shell of the page on its own; one nested in another is covered by the outer one.
+		Array.prototype.forEach.call(document.querySelectorAll('.mowp-shell'), function(shell){
+		if(shell.parentElement && shell.parentElement.closest('.mowp-shell')){ return; }
 		var ns  = shell.getAttribute('data-ns') || 'moksa';
 		var KEY = 'moksa_set_collapsed_' + ns;
 		function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
@@ -221,6 +222,7 @@ CSS;
 			shell.addEventListener('change', syncDepends);
 			syncDepends();
 		}
+		});
 	});
 })();
 JS;
@@ -335,8 +337,9 @@ JS;
 (function(){
 	function ready(fn){ if(document.readyState!=='loading'){ fn(); } else { document.addEventListener('DOMContentLoaded', fn); } }
 	ready(function(){
-		var shell = document.querySelector('.mowp-shell');
-		if(!shell){ return; }
+		// Every shell of the page on its own; one nested in another is covered by the outer one.
+		Array.prototype.forEach.call(document.querySelectorAll('.mowp-shell'), function(shell){
+		if(shell.parentElement && shell.parentElement.closest('.mowp-shell')){ return; }
 		var cards = Array.prototype.slice.call(shell.querySelectorAll('.mowp-section-card'));
 		function titleOf(card){ var t = card.querySelector('.mowp-section-card__title'); return t ? t.textContent.trim() : ''; }
 		function activePane(){
@@ -465,6 +468,7 @@ JS;
 			if(t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName))){ return; }
 			e.preventDefault();
 			input.focus();
+		});
 		});
 	});
 })();

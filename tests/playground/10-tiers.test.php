@@ -74,6 +74,6 @@ t_ok( 'duplicate key replaced', 'b2' !== $rows[2]['key'], $rows[2]['key'] );
 t_eq( 'ten rows allowed', 10, Tiers::MAX_ROWS );
 
 // ---- retention keeps markers / tier rewards
-$batch = \Moksafopoi\Support\LedgerStore::retention_batch( $m, '9999-01-01 00:00:00', gmdate( 'Y-m-d H:i:s' ) );
-t_eq( 'retention batch excludes marker (only earn row)', 1, $batch['rows'] );
+$cands = array_map( 'intval', array_column( \Moksafopoi\Support\LedgerStore::retention_candidates( '9999-01-01 00:00:00', gmdate( 'Y-m-d H:i:s' ), 500 ), 'user_id' ) );
+t_ok( 'retention preview does not count a marker (one earn row is left)', ! in_array( $m, $cands, true ), $cands );
 delete_option( Tiers::OPTION );

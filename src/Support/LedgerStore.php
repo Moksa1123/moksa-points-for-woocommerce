@@ -70,72 +70,6 @@ final class LedgerStore {
 	}
 
 	/**
-	 * Plain insert used by retention compaction (opening row / repair row). Returns the new row id, or 0
-	 * when the insert failed.
-	 *
-	 * @param array<string,int|float|string> $row Column => value.
-	 * @param array<int,string>              $formats
-	 */
-	public static function insert_row( array $row, array $formats ): int {
-		global $wpdb;
-		$ok = $wpdb->insert( self::table(), $row, $formats );
-		return $ok ? (int) $wpdb->insert_id : 0;
-	}
-
-	/** Retention: delete one member's compacted rows (everything older than the cutoff except the new opening row). */
-	/**
-	 * Retention: the batch one member's compaction will replace — row count, sums and the highest id.
-	 * Redemption rows (type redeem, sources redeem_code / redeem_refund), one-off tier bonuses and marker rows
-	 * are never compacted: their refs carry per-member limits and once-only awards.
-	 *
-	 * @return array{rows:int,p:int,c:float,max_id:int}
-	 */
-	public static function retention_batch( int $user_id, string $cutoff, string $now ): array {
-		global $wpdb;
-		$row = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT COUNT(*) AS n, COALESCE(SUM(points_delta),0) AS p, COALESCE(SUM(amount_delta),0) AS c, COALESCE(MAX(id),0) AS m
-				FROM %i
-				WHERE user_id = %d AND created_at < %s
-					AND ( expires_at IS NULL OR expires_at < %s OR expires_at < '1971-01-01 00:00:00' )
-					AND type NOT IN ('opening', 'redeem', 'marker') AND source NOT IN ('redeem_code', 'redeem_refund', 'checkout_redeem_refund', 'tier_reward')",
-				self::table(),
-				$user_id,
-				$cutoff,
-				$now
-			),
-			ARRAY_A
-		);
-		return array(
-			'rows'   => (int) ( $row['n'] ?? 0 ),
-			'p'      => (int) ( $row['p'] ?? 0 ),
-			'c'      => (float) ( $row['c'] ?? 0 ),
-			'max_id' => (int) ( $row['m'] ?? 0 ),
-		);
-	}
-
-	/**
-	 * Retention: delete exactly the batch retention_batch() summed — same conditions, and only ids up to
-	 * that batch's highest id, so a row written in the meantime is never touched.
-	 */
-	public static function delete_compacted( int $user_id, string $cutoff, string $now, int $max_id ): int {
-		global $wpdb;
-		return (int) $wpdb->query(
-			$wpdb->prepare(
-				"DELETE FROM %i
-				WHERE user_id = %d AND created_at < %s AND id <= %d
-					AND ( expires_at IS NULL OR expires_at < %s OR expires_at < '1971-01-01 00:00:00' )
-					AND type NOT IN ('opening', 'redeem', 'marker') AND source NOT IN ('redeem_code', 'redeem_refund', 'checkout_redeem_refund', 'tier_reward')",
-				self::table(),
-				$user_id,
-				$cutoff,
-				$max_id,
-				$now
-			)
-		);
-	}
-
-	/**
 	 * Undo an import for one member: remove the rows the importer wrote (source legacy_import) and the
 	 * "already happened" markers it wrote (type marker with the importer's note). Nothing else is touched.
 	 */
@@ -753,7 +687,13 @@ final class LedgerStore {
 		);
 	}
 
-	/** @return array<int,array<string,mixed>> Retention: members with more than one compactable row. */
+	/**
+	 * Retention preview: members with more than one old row that could be replaced. Redemption rows (type redeem,
+	 * sources redeem_code / redeem_refund), one-off tier rewards and marker rows are not counted: their refs
+	 * carry per-member limits and once-only awards.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
 	public static function retention_candidates( string $cutoff, string $now, int $limit ): array {
 		global $wpdb;
 		return (array) $wpdb->get_results(

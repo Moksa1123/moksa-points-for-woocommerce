@@ -2,8 +2,16 @@
 ( function ( $ ) {
 	'use strict';
 
-	/** Native block Cart/Checkout API present? (lets us update totals without a full reload.) */
+	/**
+	 * The block cart's own update call, or null when the page has to be loaded again to show new totals.
+	 * Its script can also be loaded on a page with the classic cart, where nothing redraws the totals, so
+	 * the Cart or Checkout block itself must be on the page (the mini cart is another block). Checked on
+	 * each click: the wrapper is in the page before the block draws its content.
+	 */
 	function blockApi() {
+		if ( ! document.querySelector( '.wp-block-woocommerce-cart, .wp-block-woocommerce-checkout' ) ) {
+			return null;
+		}
 		return ( window.wc && window.wc.blocksCheckout && typeof window.wc.blocksCheckout.extensionCartUpdate === 'function' )
 			? window.wc.blocksCheckout.extensionCartUpdate
 			: null;

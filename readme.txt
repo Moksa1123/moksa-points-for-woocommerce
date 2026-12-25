@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.5.3
+Stable tag: 1.5.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -49,7 +49,7 @@ Points is modular — enable only what you need from the plugin's own "Moksa Poi
 * **Ledger browser** — an admin ledger with filters and a CSV export.
 * **Reports** — an issued / redeemed / expired / outstanding overview, plus a liability and breakage forecast with reward-pricing suggestions derived from real member balances.
 * **CSV balance import** — seed existing balances when migrating from another plugin. Idempotent per batch code, with a preview that writes nothing.
-* **Ledger compaction** — replace very old entries with one opening-balance row per member. Balances are verified per member before anything is deleted, and nothing newer than a year is ever touched.
+* **Ledger compaction preview** — count how many very old entries could be replaced by one opening-balance row per member. Only the preview is available for now; no entry is changed or deleted.
 * **Outbound webhooks** — push points events to an ESP, CRM or automation platform. Signed, queued, and never blocking checkout.
 * **LINE notifications** — push earned / redeemed / expiring messages over the LINE Messaging API to members who have linked their LINE account.
 * **Customer REST API** — read-only endpoints for a headless storefront or app. They serve the logged-in customer only; there is no user_id parameter, so one member can never read another.
@@ -88,7 +88,7 @@ No. Every ledger entry is written once, keyed by a stable reference, so a retrie
 
 = What happens to points on a refund or cancellation? =
 
-Refunds and cancellations proportionally reverse the points and store credit the order originally granted, and give back the same share of the points spent on it at checkout.
+Refunds and cancellations proportionally reverse the points and store credit the order originally granted, and give back the same share of the points spent on it at checkout. When the customer has already spent the points that are taken back, the balance goes below zero and points earned later make up for it first.
 
 = I updated from a version older than 1.0.5 and my redemption rewards are missing. =
 
@@ -127,6 +127,20 @@ To change a key, make a new one on the connector: the normal way keeps the curre
 No. Accounts that call the API with an application password (shop managers, or accounts with the "Points API" role or its capabilities) keep working as before while "Earlier access rules" is on. It is on for every site that updates; a new install starts with it off. Updating does not change any account, role or capability. To move over: add a connector, give its API key to the outside system, check on the Connectors screen that no calls arrive the earlier way any more, then switch "Earlier access rules" off.
 
 == Changelog ==
+
+= 1.5.4 =
+* Fix: refunds take back the right share of the points when an order is refunded in several steps that mix refunds by item and refunds by amount only. Refunding the whole order always takes back exactly the points it earned. As before, when the products in one order earn differently (no points, fixed points or another rate), a partial refund takes points back in proportion to the amount refunded.
+* Fix: an order that was partly refunded before its points are given earns points on the part that is left, also when the refund was by amount only and when the points were set on the order by another system. Example: an order worth 1,800 points, half refunded before it is completed, earns 900. When points for orders from another system are set not to be taken back on refunds, those orders still earn the points set on them.
+* Change: the settings page, the refund feature and the abilities now say what a refund does when the customer has already spent the points: the balance goes below zero and points earned later make up for it first. The calculation itself has not changed.
+* New: Settings > Earn points has a switch for the earning triggers (registration, first purchase, daily check-in, birthday, membership anniversary, linking LINE, product reviews) and one for per-product points. The update does not switch anything on or off.
+* Fix: in the cart block, the button to remove applied points appears as soon as points are applied, without reloading the page.
+* Fix: on the classic cart page, the total is updated after points or store credit are applied or removed, also when another plugin loads the WooCommerce block scripts on that page.
+* Fix, for shops that imported from YITH Points and Rewards: an order from before the switch is settled once. What was refunded before the switch is left as YITH settled it, and only refunds after the switch are taken back here. Completing such an order again gives no points when YITH already gave them, and an order that was still open at the switch earns points as usual when it is completed.
+* New, for the same shops: when it is not clear whether YITH already dealt with an old order, no points are given, a note is added to the order, and the order is listed on the import page so points can be added by hand.
+* Change, for the same shops: points spent on old orders are read from `_ywpar_redemped_points` first and then `_ywpar_points_redeemed`; before, only the second one was read. A value set in the settings is kept.
+* Fix: the buttons on the Tools page that apply an uploaded settings file and import balances can be pressed again. Applying an exported settings file leaves settings that were never saved as they are.
+* Change: on the Tools page, compacting old ledger entries shows a preview only. Running it will be opened once it has been corrected.
+* Change: the shared Moksa libraries are updated: admin 1.3.2, AI 1.3.16, MCP 1.1.4.
 
 = 1.5.3 =
 * Fix: importing from YITH Points and Rewards runs each page of members once, even when WP-Cron, a request to wp-cron.php and WP-CLI push the import at the same time. A stopped import stays stopped, and the count of written rows is exact.
@@ -285,6 +299,9 @@ No. Accounts that call the API with an application password (shop managers, or a
 * Fully internationalised; translations are served from translate.wordpress.org.
 
 == Upgrade Notice ==
+
+= 1.5.4 =
+Fixes the number of points taken back when an order is refunded in several steps or before its points are given. Compacting old ledger entries shows a preview only. Nothing is switched on or off.
 
 = 1.5.3 =
 The YITH import now processes each page once when several cron runners push it together. Nothing else changes.

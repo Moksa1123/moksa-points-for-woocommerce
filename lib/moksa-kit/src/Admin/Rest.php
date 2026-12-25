@@ -87,6 +87,21 @@ final class Rest {
 	}
 
 	/**
+	 * The GET response of a page for printing into the page itself, under the same checks as the
+	 * route: page capability here, known page, and per-field capability in {@see Screen::payload()}.
+	 * Filters other code hooks into REST dispatch do not run, as nothing is dispatched.
+	 *
+	 * @return array<string,mixed>|null Null when the current user may not read the page.
+	 */
+	public static function preload( string $screen_id, string $page ): ?array {
+		$screen = Screen::get( $screen_id );
+		if ( null === $screen || ! self::allowed( $screen_id ) || ! in_array( $page, $screen['pages'], true ) ) {
+			return null;
+		}
+		return Screen::payload( $screen, $page );
+	}
+
+	/**
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function read( string $screen_id, \WP_REST_Request $request ) {

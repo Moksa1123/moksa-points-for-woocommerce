@@ -1335,6 +1335,229 @@
 	}
 }
 
+/* ---------- List pages: bulk bar, pager, confirmation, fields, progress ---------- */
+.mk-ops [hidden] {
+	display: none !important;
+}
+
+.mk-ops .mk-bulk {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 12px;
+}
+
+.mk-ops .mk-bulk__all,
+.mk-ops .mk-field__choice {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 30px;
+}
+
+.mk-ops .mk-bulk__count {
+	color: var(--mk-text-muted);
+}
+
+.mk-ops .mk-table .mk-check {
+	width: 44px;
+}
+
+.mk-ops .mk-table thead th.mk-check {
+	font-size: 0;
+}
+
+.mk-ops .mk-check__box {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 28px;
+	min-height: 28px;
+}
+
+.mk-ops .mk-pager {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 6px;
+	margin: 14px 0;
+}
+
+.mk-ops .mk-pager__count {
+	margin-right: 8px;
+	color: var(--mk-text-muted);
+}
+
+.mk-ops .mk-pager__link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 34px;
+	min-height: 34px;
+	padding: 0 8px;
+	border: 1px solid var(--mk-border);
+	border-radius: var(--mk-radius-s);
+	background: var(--mk-surface);
+	text-decoration: none;
+}
+
+.mk-ops .mk-pager__link.is-current {
+	border-color: var(--mk-brand);
+	background: var(--mk-brand);
+	color: #ffffff;
+}
+
+.mk-ops .mk-confirm {
+	max-width: 640px;
+	margin: 16px 0;
+	padding: 20px 24px;
+	border: 1px solid var(--mk-border);
+	border-radius: var(--mk-radius-m);
+	background: var(--mk-surface);
+}
+
+.mk-ops .mk-confirm__title {
+	margin: 0 0 8px;
+}
+
+.mk-ops .mk-confirm__items {
+	max-height: 260px;
+	overflow: auto;
+	margin: 0 0 14px;
+	padding-left: 20px;
+	list-style: disc;
+	overflow-wrap: anywhere;
+}
+
+.mk-ops .mk-confirm__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.mk-ops .mk-field {
+	min-width: 0;
+	margin: 0 0 14px;
+	padding: 0;
+	border: 0;
+}
+
+.mk-ops .mk-field__label {
+	display: block;
+	margin: 0 0 4px;
+	padding: 0;
+	color: var(--mk-text-muted);
+}
+
+.mk-ops .mk-field > .mk-input,
+.mk-ops .mk-field > .mk-select {
+	width: 100%;
+	max-width: 360px;
+}
+
+.mk-ops .mk-field > textarea.mk-input {
+	max-width: 640px;
+}
+
+.mk-ops .mk-field--checkboxes .mk-field__choice,
+.mk-ops .mk-field--radios .mk-field__choice {
+	margin-right: 16px;
+}
+
+.mk-ops .mk-field__hint,
+.mk-ops .mk-field__error {
+	margin: 4px 0 0;
+	color: var(--mk-text-faint);
+	font-size: 12px;
+}
+
+.mk-ops .mk-field__error {
+	color: var(--mk-danger);
+}
+
+.mk-ops .mk-field.has-error .mk-input,
+.mk-ops .mk-field.has-error .mk-select {
+	border-color: var(--mk-danger);
+}
+
+.mk-ops .mk-progress {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	margin: 0 0 14px;
+}
+
+.mk-ops .mk-progress__label {
+	flex-basis: 100%;
+	font-weight: 600;
+}
+
+.mk-ops .mk-progress__bar {
+	flex: 1 1 180px;
+	min-width: 0;
+	height: 12px;
+	accent-color: var(--mk-brand);
+}
+
+.mk-ops .mk-progress.is-done .mk-progress__bar {
+	accent-color: var(--mk-success);
+}
+
+.mk-ops .mk-progress.is-stopped .mk-progress__bar,
+.mk-ops .mk-progress.is-stale .mk-progress__bar {
+	accent-color: var(--mk-neutral);
+}
+
+.mk-ops .mk-progress__text {
+	color: var(--mk-text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 782px) {
+	.mk-ops .mk-bulk .mk-select,
+	.mk-ops .mk-bulk .mk-btn,
+	.mk-ops .mk-confirm .mk-btn,
+	.mk-ops .mk-field > .mk-input,
+	.mk-ops .mk-field > .mk-select,
+	.mk-ops .mk-bulk__all,
+	.mk-ops .mk-field__choice {
+		min-height: 44px;
+	}
+
+	.mk-ops .mk-check__box,
+	.mk-ops .mk-pager__link {
+		min-width: 44px;
+		min-height: 44px;
+	}
+
+	.mk-ops .mk-pager {
+		justify-content: flex-start;
+	}
+
+	/* The row checkbox sits beside the card's heading instead of taking a line with its label. */
+	.mk-ops .mk-table tbody td.mk-check {
+		position: absolute;
+		top: 6px;
+		left: 6px;
+		width: auto;
+		padding: 0;
+		border: 0;
+	}
+
+	.mk-ops .mk-table tbody td.mk-check::before {
+		display: none;
+	}
+
+	.mk-ops .mk-table tbody tr:has(> td.mk-check) td.mk-cell--primary {
+		min-height: 40px;
+		padding-left: 40px;
+		line-height: 32px;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.mk-ops *,
 	.mk-ops *::before,

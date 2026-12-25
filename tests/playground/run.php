@@ -35,12 +35,12 @@ function t_section( string $s ): void {
 $files = glob( '/tests/*.test.php' );
 sort( $files );
 $only = getenv( 'SUITES' );
-foreach ( $files as $f ) {
-	t_section( basename( $f ) );
+foreach ( $files as $t_file ) {
+	t_section( basename( $t_file ) );
 	try {
-		require $f;
+		require $t_file;
 	} catch ( \Throwable $e ) {
-		t_ok( basename( $f ) . ' threw', false, get_class( $e ) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine() );
+		t_ok( basename( $t_file ) . ' threw', false, get_class( $e ) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine() );
 	}
 }
 

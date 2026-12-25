@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Bump this string when shipping a newer bundled kit. Highest version wins the election.
 $GLOBALS['moksa_kit_pool'][] = array(
-	'version' => '1.3.0',
+	'version' => '1.3.2',
 	'dir'     => __DIR__,
 );
 

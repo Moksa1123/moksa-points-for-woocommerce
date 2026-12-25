@@ -122,6 +122,7 @@ final class OptionRegistry {
 			'moksafopoi_ref_index_ready',
 			'moksafopoi_ref_index_page',
 			'moksafopoi_yith_settings_backup',
+			'moksafopoi_legacy_review',
 			self::BACKFILLED,
 		);
 	}

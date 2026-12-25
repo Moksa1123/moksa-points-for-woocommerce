@@ -186,10 +186,11 @@ final class Host {
 			return rest_ensure_response( array( 'error' => Registry::string( 'noPermission' ) ) );
 		}
 
-		// 刪除成功才算拿到這個 token：兩個請求同時確認時只有一個會執行（先讀後刪會兩個都執行）.
-		if ( ! delete_transient( $key ) ) {
+		// 搶占到這個 token 的請求才執行，由資料庫決定：同一碼同時確認幾次都只有一個會執行.
+		if ( ! Once::claim( $token, Agent::CONFIRM_TTL ) ) {
 			return rest_ensure_response( array( 'error' => Registry::string( 'confirmStale' ) ) );
 		}
+		delete_transient( $key );
 
 		$ability  = (string) ( $data['ability'] ?? '' );
 		$handlers = Registry::destructive_handlers();

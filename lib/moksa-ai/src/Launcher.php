@@ -54,6 +54,7 @@ final class Launcher {
 		}
 
 		add_action( 'rest_api_init', array( Host::class, 'routes' ) );
+		add_action( Once::HOOK, array( Once::class, 'release' ) );
 		add_action(
 			'admin_enqueue_scripts',
 			static function (): void {

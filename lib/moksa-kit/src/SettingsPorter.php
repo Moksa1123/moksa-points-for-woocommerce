@@ -122,6 +122,12 @@ final class SettingsPorter {
 				++$skipped;
 				continue; // unknown or excluded (secret) key — never write.
 			}
+			// null is what an export holds for a setting never saved. Writing anything for it would
+			// replace the plugin's default.
+			if ( null === $raw ) {
+				++$skipped;
+				continue;
+			}
 			$result = (array) call_user_func( $sanitize, $key, $raw );
 			if ( true !== ( $result['ok'] ?? false ) ) {
 				++$skipped;

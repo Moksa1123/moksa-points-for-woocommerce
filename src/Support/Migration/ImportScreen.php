@@ -280,6 +280,7 @@ final class ImportScreen {
 			}
 		}
 
+		self::render_review();
 		self::render_job( $job );
 		self::render_actions( $job, $dry );
 
@@ -360,6 +361,27 @@ final class ImportScreen {
 			) . '</p>';
 		}
 		echo '<p><button type="submit" class="button">' . esc_html__( 'Save', 'moksa-points-for-woocommerce' ) . '</button></p></form>';
+	}
+
+	/** Orders whose points nobody could settle automatically; shown only when there are some. */
+	private static function render_review(): void {
+		$rows = array();
+		foreach ( LegacyOrders::review() as $order_id => $reason ) {
+			$order = wc_get_order( $order_id );
+			if ( $order instanceof \WC_Order ) {
+				$rows[] = array( $order, $reason );
+			}
+		}
+		if ( array() === $rows ) {
+			return;
+		}
+		echo '<div class="mowp-panel mowp-panel--wide"><div class="mowp-panel__head">' . esc_html__( 'Orders to check by hand', 'moksa-points-for-woocommerce' ) . '</div><div class="mowp-panel__body">';
+		echo '<p class="description">' . esc_html__( 'These orders are from before the switch, and it is not clear whether the previous plugin already dealt with their points. No points were given for them. Check each one and add points by hand if they are due. An order stays on this list after you add the points.', 'moksa-points-for-woocommerce' ) . '</p>';
+		echo '<table class="widefat striped" style="max-width:720px"><thead><tr><th>' . esc_html__( 'Order', 'moksa-points-for-woocommerce' ) . '</th><th>' . esc_html__( 'Reason', 'moksa-points-for-woocommerce' ) . '</th></tr></thead><tbody>';
+		foreach ( $rows as list( $order, $reason ) ) {
+			echo '<tr><td><a href="' . esc_url( $order->get_edit_order_url() ) . '">#' . esc_html( $order->get_order_number() ) . '</a></td><td>' . esc_html( LegacyOrders::reason_label( $reason ) ) . '</td></tr>';
+		}
+		echo '</tbody></table></div></div>';
 	}
 
 	private static function render_levels( LegacyImporter $importer ): void {

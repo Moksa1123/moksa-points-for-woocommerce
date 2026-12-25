@@ -476,12 +476,6 @@ msgstr "依 ID 更新現有的兌換品（只變更有提供的欄位）。屬�
 msgid "Reverse points earned on an order"
 msgstr "扣回訂單賺得的點數"
 
-#: src/Modules/Abilities/Ability.php:832
-msgid ""
-"Claw back the points a customer earned for a specific order (as on a "
-"refund). Balance never goes below zero. Destructive, idempotent."
-msgstr "扣回顧客在特定訂單賺得的點數（如同退款時）。餘額不會低於 0。屬於變更操作，具冪等性。"
-
 #: src/Modules/Abilities/Ability.php:839
 msgid "Order id whose earned points should be reversed"
 msgstr "要扣回賺點的訂單 ID"
@@ -661,13 +655,6 @@ msgstr "需要有效的 order_id。"
 #: src/Modules/Abilities/Ability.php:1433
 msgid "The refund / reversal module is not available."
 msgstr "退款／扣回模組無法使用。"
-
-#. translators: %d: order id.
-#: src/Modules/Abilities/Ability.php:1438
-msgid ""
-"Reversed the points earned on order #%d (idempotent; balance never goes "
-"below zero)."
-msgstr "已扣回訂單 #%d 賺得的點數（冪等；餘額不會低於 0）。"
 
 #: src/Modules/Abilities/Ability.php:1458
 msgid ""
@@ -3055,13 +3042,6 @@ msgstr "不符資格"
 msgid "Refund claw-back (claw back earned points)"
 msgstr "退款扣回（扣回賺得的點數）"
 
-#: src/Modules/Refund/Module.php:47
-msgid ""
-"When an order is canceled / refunded, claw back the points issued for that "
-"purchase (clamped so the balance does not go negative); works alongside "
-"checkout redemption refunds and store credit refunds."
-msgstr "訂單取消或退款時，扣回這筆消費發出的點數（不讓餘額變成負數）；與結帳折抵退回、儲值金退回一起運作。"
-
 #: src/Modules/Refund/Module.php:100
 msgid "Points given back: the cancelled order is active again"
 msgstr "點數已退回：已取消的訂單恢復有效"
@@ -4101,13 +4081,6 @@ msgstr "結帳時用儲值金餘額折抵（接手結帳折抵；付款後扣除
 #: src/Settings/SettingsScreen.php:267
 msgid "Reclaim points on refund"
 msgstr "退款時扣回點數"
-
-#: src/Settings/SettingsScreen.php:267
-msgid ""
-"When an order is cancelled or refunded, takes back the points awarded for "
-"that purchase. The balance will not go negative. Store credit redemption and"
-" gift cards / cashback are reversed by their own features."
-msgstr "訂單取消或退款時，扣回這筆消費發出的點數。餘額不會變成負數。儲值金折抵、禮品卡與購物回饋由各自的功能扣回。"
 
 #: src/Settings/SettingsScreen.php:268
 msgid "Redeem points for coupons / products / cart discount."
@@ -5835,24 +5808,6 @@ msgstr "請選擇要上傳的 CSV 檔案。"
 msgid "Compact old ledger entries"
 msgstr "壓縮舊的點數紀錄"
 
-#: src/Settings/SettingsScreen.php:2182
-msgid ""
-"Replace each member's entries older than the cutoff with a single opening-"
-"balance row. Balances stay exactly the same — the sum is preserved and "
-"verified per member before anything is deleted — but the individual old rows"
-" are gone for good."
-msgstr "把每位會員早於截止日的紀錄合併成一筆期初餘額。餘額完全不變——刪除前會逐一會員驗證總和——但舊的個別紀錄會永久消失。"
-
-#. translators: %s: the minimum age in days that may be compacted.
-#: src/Settings/SettingsScreen.php:2188
-msgid ""
-"Entries newer than %s days are never compacted: deleting a row also deletes "
-"the duplicate-protection key that stops a replayed payment notification from"
-" awarding the same points twice. Entries that have not expired yet are left "
-"alone too, because they are still live inventory for the expiry engine."
-msgstr ""
-"%s 天內的紀錄永遠不會壓縮：刪除紀錄也會刪除防重複的鍵，那把鍵能防止重送的付款通知重複給點。還沒到期的紀錄也不會動，因為到期機制還需要用到。"
-
 #: src/Settings/SettingsScreen.php:2197
 msgid "Compact entries older than (days)"
 msgstr "壓縮早於幾天的紀錄"
@@ -5860,20 +5815,6 @@ msgstr "壓縮早於幾天的紀錄"
 #: src/Settings/SettingsScreen.php:2203 src/Settings/SettingsScreen.php:2276
 msgid "Preview only (write nothing)"
 msgstr "只預覽（不寫入）"
-
-#: src/Settings/SettingsScreen.php:2204
-msgid ""
-"Old entries will be replaced by one opening-balance row per member. Balances"
-" do not change, but the old rows cannot be recovered. Continue?"
-msgstr "舊紀錄會換成每位會員一筆期初餘額。餘額不變，但舊紀錄無法復原。要繼續嗎？"
-
-#: src/Settings/SettingsScreen.php:2205
-msgid "Run"
-msgstr "執行"
-
-#: src/Settings/SettingsScreen.php:2220
-msgid "Compaction complete."
-msgstr "壓縮完成。"
 
 #: src/Settings/SettingsScreen.php:2221 src/Settings/SettingsScreen.php:2449
 msgid "Preview only — nothing was written."
@@ -5884,11 +5825,6 @@ msgstr "只是預覽，未寫入任何資料。"
 #: src/Settings/SettingsScreen.php:2225
 msgid "%1$s members, %2$s entries older than %3$s."
 msgstr "%1$s 位會員，%2$s 筆早於 %3$s 的紀錄。"
-
-#. translators: %s: number of members skipped.
-#: src/Settings/SettingsScreen.php:2236
-msgid "%s members were skipped and left untouched."
-msgstr "%s 位會員已略過，未變動。"
 
 #: src/Settings/SettingsScreen.php:2255
 msgid "Import points / store credit (CSV)"
@@ -6860,15 +6796,6 @@ msgstr "感謝你完成個人資料"
 msgid "Profile bonus taken back: no completed order left"
 msgstr "收回個人資料紅利：已沒有已完成的訂單"
 
-#: src/Support/Retention.php:74
-msgid ""
-"Another compaction is already running. Please try again in a few minutes."
-msgstr "已有另一個壓縮作業在執行，請幾分鐘後再試。"
-
-#: src/Support/Retention.php:123
-msgid "Opening balance (older entries compacted)"
-msgstr "期初餘額（較舊的紀錄已壓縮）"
-
 #: src/Support/SettingsPorter.php:91
 msgid "The import file has no applicable settings."
 msgstr "匯入檔案中沒有可套用的設定。"
@@ -7827,3 +7754,75 @@ msgstr "從先前外掛匯入"
 #: src/Support/SourceLabels.php:88
 msgid "Affiliate commission"
 msgstr "聯盟行銷佣金"
+
+#: src/Support/Migration/LegacyOrders.php:169
+msgid "Completed at the switch, but without a completion date."
+msgstr "切換時已完成，但沒有完成日期。"
+
+#: src/Support/Migration/LegacyOrders.php:171
+msgid "Refunded at the switch, without a record of points paid."
+msgstr "切換時已退款，但沒有發過點數的紀錄。"
+
+#: src/Support/Migration/LegacyOrders.php:173
+msgid "Its completion date is after the switch, but no points were recorded for it."
+msgstr "完成日期在切換之後，但沒有發點紀錄。"
+
+#: src/Support/Migration/ImportScreen.php:380
+msgid "Reason"
+msgstr "原因"
+
+#: src/Support/Migration/ImportScreen.php:378
+msgid "Orders to check by hand"
+msgstr "需要人工確認的訂單"
+
+#: src/Settings/SettingsScreen.php:281
+msgid "Earning triggers"
+msgstr "賺點觸發"
+
+#: src/Settings/SettingsScreen.php:282
+msgid "Per-product points"
+msgstr "單一商品點數"
+
+#: src/Support/Migration/LegacyOrders.php:156
+msgid "No points were given: this order is from before the switch to Moksa Points and it is not clear whether the previous plugin already dealt with it. Check it and add points by hand if they are due."
+msgstr "沒有發點：這張訂單建立於切換到 Moksa 點數之前，無法確定先前的外掛是否處理過。請確認後，該發的點數用手動加點補上。"
+
+#: src/Support/Migration/ImportScreen.php:379
+msgid "These orders are from before the switch, and it is not clear whether the previous plugin already dealt with their points. No points were given for them. Check each one and add points by hand if they are due. An order stays on this list after you add the points."
+msgstr "這些訂單建立於切換之前，無法確定先前的外掛是否處理過點數，所以都沒有發點。請逐張確認，該發的點數用手動加點補上。補完點數後，訂單仍會列在這裡。"
+
+#: src/Modules/Refund/Module.php:46
+msgid "When an order is canceled / refunded, claw back the points issued for that purchase (the balance goes below zero when the points were already spent; points earned later make up for it first); works alongside checkout redemption refunds and store credit refunds."
+msgstr "訂單取消或退款時，扣回這筆消費發出的點數（點數已經用掉時，餘額會變成負數，之後賺到的點數會先補回來）；與結帳折抵退回、儲值金退回一起運作。"
+
+#: src/Settings/SettingsScreen.php:296
+msgid "When an order is cancelled or refunded, takes back the points awarded for that purchase. When the customer has already spent them the balance goes below zero, and points earned later make up for it first. Store credit redemption and gift cards / cashback are reversed by their own features."
+msgstr "訂單取消或退款時，扣回這筆消費發出的點數。顧客已經把點數用掉時，餘額會變成負數，之後賺到的點數會先補回來。儲值金折抵、禮品卡與購物回饋由各自的功能扣回。"
+
+#. translators: %d: order id.
+#: src/Modules/Abilities/Ability.php:1452
+#, php-format
+msgid "Reversed the points earned on order #%d (idempotent; the balance goes below zero when the points were already spent)."
+msgstr "已扣回訂單 #%d 賺得的點數（冪等；點數已經用掉時，餘額會低於 0）。"
+
+#: src/Modules/Abilities/Ability.php:832
+msgid "Claw back the points a customer earned for a specific order (as on a refund). The balance goes below zero when the points were already spent. Destructive, idempotent."
+msgstr "扣回顧客在特定訂單賺得的點數（如同退款時）。點數已經用掉時，餘額會低於 0。屬於變更操作，具冪等性。"
+
+#: src/Settings/SettingsScreen.php:281
+msgid "Gives points for registering, a first purchase, a daily check-in, a birthday, a membership anniversary, linking LINE and approved product reviews. Each amount is set below, and 0 means none. Note: product reviews give 20 points each until you set another amount, so set \"Product review points\" to 0 before switching this on if you do not want that."
+msgstr "註冊、首次購買、每日簽到、生日、會員週年、綁定 LINE、商品評論通過審核時送點數。各項點數在下方設定，0 代表不送。注意：商品評論沒有另外設定時，每則會送 20 點；不想送的話，請先把「商品評論點數」設成 0，再打開這個開關。"
+
+#: src/Settings/SettingsScreen.php:282
+msgid "Adds a \"Points\" tab to the product edit page: fixed points per item, cannot earn points, cannot be paid for with points. Values already saved on a product keep working while this is off."
+msgstr "在商品編輯頁加上「點數」分頁：每件固定點數、不能賺點、不能用點數折抵。關閉時，商品上已經存好的設定仍然有效。"
+
+#: src/Settings/SettingsScreen.php:3097
+msgid "Only the preview is available for now. Running it will be opened once it has been corrected."
+msgstr "目前只能預覽，執行功能修正後再開放。"
+
+#. translators: %s: the minimum age in days of the entries that are counted.
+#: src/Settings/SettingsScreen.php:3103
+#, php-format
+msgid "The preview counts how many old entries could be replaced by one opening-balance row per member. Entries newer than %s days are not counted. No entry is changed or deleted."
+msgstr "預覽會算出有多少舊紀錄可以合併成每位會員一筆期初餘額。%s 天內的紀錄不列入。不會修改或刪除任何紀錄。"

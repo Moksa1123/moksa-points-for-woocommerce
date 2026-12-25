@@ -30,15 +30,12 @@ final class Validator {
 	 */
 	public static function clean( array $field, $raw ): array {
 		$type   = (string) ( $field['type'] ?? '' );
-		$result = self::by_type( $field, $type, $raw );
+		$result = self::prepare( $field, $raw );
 		if ( ! $result['ok'] ) {
 			return $result;
 		}
 
 		$value = $result['value'];
-		if ( 'secret' !== $type && is_callable( $field['sanitize'] ?? null ) ) {
-			$value = call_user_func( $field['sanitize'], $value, $field );
-		}
 		if ( is_callable( $field['validate'] ?? null ) ) {
 			$verdict = call_user_func( $field['validate'], $value, $field );
 			if ( true !== $verdict ) {
@@ -49,6 +46,23 @@ final class Validator {
 			'ok'    => true,
 			'value' => $value,
 		);
+	}
+
+	/**
+	 * {@see clean()} up to but without the field's `validate` callback: the value as it would be
+	 * stored, for comparing. Such a callback may be costly (a DNS lookup) and runs once, on save.
+	 *
+	 * @param array<string,mixed> $field Normalized field.
+	 * @param mixed               $raw   Submitted value.
+	 * @return array{ok:bool,value?:mixed,code?:string}
+	 */
+	public static function prepare( array $field, $raw ): array {
+		$type   = (string) ( $field['type'] ?? '' );
+		$result = self::by_type( $field, $type, $raw );
+		if ( $result['ok'] && 'secret' !== $type && is_callable( $field['sanitize'] ?? null ) ) {
+			$result['value'] = call_user_func( $field['sanitize'], $result['value'], $field );
+		}
+		return $result;
 	}
 
 	/**
@@ -256,8 +270,9 @@ final class Validator {
 		if ( 'replace' !== $raw['action'] || ! isset( $raw['value'] ) || ! is_scalar( $raw['value'] ) ) {
 			return self::fail( 'bad_format' );
 		}
-		// Keys and tokens are stored exactly as given (no tag or percent-sequence stripping); only
-		// surrounding whitespace is dropped and control characters are refused.
+		// Keys and tokens pass through as given (no tag or percent-sequence stripping); only
+		// surrounding whitespace is dropped and control characters are refused. A field's own
+		// `sanitize` or the screen's `store_set` may apply further rules.
 		$value = trim( (string) $raw['value'] );
 		if ( '' === $value ) {
 			return self::fail( 'required' );

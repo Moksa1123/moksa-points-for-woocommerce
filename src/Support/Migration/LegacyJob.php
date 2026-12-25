@@ -307,6 +307,7 @@ final class LegacyJob {
 		// A member left busy still holds imported points, so the switch moment stays until a clean undo.
 		if ( 'undo' === $job['mode'] && 'done' === $state && empty( $job['totals']['flags']['undo_busy'] ) ) {
 			delete_option( LegacyOrders::OPT_SWITCH_AT );
+			delete_option( LegacyOrders::OPT_REVIEW );
 		}
 		update_option( self::OPTION, $job, false );
 		if ( 'dry' === $job['mode'] ) {

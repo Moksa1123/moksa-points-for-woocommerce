@@ -8,8 +8,9 @@
  *
  * The token is bound to the user and to the prepared parameters, which never leave the server —
  * the client only ever holds the token, so it cannot swap the parameters in between. Tokens last
- * ten minutes and work once: the transient is deleted before anything runs, and only the request
- * whose delete succeeds goes on (two simultaneous applies → one change).
+ * ten minutes and work once: before anything runs the token is claimed through Once (a row in the
+ * options table), and only the request that claims it goes on (two simultaneous applies → one
+ * change).
  *
  * At apply time everything is checked again: the tool must still be open on this site, and the
  * user must still hold the tool's own capability and pass its permission callback.
@@ -140,10 +141,11 @@ final class Confirm {
 			);
 		}
 
-		// Only the request whose delete succeeds may run (a read-then-delete would let two run).
-		if ( ! delete_transient( $key ) ) {
+		// Only the request that claims the token may run; the claim is decided by the database.
+		if ( ! Once::claim( $token, self::TTL ) ) {
 			return $fail( 'stale', $tool, $hash, 'stale' );
 		}
+		delete_transient( $key );
 		CallGuard::record_apply( $user );
 
 		$providers = Catalog::providers();

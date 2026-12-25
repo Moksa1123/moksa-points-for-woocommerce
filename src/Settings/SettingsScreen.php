@@ -278,6 +278,8 @@ final class SettingsScreen {
 				'title'  => __( 'Earn points', 'moksa-points-for-woocommerce' ),
 				'desc'   => __( 'How customers earn points / store credit.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
+					self::toggle( 'moksafopoi_earntriggers_enabled', __( 'Earning triggers', 'moksa-points-for-woocommerce' ), __( 'Gives points for registering, a first purchase, a daily check-in, a birthday, a membership anniversary, linking LINE and approved product reviews. Each amount is set below, and 0 means none. Note: product reviews give 20 points each until you set another amount, so set "Product review points" to 0 before switching this on if you do not want that.', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_productpoints_enabled', __( 'Per-product points', 'moksa-points-for-woocommerce' ), __( 'Adds a "Points" tab to the product edit page: fixed points per item, cannot earn points, cannot be paid for with points. Values already saved on a product keep working while this is off.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_categorypoints_enabled', __( 'Per-category earning multiplier', 'moksa-points-for-woocommerce' ), __( 'Set "this category\'s points multiplier" on the product category edit page; applied line by line when earning points.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_earncoupon_enabled', __( 'Earn points with coupons', 'moksa-points-for-woocommerce' ), __( 'Award extra points when customers use a coupon (requires the coupon plugin).', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_cashback_enabled', __( 'Purchase cashback (store credit)', 'moksa-points-for-woocommerce' ), __( 'After order payment, give back a configured percentage of the amount as the customer\'s store credit (redeemable at checkout); refunds reverse automatically. See the store credit economy on the "Redeem" tab for the ratio / threshold.', 'moksa-points-for-woocommerce' ) ),
@@ -291,7 +293,7 @@ final class SettingsScreen {
 				'desc'   => __( 'Turns on the ways customers can spend points and store credit. This section also holds the refund, redemption catalog, manual adjustment and notification email switches.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_wallet_enabled', __( 'Checkout redemption with wallet', 'moksa-points-for-woocommerce' ), __( 'Redeem using your store credit balance at checkout (takes over checkout redemption; deducted after payment).', 'moksa-points-for-woocommerce' ) ),
-					self::toggle( 'moksafopoi_refund_enabled', __( 'Reclaim points on refund', 'moksa-points-for-woocommerce' ), __( 'When an order is cancelled or refunded, takes back the points awarded for that purchase. The balance will not go negative. Store credit redemption and gift cards / cashback are reversed by their own features.', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_refund_enabled', __( 'Reclaim points on refund', 'moksa-points-for-woocommerce' ), __( 'When an order is cancelled or refunded, takes back the points awarded for that purchase. When the customer has already spent them the balance goes below zero, and points earned later make up for it first. Store credit redemption and gift cards / cashback are reversed by their own features.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_redeem_enabled', __( 'Points redemption', 'moksa-points-for-woocommerce' ), __( 'Redeem points for coupons / products / cart discount.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_rewardadmin_enabled', __( 'Redemption catalog management', 'moksa-points-for-woocommerce' ), __( 'Add / edit / delete / list or delist redeemable items in the admin (used by "Points redemption").', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_pointsadmin_enabled', __( 'Batch / manual add or deduct points', 'moksa-points-for-woocommerce' ), __( 'Lets staff add or deduct points in the admin, in bulk or for one member. Batch issue / revoke works by role or list, support staff can search for a single member to adjust by hand, and the member edit page gets a quick add / deduct box.', 'moksa-points-for-woocommerce' ) ),
@@ -1614,7 +1616,7 @@ final class SettingsScreen {
 	/**
 	 * admin-post handler of the settings form (used when JavaScript is off; with it the kit saves over
 	 * REST). Settings go through the kit's validation, the same one the REST save uses: nothing is
-	 * written unless every value of the page is accepted. Import, balance import and ledger compaction
+	 * written unless every value of the page is accepted. Import, balance import and the ledger preview
 	 * are actions, not settings, and keep their own branches.
 	 */
 	public static function handle(): void {
@@ -3067,18 +3069,17 @@ final class SettingsScreen {
 	}
 
 	/**
-	 * 帳本彙總 handler. Called from {@see handle()} after the nonce + capability check.
+	 * 帳本彙總預覽 handler. Called from {@see handle()} after the nonce + capability check. Whatever the
+	 * request asks for, it only counts: {@see Retention} has no code that writes.
 	 */
 	private static function handle_retention(): void {
 		// handle() 已驗過；這裡再驗一次，讓這支函式自己也成立（也讓 PHPCS 看得到）。
 		check_admin_referer( self::NONCE );
-		$days    = isset( $_POST['moksafopoi_retention_days'] ) ? absint( wp_unslash( $_POST['moksafopoi_retention_days'] ) ) : 0;
-		$dry_run = isset( $_POST['moksafopoi_retention_dry_run'] );
+		$days = isset( $_POST['moksafopoi_retention_days'] ) ? absint( wp_unslash( $_POST['moksafopoi_retention_days'] ) ) : 0;
 
-		$result = Retention::run( $days, $dry_run );
-		set_transient( self::retention_report_key(), $result, 5 * MINUTE_IN_SECONDS );
+		set_transient( self::retention_report_key(), Retention::preview( $days ), 5 * MINUTE_IN_SECONDS );
 
-		wp_safe_redirect( add_query_arg( 'moksafopoi_retention', $dry_run ? 'preview' : 'done', self::page_url( 'tools' ) ) );
+		wp_safe_redirect( add_query_arg( 'moksafopoi_retention', 'preview', self::page_url( 'tools' ) ) );
 		exit;
 	}
 
@@ -3087,21 +3088,19 @@ final class SettingsScreen {
 		return 'moksafopoi_retention_' . get_current_user_id();
 	}
 
-	/**
-	 * The 帳本彙總 card: what compaction does, what it deliberately refuses to touch, and the form.
-	 */
+	/** The 帳本彙總 card: how many old entries could be compacted. Preview only. */
 	private static function render_retention_card(): void {
 		echo '<section class="mowp-section-card"><div class="mowp-section-card__head"><span class="mowp-section-card__title">'
 			. esc_html__( 'Compact old ledger entries', 'moksa-points-for-woocommerce' ) . '</span><span class="mowp-section-card__chev" aria-hidden="true"></span></div><div class="mowp-section-card__body">';
 
-		echo '<p class="mowp-section-card__desc">'
-			. esc_html__( 'Replace each member\'s entries older than the cutoff with a single opening-balance row. Balances stay exactly the same — the sum is preserved and verified per member before anything is deleted — but the individual old rows are gone for good.', 'moksa-points-for-woocommerce' )
-			. '</p>';
+		echo '<div class="mowp-note mowp-note--warn">'
+			. esc_html__( 'Only the preview is available for now. Running it will be opened once it has been corrected.', 'moksa-points-for-woocommerce' )
+			. '</div>';
 		echo '<p class="mowp-section-card__desc">'
 			. esc_html(
 				sprintf(
-					/* translators: %s: the minimum age in days that may be compacted. */
-					__( 'Entries newer than %s days are never compacted: deleting a row also deletes the duplicate-protection key that stops a replayed payment notification from awarding the same points twice. Entries that have not expired yet are left alone too, because they are still live inventory for the expiry engine.', 'moksa-points-for-woocommerce' ),
+					/* translators: %s: the minimum age in days of the entries that are counted. */
+					__( 'The preview counts how many old entries could be replaced by one opening-balance row per member. Entries newer than %s days are not counted. No entry is changed or deleted.', 'moksa-points-for-woocommerce' ),
 					number_format_i18n( Retention::MIN_AGE_DAYS )
 				)
 			)
@@ -3115,10 +3114,8 @@ final class SettingsScreen {
 		echo '</div>';
 
 		echo '<div class="mowp-field">';
-		echo '<label><input type="checkbox" form="' . esc_attr( self::ACTIONS_FORM ) . '" name="moksafopoi_retention_dry_run" value="1" checked> '
-			. esc_html__( 'Preview only (write nothing)', 'moksa-points-for-woocommerce' ) . '</label><br><br>';
-		echo '<button type="submit" form="' . esc_attr( self::ACTIONS_FORM ) . '" name="moksafopoi_do_retention" value="1" class="button button-secondary" onclick="return confirm(' . esc_attr( (string) wp_json_encode( __( 'Old entries will be replaced by one opening-balance row per member. Balances do not change, but the old rows cannot be recovered. Continue?', 'moksa-points-for-woocommerce' ) ) ) . ');">'
-			. esc_html__( 'Run', 'moksa-points-for-woocommerce' ) . '</button>';
+		echo '<button type="submit" form="' . esc_attr( self::ACTIONS_FORM ) . '" name="moksafopoi_do_retention" value="1" class="button button-secondary">'
+			. esc_html__( 'Preview', 'moksa-points-for-woocommerce' ) . '</button>';
 		echo '</div>';
 
 		echo '</div></section>';
@@ -3132,10 +3129,6 @@ final class SettingsScreen {
 		}
 		delete_transient( self::retention_report_key() );
 
-		$head = empty( $report['dry_run'] )
-			? __( 'Compaction complete.', 'moksa-points-for-woocommerce' )
-			: __( 'Preview only — nothing was written.', 'moksa-points-for-woocommerce' );
-
 		$summary = sprintf(
 			/* translators: 1: members affected; 2: entries compacted; 3: the cutoff datetime. */
 			__( '%1$s members, %2$s entries older than %3$s.', 'moksa-points-for-woocommerce' ),
@@ -3144,17 +3137,7 @@ final class SettingsScreen {
 			(string) $report['cutoff']
 		);
 
-		echo '<div class="notice notice-info inline"><p><strong>' . esc_html( $head ) . '</strong><br>' . esc_html( $summary );
-		if ( ! empty( $report['skipped_users'] ) ) {
-			echo '<br>' . esc_html(
-				sprintf(
-					/* translators: %s: number of members skipped. */
-					__( '%s members were skipped and left untouched.', 'moksa-points-for-woocommerce' ),
-					number_format_i18n( (int) $report['skipped_users'] )
-				)
-			);
-		}
-		echo '</p></div>';
+		echo '<div class="notice notice-info inline"><p><strong>' . esc_html__( 'Preview only — nothing was written.', 'moksa-points-for-woocommerce' ) . '</strong><br>' . esc_html( $summary ) . '</p></div>';
 	}
 
 	/** Transient key holding the last CSV import report for the current operator. */

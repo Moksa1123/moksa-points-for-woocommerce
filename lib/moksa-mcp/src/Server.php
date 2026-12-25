@@ -80,6 +80,7 @@ final class Server {
 		add_filter( 'wp_privacy_personal_data_exporters', array( Audit::class, 'register_exporter' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( Audit::class, 'register_eraser' ) );
 		add_action( 'rest_api_init', array( self::class, 'register' ) );
+		add_action( Once::HOOK, array( Once::class, 'release' ) );
 	}
 
 	/**

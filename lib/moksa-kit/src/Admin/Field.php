@@ -66,6 +66,7 @@ final class Field {
 			// rows: each column is a field array keyed by column name (type, options, min, max…).
 			'columns'       => isset( $raw['columns'] ) && is_array( $raw['columns'] ) ? $raw['columns'] : array(),
 			'max_rows'      => isset( $raw['max_rows'] ) ? max( 1, (int) $raw['max_rows'] ) : 200,
+			'ordered'       => ! empty( $raw['ordered'] ),
 		);
 
 		// 'slug' / 'textarea_html' are built-in names, not callables.

@@ -163,6 +163,9 @@ final class Plugin {
 		add_action( 'woocommerce_order_refunded', array( Support\Migration\LegacyOrders::class, 'on_refunded' ), 20, 2 );
 		add_action( 'woocommerce_order_status_cancelled', array( Support\Migration\LegacyOrders::class, 'on_cancelled' ), 20 );
 		add_action( 'woocommerce_order_status_refunded', array( Support\Migration\LegacyOrders::class, 'on_cancelled' ), 20 );
+		if ( (int) get_option( 'moksafopoi_legacy_switch_at', 0 ) > 0 ) {
+			add_action( 'woocommerce_before_order_object_save', array( Support\Migration\LegacyOrders::class, 'before_save' ) );
+		}
 
 		// Display shortcodes ([moksafopoi_balance] / [moksafopoi_show_if]): read-only, and nothing runs
 		// unless a page uses them.

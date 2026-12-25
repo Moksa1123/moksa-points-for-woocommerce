@@ -21,9 +21,9 @@ defined( 'ABSPATH' ) || exit;
  * {@see \Moksafopoi\Modules\GiftCard\Module} / Cashback reverse their store-credit grants.
  *
  * This module reverses only the EARN rows (ledger type `earn`) booked against the order — the spend
- * points. The clawback is idempotent (order-meta marker + the ledger UNIQUE ref) and clamped to the
- * customer's current balance so a customer who already spent the points is never driven negative.
- * No CPT / table: it reads the shared {@see Ledger} and writes one offsetting debit.
+ * points. The clawback is idempotent (order-meta marker + the ledger UNIQUE ref) and books the full
+ * amount owed: a customer who already spent the points ends up below zero, and later earnings fill
+ * that first. No CPT / table: it reads the shared {@see Ledger} and writes one offsetting debit.
  */
 final class Module extends AbstractModule {
 
@@ -43,7 +43,7 @@ final class Module extends AbstractModule {
 	}
 
 	public function tagline(): string {
-		return __( 'When an order is canceled / refunded, claw back the points issued for that purchase (clamped so the balance does not go negative); works alongside checkout redemption refunds and store credit refunds.', 'moksa-points-for-woocommerce' );
+		return __( 'When an order is canceled / refunded, claw back the points issued for that purchase (the balance goes below zero when the points were already spent; points earned later make up for it first); works alongside checkout redemption refunds and store credit refunds.', 'moksa-points-for-woocommerce' );
 	}
 
 	/** @return array<int,string> */
@@ -59,6 +59,7 @@ final class Module extends AbstractModule {
 		add_action( 'woocommerce_order_refunded', array( self::class, 'on_refunded' ), 10, 2 );
 		add_action( 'woocommerce_order_status_changed', array( self::class, 'on_status_changed' ), 10, 3 );
 		add_action( 'woocommerce_order_status_refunded', array( \Moksafopoi\Support\ExternalOrders::class, 'mark_status_refund' ), 1 );
+		add_action( 'woocommerce_order_status_refunded', array( self::class, 'on_status_refunded' ) );
 	}
 
 	/**
@@ -86,8 +87,14 @@ final class Module extends AbstractModule {
 		$work = static function () use ( $order, $user_id ): void {
 			$order_id = (int) $order->get_id();
 			$clawed   = -LedgerStore::sum_for_order_source( $user_id, $order_id, 'earn_clawback' );
+			$earned   = self::earned_points( $order_id, $user_id );
+			// A cancellation takes everything. An order that kept some of its points was only refunded, and
+			// what those refunds took is not worked out again on a change of status.
+			if ( $clawed < $earned && '1' !== (string) $order->get_meta( self::ORDER_MARK ) ) {
+				return;
+			}
 			// What the order's refunds took stays taken; only the cancellation's part comes back.
-			$keep    = min( $clawed, self::refunds_take( $order, self::earned_points( $order_id, $user_id ) ) );
+			$keep    = min( $clawed, self::refunds_take( $order, $earned ) );
 			$restore = $clawed - $keep;
 			if ( $restore <= 0 ) {
 				return;
@@ -149,27 +156,29 @@ final class Module extends AbstractModule {
 		if ( ! $order instanceof \WC_Order || ! \Moksafopoi\Support\ExternalOrders::claws_back( $order ) ) {
 			return;
 		}
-		self::reverse_earned( (int) $order_id, self::refund_fraction( $order ) );
+		self::reverse_earned( (int) $order_id, \Moksafopoi\Support\RefundShare::earn_share( $order ) );
 	}
 
 	/**
-	 * Share of the order refunded so far, on the basis points are earned on: goods, unless the shop
-	 * adds shipping or tax to the earn base. A refund that names product lines is measured on the
-	 * goods; otherwise on the order total.
+	 * Status set to Refunded on an order with a total of 0: WooCommerce adds no refund for it, so the
+	 * whole order is settled here. Any other order is settled by its refund.
+	 *
+	 * @param int $order_id
 	 */
-	private static function refund_fraction( \WC_Order $order ): float {
-		$goods_only = 'yes' !== get_option( 'moksafopoi_earn_include_shipping', 'no' ) && 'yes' !== get_option( 'moksafopoi_earn_include_tax', 'no' );
-		$fraction   = $goods_only ? \Moksafopoi\Support\RefundShare::goods_fraction( $order ) : null;
-		if ( null === $fraction ) {
-			$total    = (float) $order->get_total();
-			$fraction = $total > 0 ? ( (float) $order->get_total_refunded() / $total ) : ( array() === $order->get_refunds() ? 0.0 : 1.0 );
+	public static function on_status_refunded( $order_id ): void {
+		$order = wc_get_order( (int) $order_id );
+		if ( ! $order instanceof \WC_Order || (float) $order->get_total() > 0 ) {
+			return;
 		}
-		return max( 0.0, min( 1.0, $fraction ) );
+		if ( \Moksafopoi\Support\ExternalOrders::is_external( $order ) && 'all' !== get_option( 'moksafopoi_external_order_clawback', 'explicit' ) ) {
+			return; // Only a real refund counts on these orders, or none at all.
+		}
+		self::reverse_earned( (int) $order_id, 1.0 );
 	}
 
 	/** Points the order's refunds (not its cancellation) take back, given what it earned. */
 	private static function refunds_take( \WC_Order $order, int $earned ): int {
-		$fraction = self::refund_fraction( $order );
+		$fraction = \Moksafopoi\Support\RefundShare::earn_share( $order );
 		$before   = (float) $order->get_meta( \Moksafopoi\Modules\SpendRules\Module::META_REFUNDED_AT_EARN );
 		if ( $before > 0 && $before < 1 && $fraction < 1 ) {
 			$fraction = max( 0.0, ( $fraction - $before ) / ( 1 - $before ) );

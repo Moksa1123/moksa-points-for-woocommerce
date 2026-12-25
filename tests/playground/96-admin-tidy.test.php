@@ -104,7 +104,7 @@ $die = static function () {
 	return static function () { throw new \RuntimeException( 'die' ); };
 };
 add_filter( 'wp_die_handler', $die, 100 );
-$post = static function ( string $do, ?string $nonce = null ): string {
+$at_post = static function ( string $do, ?string $nonce = null ): string {
 	$_POST    = array( 'do' => $do, '_wpnonce' => $nonce ?? wp_create_nonce( 'moksafopoi_recommended_' . $do ) );
 	$_REQUEST = $_POST;
 	$how      = 'returned';
@@ -117,10 +117,10 @@ $post = static function ( string $do, ?string $nonce = null ): string {
 	$_REQUEST = array();
 	return $how;
 };
-t_eq( 'wrong nonce stops', 'die', $post( 'apply', 'nope' ) );
+t_eq( 'wrong nonce stops', 'die', $at_post( 'apply', 'nope' ) );
 t_eq( 'nothing changed after wrong nonce', 'yes', get_option( 'moksafopoi_leaderboard_enabled' ) );
 wp_set_current_user( 0 );
-t_eq( 'no capability stops', 'die', $post( 'apply' ) );
+t_eq( 'no capability stops', 'die', $at_post( 'apply' ) );
 wp_set_current_user( 1 );
 t_eq( 'nothing changed without capability', 'yes', get_option( 'moksafopoi_leaderboard_enabled' ) );
 
@@ -128,7 +128,7 @@ $before = array();
 foreach ( array_keys( $extras ) as $key ) {
 	$before[ $key ] = get_option( 'moksafopoi_' . $key . '_enabled' );
 }
-t_ok( 'apply redirects', 0 === strpos( $post( 'apply' ), 'redirect' ) );
+t_ok( 'apply redirects', 0 === strpos( $at_post( 'apply' ), 'redirect' ) );
 t_eq( 'leaderboard off after apply', 'no', get_option( 'moksafopoi_leaderboard_enabled' ) );
 foreach ( array( 'wallet', 'cashback', 'giftcard', 'storeapi', 'ledger', 'spendrules' ) as $key ) {
 	t_eq( $key . ' untouched by apply', 'yes', get_option( 'moksafopoi_' . $key . '_enabled' ) );
@@ -138,7 +138,7 @@ t_ok( 'backup kept', is_array( $first_backup ) );
 
 // A second apply while the first is not undone keeps the first backup.
 update_option( 'moksafopoi_quests_enabled', 'yes' );
-$post( 'apply' );
+$at_post( 'apply' );
 t_eq( 'second apply keeps the first backup', $first_backup, get_option( 'moksafopoi_recommended_backup' ) );
 t_eq( 'second apply switched nothing off', 'yes', get_option( 'moksafopoi_quests_enabled' ) );
 update_option( 'moksafopoi_quests_enabled', 'no' );
@@ -150,14 +150,14 @@ $tampered['../siteurl']    = 'no';
 $tampered['leaderboard']   = $first_backup['leaderboard'];
 $tampered['badges']        = 'maybe';
 update_option( 'moksafopoi_recommended_backup', $tampered, false );
-$post( 'restore' );
+$at_post( 'restore' );
 t_eq( 'restore puts the leaderboard back', $before['leaderboard'], get_option( 'moksafopoi_leaderboard_enabled' ) );
 t_eq( 'restore ignores a key outside the extras', 'yes', get_option( 'moksafopoi_wallet_enabled' ) );
 t_eq( 'restore ignores a value other than yes / no', 'no', get_option( 'moksafopoi_badges_enabled' ) );
 t_ok( 'siteurl untouched', '' !== (string) get_option( 'siteurl' ) && null === get_option( 'moksafopoi_siteurl_enabled', null ) );
 t_ok( 'backup removed', null === get_option( 'moksafopoi_recommended_backup', null ) );
 
-$post( 'dismiss' );
+$at_post( 'dismiss' );
 t_eq( 'dismiss remembered', 'yes', get_option( 'moksafopoi_recommended_dismissed' ) );
 delete_option( 'moksafopoi_recommended_dismissed' );
 

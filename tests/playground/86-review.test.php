@@ -142,7 +142,7 @@ wc_create_refund(
 	)
 );
 $o = wc_get_order( $o->get_id() );
-t_eq( 'refunding the goods line is a full goods refund', 1.0, RefundShare::goods_fraction( $o ) );
+t_eq( 'refunding the goods line is a full goods refund', 1.0, RefundShare::earn_share( $o ) );
 
 // --- an order placed again settles the difference in points and store credit.
 $M = t_user( 'rv_redo' );

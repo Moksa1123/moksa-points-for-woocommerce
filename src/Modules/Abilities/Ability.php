@@ -829,7 +829,7 @@ final class Ability {
 			'points/reverse-earn',
 			array(
 				'label'               => __( 'Reverse points earned on an order', 'moksa-points-for-woocommerce' ),
-				'description'         => __( 'Claw back the points a customer earned for a specific order (as on a refund). Balance never goes below zero. Destructive, idempotent.', 'moksa-points-for-woocommerce' ),
+				'description'         => __( 'Claw back the points a customer earned for a specific order (as on a refund). The balance goes below zero when the points were already spent. Destructive, idempotent.', 'moksa-points-for-woocommerce' ),
 				'category'            => self::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -1449,7 +1449,7 @@ final class Ability {
 		return array(
 			'summary' => sprintf(
 				/* translators: %d: order id. */
-				__( 'Reversed the points earned on order #%d (idempotent; balance never goes below zero).', 'moksa-points-for-woocommerce' ),
+				__( 'Reversed the points earned on order #%d (idempotent; the balance goes below zero when the points were already spent).', 'moksa-points-for-woocommerce' ),
 				$order_id
 			),
 		);

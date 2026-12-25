@@ -335,8 +335,8 @@ update_option( 'moksafopoi_transfer_min', '1' );
 update_option( 'moksafopoi_earn_rounding', 'floor' );
 
 // ---- a row list with a new or changed row is a change, and is validated
-$tiers = wp_json_encode( array( array( 'min' => 1000.0, 'mult' => 1.5 ), array( 'min' => 5000.0, 'mult' => 2.0 ) ) );
-update_option( 'moksafopoi_spend_bonus_tiers', $tiers );
+$kit_tiers = wp_json_encode( array( array( 'min' => 1000.0, 'mult' => 1.5 ), array( 'min' => 5000.0, 'mult' => 2.0 ) ) );
+update_option( 'moksafopoi_spend_bonus_tiers', $kit_tiers );
 update_option( 'moksafopoi_label', 'Planets' );
 $to = $classic(
 	array(
@@ -352,7 +352,7 @@ $to = $classic(
 );
 t_ok( 'rows: a new refused row is refused (form)', false !== strpos( $to, 'moksafopoi_saved=error' ) && false !== strpos( $to, 'moksafopoi_spend_bonus_tiers' ), $to );
 t_eq( 'rows: nothing written with it (other change)', 'Planets', get_option( 'moksafopoi_label' ) );
-t_eq( 'rows: the stored list is unchanged', $tiers, get_option( 'moksafopoi_spend_bonus_tiers' ) );
+t_eq( 'rows: the stored list is unchanged', $kit_tiers, get_option( 'moksafopoi_spend_bonus_tiers' ) );
 $res = $req( 'POST', $main, array( 'changes' => array( 'moksafopoi_label' => 'Moons', 'moksafopoi_spend_bonus_tiers' => array( array( 'min' => '1000', 'mult' => '1.5' ), array( 'min' => '5000', 'mult' => '2' ), array( 'min' => '-5', 'mult' => '2' ) ) ) ) );
 t_eq( 'rows: a new refused row is refused (REST)', 422, $res->get_status() );
 $to = $classic(
@@ -368,7 +368,7 @@ $to = $classic(
 	)
 );
 t_ok( 'rows: the same rows written differently plus a blank row are no change', false !== strpos( $to, 'moksafopoi_saved=1' ), $to );
-t_eq( 'rows: list kept byte for byte', $tiers, get_option( 'moksafopoi_spend_bonus_tiers' ) );
+t_eq( 'rows: list kept byte for byte', $kit_tiers, get_option( 'moksafopoi_spend_bonus_tiers' ) );
 update_option( 'moksafopoi_role_multipliers', wp_json_encode( array( 'customer' => 3.0 ) ) );
 $res = $req( 'POST', $main, array( 'changes' => array( 'moksafopoi_role_multipliers' => array( array( 'role' => 'customer', 'mult' => '3' ), array( 'role' => 'not_a_role', 'mult' => '2' ) ) ) ) );
 t_eq( 'rows: an unknown role next to the stored row is refused (REST)', 422, $res->get_status() );

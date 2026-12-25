@@ -42,7 +42,7 @@ form.moksa-is-saving [type="submit"] {
 	cursor: progress;
 }
 
-.moksa-has-error {
+form[data-moksa-ready] .moksa-has-error {
 	box-shadow: inset 3px 0 0 var(--moksa-danger, #b32d2e);
 }
 

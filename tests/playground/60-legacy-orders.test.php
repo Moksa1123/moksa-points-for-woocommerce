@@ -15,12 +15,15 @@ function lo_order( int $user, int $product, array $meta ): WC_Order {
 		$o->update_meta_data( $k, $v );
 	}
 	$o->set_payment_method( 'bacs' );
+	$o->set_date_created( time() - 600 );
 	$o->calculate_totals( false );
 	$o->save();
 	return $o;
 }
 
-update_option( LegacyOrders::OPT_SWITCH_AT, time() + 3600 ); // orders created now count as before the switch
+// Orders are dated ten minutes ago: before a switch five minutes ago, after one an hour ago.
+update_option( LegacyOrders::OPT_SWITCH_AT, time() - 300 );
+add_action( 'woocommerce_before_order_object_save', array( LegacyOrders::class, 'before_save' ) ); // As on every request after a switch.
 $u = t_user( 'lo' );
 Api::adjust_detailed( $u, 5000, 'seed', 'lo-seed' );
 
@@ -61,6 +64,7 @@ t_ok( 'post-switch order earns normally', Api::get_points( $u ) > $before );
 
 // not switched at all: nothing applies
 delete_option( LegacyOrders::OPT_SWITCH_AT );
+remove_action( 'woocommerce_before_order_object_save', array( LegacyOrders::class, 'before_save' ) );
 t_eq( 'no switch time: not legacy', 0, LegacyOrders::earned_there( $o1 ) );
 
 // earn status setting

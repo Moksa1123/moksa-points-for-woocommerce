@@ -7,7 +7,7 @@
  * touches the stored representation itself.
  *
  * Versions ("base") let two people save different fields of one page without blocking each other:
- *  - an ordinary field's version is a short hash of its current value;
+ *  - an ordinary field's version is a short hash of its current value ({@see version()});
  *  - a secret's version is a random token kept in `<id>_rev`, renewed on every replace / clear, so
  *    nothing derived from the secret ever reaches the browser.
  *
@@ -78,7 +78,48 @@ final class Store {
 			$rev = get_option( (string) $field['id'] . self::REV_SUFFIX, '0' );
 			return is_scalar( $rev ) ? (string) $rev : '0';
 		}
-		return self::hash( self::get( $field, $screen ) );
+		return self::version( $field, self::get( $field, $screen ) );
+	}
+
+	/**
+	 * Version of a given value of an ordinary field. The same setting reads the same however it
+	 * travelled: line breaks count as LF (a plain form posts CRLF), and the picks of a multiselect
+	 * count in the order of its options, which is the order a form posts them in. A field where the
+	 * picked order is itself the setting declares `'ordered' => true`.
+	 *
+	 * @param array<string,mixed> $field Normalized field.
+	 * @param mixed               $value Value.
+	 */
+	public static function version( array $field, $value ): string {
+		$value = self::line_breaks( $value );
+		if ( 'multiselect' === ( $field['type'] ?? '' ) && empty( $field['ordered'] ) && is_array( $value ) ) {
+			$picked = array();
+			foreach ( $value as $item ) {
+				if ( is_scalar( $item ) ) {
+					$picked[ (string) $item ] = (string) $item;
+				}
+			}
+			$ordered = array();
+			foreach ( array_keys( Validator::options( $field ) ) as $key ) {
+				if ( isset( $picked[ (string) $key ] ) ) {
+					$ordered[] = $picked[ (string) $key ];
+					unset( $picked[ (string) $key ] );
+				}
+			}
+			$value = array_merge( $ordered, array_values( $picked ) );
+		}
+		return self::hash( $value );
+	}
+
+	/**
+	 * @param mixed $value Value.
+	 * @return mixed
+	 */
+	private static function line_breaks( $value ) {
+		if ( is_array( $value ) ) {
+			return array_map( array( self::class, 'line_breaks' ), $value );
+		}
+		return is_string( $value ) ? str_replace( array( "\r\n", "\r" ), "\n", $value ) : $value;
 	}
 
 	/**

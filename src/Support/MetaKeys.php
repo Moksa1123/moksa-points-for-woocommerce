@@ -37,6 +37,8 @@ final class MetaKeys {
 		'_moksafopoi_earned_points',
 		'_moksafopoi_earn_clawed',
 		'_moksafopoi_earn_clawed_pts',
+		'_moksafopoi_refunded_at_earn',
+		'_moksafopoi_legacy_state',
 		'_moksafopoi_cashback_credited',
 		'_moksafopoi_giftcard_credited',
 		'_moksafopoi_quest_counted',

@@ -69,8 +69,8 @@ final class Module extends AbstractModule {
 		if ( 'completed' === get_option( 'moksafopoi_earn_on_status', 'processing' ) && 'completed' !== $order->get_status() ) {
 			return; // This shop pays purchase points only once the order is completed.
 		}
-		if ( \Moksafopoi\Support\Migration\LegacyOrders::earned_there( $order ) > 0 ) {
-			return; // The previous points plugin already paid this order; those points were imported.
+		if ( \Moksafopoi\Support\Migration\LegacyOrders::settled_there( $order ) ) {
+			return; // The previous points plugin already dealt with this order; its points were imported.
 		}
 		if ( \Moksafopoi\Modules\Redeem\Service::is_points_order( $order ) ) {
 			return; // Paid with points: spending points does not earn points.
@@ -101,11 +101,17 @@ final class Module extends AbstractModule {
 		}
 
 		// An order that already carries its points (an ERP / POS order, or one from a previous points
-		// plugin) earns exactly that and is not recalculated.
+		// plugin) earns exactly that and is not recalculated, less the share already refunded. Where
+		// refunds of another system's orders never take points back, that system owns the figure and it
+		// is paid as given.
 		$preset = self::preset_points( $order );
 		if ( null !== $preset ) {
-			// Order meta can be typed by anyone who may edit orders, so the per-order cap still applies.
 			$points = $preset['points'];
+			$share  = \Moksafopoi\Support\ExternalOrders::claws_back( $order ) ? self::note_refunded_share( $order, $user_id ) : 0.0;
+			if ( $share > 0 ) {
+				$points = (int) floor( round( $points * ( 1 - $share ), 6 ) );
+			}
+			// Order meta can be typed by anyone who may edit orders, so the per-order cap still applies.
 			$max    = (int) get_option( 'moksafopoi_earn_max_per_order', 0 );
 			if ( $max > 0 && $points > $max ) {
 				$points = $max;
@@ -117,6 +123,7 @@ final class Module extends AbstractModule {
 				array(
 					'from_meta' => $preset['key'],
 					'preset'    => $preset['points'],
+					'refunded'  => $share,
 					'capped_at' => $max,
 				)
 			);
@@ -130,12 +137,10 @@ final class Module extends AbstractModule {
 
 		// Goods refunded before the points are paid (a shop that pays on completion) earn nothing. The
 		// share already refunded is kept on the order so later refunds claw back only their own part.
-		// Recorded only when the points are paid now: an order that already earned (it ran again on a
-		// later status) keeps the share from its first payment.
-		$paid_before = null !== \Moksafopoi\Support\LedgerStore::row_for_ref( $user_id, 'spend_rule', (string) $order->get_id() );
-		if ( ! $paid_before && array() !== $order->get_refunds() ) {
-			$order->update_meta_data( self::META_REFUNDED_AT_EARN, (string) ( \Moksafopoi\Support\RefundShare::goods_fraction( $order ) ?? \Moksafopoi\Support\RefundShare::fraction( $order ) ) );
-			$order->save();
+		$left = null;
+		if ( array() !== $order->get_refunds() ) {
+			self::note_refunded_share( $order, $user_id );
+			$left = \Moksafopoi\Support\RefundShare::left( $order );
 		}
 
 		foreach ( $order->get_items() as $item_id => $item ) {
@@ -147,7 +152,6 @@ final class Module extends AbstractModule {
 				continue;
 			}
 			$product_id = (int) $item->get_product_id();
-			$qty        = max( 0, (int) $item->get_quantity() - abs( (int) $order->get_qty_refunded_for_item( (int) $item_id ) ) );
 
 			if ( ProductPoints::no_earn( $product_id ) ) {
 				continue; // Excluded product — its spend never counts.
@@ -158,7 +162,10 @@ final class Module extends AbstractModule {
 
 			// After line-level coupon discounts, then this line's share of any order-level negative fee
 			// (points / store-credit redemption), so points follow what the customer actually paid.
-			$line_paid   = max( 0.0, (float) $item->get_total() - abs( (float) $order->get_total_refunded_for_item( (int) $item_id ) ) );
+			$line_paid   = max( 0.0, (float) $item->get_total() );
+			if ( null !== $left ) {
+				$line_paid = round( $left['lines'][ (int) $item_id ] ?? 0.0, 6 ); // What refunds left of it.
+			}
 			$line_total  = $line_paid * $net_factor;
 			$gross_base += $line_total;
 
@@ -166,7 +173,7 @@ final class Module extends AbstractModule {
 
 			$override = ProductPoints::earn_override( $product_id );
 			if ( null !== $override ) {
-				$base         = (float) $override * max( 0, $qty );
+				$base         = round( (float) $override * self::quantity_left( $order, $item, (int) $item_id, $line_paid, null !== $left ? $left['spread'] : 1.0 ), 6 );
 				$earn_base   += $base;
 				$line_points += $base * $cat_mult; // Fixed per-item award, scaled by the category.
 				continue;
@@ -181,6 +188,9 @@ final class Module extends AbstractModule {
 		// multiplier = 1.0 — they belong to no product). Both default OFF, preserving goods-only earn.
 		if ( $include_ship ) {
 			$ship_total  = (float) $order->get_shipping_total(); // Net of any shipping discount, ex-tax.
+			if ( null !== $left ) {
+				$ship_total = round( $ship_total * $left['shipping'], 6 );
+			}
 			$ship_base   = max( 0.0, $ship_total ) * $rate;
 			$earn_base  += $ship_base;
 			$line_points += $ship_base;
@@ -188,6 +198,9 @@ final class Module extends AbstractModule {
 		}
 		if ( $include_tax ) {
 			$tax_total   = (float) $order->get_total_tax(); // All tax on the order (goods + shipping).
+			if ( null !== $left ) {
+				$tax_total = round( $tax_total * $left['tax'], 6 );
+			}
 			$tax_base    = max( 0.0, $tax_total ) * $rate;
 			$earn_base  += $tax_base;
 			$line_points += $tax_base;
@@ -236,6 +249,36 @@ final class Module extends AbstractModule {
 	}
 
 	/**
+	 * Share of the order already refunded when its points are paid. Kept on the order only when they are
+	 * paid now: an order that already earned (it ran again on a later status) keeps the share from its
+	 * first payment.
+	 */
+	private static function note_refunded_share( \WC_Order $order, int $user_id ): float {
+		if ( array() === $order->get_refunds() ) {
+			return 0.0;
+		}
+		$share = \Moksafopoi\Support\RefundShare::earn_share( $order );
+		if ( null === \Moksafopoi\Support\LedgerStore::row_for_ref( $user_id, 'spend_rule', (string) $order->get_id() ) ) {
+			$order->update_meta_data( self::META_REFUNDED_AT_EARN, (string) $share );
+			$order->save();
+		}
+		return $share;
+	}
+
+	/**
+	 * Pieces of a line that still count towards its fixed points: by the money left on it, so a refund
+	 * of part of the line's price counts too. A line that cost nothing goes by quantity.
+	 */
+	private static function quantity_left( \WC_Order $order, \WC_Order_Item_Product $item, int $item_id, float $line_paid, float $spread ): float {
+		$qty   = max( 0, (int) $item->get_quantity() );
+		$total = (float) $item->get_total();
+		if ( $total > 0 && (float) $order->get_total() > 0 ) {
+			return $qty * min( 1.0, $line_paid / $total );
+		}
+		return max( 0, $qty - abs( (int) $order->get_qty_refunded_for_item( $item_id ) ) ) * $spread;
+	}
+
+	/**
 	 * Book the order's earn once (ledger ref `spend_rule:{order_id}`) and stamp the order.
 	 *
 	 * @param array<string,mixed> $meta Stored on the ledger row to explain the figure.
@@ -245,6 +288,9 @@ final class Module extends AbstractModule {
 			return;
 		}
 		$order_id = (int) $order->get_id();
+		if ( \Moksafopoi\Support\Migration\LegacyOrders::held_for_review( $order, $user_id ) ) {
+			return;
+		}
 
 		$written = Ledger::record_once(
 			$user_id,

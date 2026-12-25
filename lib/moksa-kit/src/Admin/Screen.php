@@ -170,6 +170,11 @@ final class Screen {
 				$secret_changed[] = $id;
 				continue;
 			}
+			// Somebody else saved the very value being sent: nothing is in dispute.
+			$sent = Validator::prepare( $field, $changes[ $id ] );
+			if ( $sent['ok'] && Store::version( $field, $sent['value'] ) === $current_base ) {
+				continue;
+			}
 			$conflicts[] = array(
 				'id'           => $id,
 				'current'      => Store::public_value( $field, $screen ),
@@ -265,11 +270,17 @@ final class Screen {
 	 * passes the posted values it read, sanitized, for this page's field ids.
 	 *
 	 * Absent toggles mean "no", absent multiselects mean "none"; an empty secret keeps the stored one
-	 * and `<id>__clear` removes it. Versions are not compared: the form carries none.
+	 * and `<id>__clear` removes it.
+	 *
+	 * A form that printed {@see base_fields()} passes that string on as `moksa_base`. Then fields still showing
+	 * what the form showed are left alone (not validated, not written), and an edited field somebody else
+	 * saved meanwhile refuses the whole save with `moksa_conflict` (409). Without `moksa_base` every
+	 * posted value is validated and written; a `moksa_base` that cannot be read refuses the save with
+	 * `moksa_bad_request` (400).
 	 *
 	 * @param string              $screen_id Registered screen id.
 	 * @param string              $page      Page slug.
-	 * @param array<string,mixed> $posted    id => posted value (and `<id>__clear` for secrets).
+	 * @param array<string,mixed> $posted    id => posted value (`<id>__clear` for secrets, `moksa_base` as posted).
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	public static function save_posted( string $screen_id, string $page, array $posted ) {
@@ -315,7 +326,63 @@ final class Screen {
 					}
 			}
 		}
-		return self::save( $screen, $page, $changes, array(), array_keys( $changes ), 'ui' );
+		$versions = array();
+		if ( isset( $posted['moksa_base'] ) ) {
+			$versions = is_string( $posted['moksa_base'] ) ? json_decode( $posted['moksa_base'], true ) : null;
+			if ( ! is_array( $versions ) ) {
+				return self::error( 'moksa_bad_request', 400, array() );
+			}
+		}
+		$base = array();
+		foreach ( $versions as $id => $version ) {
+			if ( isset( $changes[ $id ] ) && is_string( $version ) ) {
+				$base[ $id ] = $version;
+			}
+		}
+		if ( $base ) {
+			$fields = self::fields( $screen, $page );
+			foreach ( $base as $id => $version ) {
+				if ( 'secret' !== $fields[ $id ]['type'] && self::untouched( $fields[ $id ], $changes[ $id ], $version ) ) {
+					unset( $changes[ $id ], $base[ $id ] );
+				}
+			}
+		}
+
+		return self::save( $screen, $page, $changes, $base, array_values( array_diff( array_keys( $changes ), array_keys( $base ) ) ), 'ui' );
+	}
+
+	/**
+	 * One hidden input, `moksa_base`, carrying the version of every field the current user may change.
+	 * Print it inside the settings form so that a save without JavaScript can tell what was edited.
+	 * Being a single variable it arrives whole or not at all.
+	 */
+	public static function base_fields( string $screen_id, string $page ): string {
+		$screen = self::get( $screen_id );
+		if ( null === $screen || ! current_user_can( $screen['capability'] ) ) {
+			return '';
+		}
+		$versions = array();
+		foreach ( self::fields( $screen, $page ) as $id => $field ) {
+			if ( Field::writable( $field ) && self::can( $field, $screen ) ) {
+				$versions[ $id ] = Store::base( $field, $screen );
+			}
+		}
+		return $versions ? '<input type="hidden" name="moksa_base" value="' . esc_attr( (string) wp_json_encode( $versions ) ) . '">' : '';
+	}
+
+	/**
+	 * Whether a posted value is the one the form was drawn with.
+	 *
+	 * @param array<string,mixed> $field   Normalized field.
+	 * @param mixed               $value   Posted value.
+	 * @param string              $version Version the form was drawn with.
+	 */
+	private static function untouched( array $field, $value, string $version ): bool {
+		if ( Store::version( $field, $value ) === $version ) {
+			return true;
+		}
+		$result = Validator::prepare( $field, $value );
+		return $result['ok'] && Store::version( $field, $result['value'] ) === $version;
 	}
 
 	/**

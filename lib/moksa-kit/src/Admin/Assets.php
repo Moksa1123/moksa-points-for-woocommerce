@@ -4,7 +4,8 @@
  *
  * Only on a registered screen's own admin page: tokens + screen CSS, the screen JS, the plugin's
  * messages, and the page's GET response preloaded into wp.apiFetch so the browser starts without a
- * round trip. Dependencies are WordPress core handles only.
+ * round trip. The response is built directly ({@see Rest::preload()}), so drawing a settings page does
+ * not start the REST server. Dependencies are WordPress core handles only.
  *
  * @package Moksa\Kit
  */
@@ -77,14 +78,23 @@ final class Assets {
 		);
 		wp_add_inline_script(
 			self::HANDLE,
-			'window.moksaKitScreens=window.moksaKitScreens||{};window.moksaKitScreens[' . wp_json_encode( $screen['id'] ) . ']=' . wp_json_encode( $config ) . ';',
+			'window.moksaKitScreens=window.moksaKitScreens||{};window.moksaKitScreens[' . wp_json_encode( $screen['id'], JSON_HEX_TAG ) . ']=' . wp_json_encode( $config, JSON_HEX_TAG ) . ';',
 			'before'
 		);
 
-		$preload = array_reduce( array( $path ), 'rest_preload_api_request', array() );
+		$data = Rest::preload( $screen['id'], $page );
+		if ( null === $data ) {
+			return;
+		}
+		$preload = array(
+			$path => array(
+				'body'    => $data,
+				'headers' => array( 'Allow' => 'GET, POST' ),
+			),
+		);
 		wp_add_inline_script(
 			'wp-api-fetch',
-			'wp.apiFetch.use(wp.apiFetch.createPreloadingMiddleware(' . wp_json_encode( $preload ) . '));',
+			'wp.apiFetch.use(wp.apiFetch.createPreloadingMiddleware(' . wp_json_encode( $preload, JSON_HEX_TAG ) . '));',
 			'after'
 		);
 	}

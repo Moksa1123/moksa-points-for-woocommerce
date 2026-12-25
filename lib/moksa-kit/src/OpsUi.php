@@ -267,7 +267,7 @@ final class OpsUi {
 				),
 			),
 		);
-		$json  = (string) wp_json_encode( $rules, JSON_UNESCAPED_SLASHES );
+		$json  = (string) wp_json_encode( $rules, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG );
 		if ( '' === $json ) {
 			return '';
 		}
@@ -1011,6 +1011,490 @@ final class OpsUi {
 			. '</div>';
 
 		$out .= '</form></section>';
+		return $out;
+	}
+
+	/**
+	 * Links to the pages of a list. A link carries only what `url` holds plus the page argument, so
+	 * one-off arguments of the current address (notices, nonces) never travel to the next page.
+	 *
+	 * @param array<string,mixed> $args Keys: `total`, `per_page`, `page`, `url`, `page_arg` (default `paged`), `count_text`, `label`, `prev_label`, `next_label`.
+	 */
+	public static function pager( array $args ): string {
+		$total    = max( 0, (int) ( $args['total'] ?? 0 ) );
+		$per_page = (int) ( $args['per_page'] ?? 0 );
+		$page     = max( 1, (int) ( $args['page'] ?? 1 ) );
+		$url      = (string) ( $args['url'] ?? '' );
+		$page_arg = (string) ( $args['page_arg'] ?? 'paged' );
+		$count    = (string) ( $args['count_text'] ?? '' );
+		$last     = $per_page > 0 ? (int) ceil( $total / $per_page ) : 0;
+
+		$links = '';
+		if ( '' !== $url && $last > 0 && ( $last > 1 || $page > 1 ) ) {
+			$url  = (string) remove_query_arg( $page_arg, $url );
+			$link = static function ( int $to, string $text, string $aria = '' ) use ( $url, $page_arg ): string {
+				$href = $to > 1 ? (string) add_query_arg( $page_arg, $to, $url ) : $url;
+				return '<a class="mk-pager__link" href="' . esc_url( $href ) . '"'
+					. ( '' !== $aria ? ' aria-label="' . esc_attr( $aria ) . '"' : '' )
+					. '>' . esc_html( $text ) . '</a>';
+			};
+
+			if ( $page > 1 ) {
+				$links .= $link( min( $page - 1, $last ), "\u{2039}", (string) ( $args['prev_label'] ?? '' ) );
+			}
+			// First, last and two on either side of the current page.
+			$numbers = array_unique( array_merge( array( 1 ), range( max( 1, min( $page - 2, $last ) ), max( 1, min( $page + 2, $last ) ) ), array( $last ) ) );
+			sort( $numbers );
+			$shown = 0;
+			foreach ( $numbers as $i ) {
+				if ( $i - $shown > 1 ) {
+					$links .= '<span class="mk-pager__gap">&hellip;</span>';
+				}
+				$shown  = $i;
+				$links .= $i === $page
+					? '<span class="mk-pager__link is-current" aria-current="page">' . esc_html( self::number( $i ) ) . '</span>'
+					: $link( $i, self::number( $i ) );
+			}
+			if ( $page < $last ) {
+				$links .= $link( $page + 1, "\u{203A}", (string) ( $args['next_label'] ?? '' ) );
+			}
+		}
+
+		if ( '' === $links && '' === $count ) {
+			return '';
+		}
+		$label = (string) ( $args['label'] ?? '' );
+		return '<nav class="mk-pager"' . ( '' !== $label ? ' aria-label="' . esc_attr( $label ) . '"' : '' ) . '>'
+			. ( '' !== $count ? '<span class="mk-pager__count">' . esc_html( $count ) . '</span>' : '' )
+			. $links . '</nav>';
+	}
+
+	/**
+	 * The bulk action bar of a list: a form of its own. Row checkboxes from row_check() join it through
+	 * their `form` attribute, so rows may hold forms of their own.
+	 *
+	 * "Select all" and the `%d` in `selected_text` and in a question count the rows of this page only.
+	 * The `confirmed` field is added by the script after the question was answered; it guards against a
+	 * slip and is no permission check. The handler checks nonce, capability and every id itself, and
+	 * answers a request without `confirmed` with confirm_panel() for actions that need one.
+	 * Leave `confirm` out for actions such as delete, so the list of rows is always shown first.
+	 *
+	 * @param array<string,mixed> $args Keys: `id` (required), `url`, `hidden`, `nonce_field_html`, `name` (default `bulk_action`), `actions` (value => `label`, `confirm`), `all_label`, `select_label`, `placeholder`, `apply_label`, `selected_text`, `none_text`, `confirmed_name`.
+	 */
+	public static function bulk_bar( array $args ): string {
+		$id = (string) ( $args['id'] ?? '' );
+		if ( '' === $id ) {
+			return '';
+		}
+		self::enqueue_script();
+
+		$out = '<form id="' . esc_attr( $id ) . '" class="mk-bulk" method="post" action="' . esc_url( (string) ( $args['url'] ?? '' ) ) . '" data-mk-bulk'
+			. ' data-mk-selected="' . esc_attr( (string) ( $args['selected_text'] ?? '' ) ) . '"'
+			. ' data-mk-none="' . esc_attr( (string) ( $args['none_text'] ?? '' ) ) . '"'
+			. ' data-mk-confirmed="' . esc_attr( (string) ( $args['confirmed_name'] ?? 'confirmed' ) ) . '">'
+			. self::hidden_inputs( $args['hidden'] ?? array() )
+			. (string) ( $args['nonce_field_html'] ?? '' );
+
+		$all = (string) ( $args['all_label'] ?? '' );
+		if ( '' !== $all ) {
+			$out .= '<label class="mk-bulk__all" hidden><input type="checkbox" data-mk-all> <span>' . esc_html( $all ) . '</span></label>';
+		}
+
+		$select_label = (string) ( $args['select_label'] ?? '' );
+		$out         .= '<select class="mk-select mk-bulk__action" name="' . esc_attr( (string) ( $args['name'] ?? 'bulk_action' ) ) . '"'
+			. ( '' !== $select_label ? ' aria-label="' . esc_attr( $select_label ) . '"' : '' ) . '>'
+			. '<option value="">' . esc_html( (string) ( $args['placeholder'] ?? $select_label ) ) . '</option>';
+		foreach ( (array) ( $args['actions'] ?? array() ) as $value => $action ) {
+			$action = is_array( $action ) ? $action : array( 'label' => $action );
+			$ask    = (string) ( $action['confirm'] ?? '' );
+			$out   .= '<option value="' . esc_attr( (string) $value ) . '"' . ( '' !== $ask ? ' data-mk-ask="' . esc_attr( $ask ) . '"' : '' ) . '>'
+				. esc_html( (string) ( $action['label'] ?? '' ) ) . '</option>';
+		}
+
+		return $out . '</select>'
+			. '<button type="submit" class="mk-btn mk-btn--secondary">' . esc_html( (string) ( $args['apply_label'] ?? '' ) ) . '</button>'
+			. '<span class="mk-bulk__count" role="status"></span></form>';
+	}
+
+	/**
+	 * A row checkbox of a bulk bar, as a table cell. Give its column `'class' => 'mk-check'`.
+	 *
+	 * @param string $form_id  `id` of the bulk_bar() form.
+	 * @param string $name     Field name; sent as a list.
+	 * @param string $value    Row id.
+	 * @param string $label    Accessible label.
+	 * @param bool   $checked  Ticked on load.
+	 * @param bool   $disabled Cannot be chosen.
+	 * @return array{html:string}
+	 */
+	public static function row_check( string $form_id, string $name, string $value, string $label, bool $checked = false, bool $disabled = false ): array {
+		return array(
+			'html' => '<label class="mk-check__box"><input type="checkbox" data-mk-row form="' . esc_attr( $form_id ) . '" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $value ) . '"'
+				. ' aria-label="' . esc_attr( $label ) . '"' . ( $checked ? ' checked' : '' ) . ( $disabled ? ' disabled' : '' ) . '></label>',
+		);
+	}
+
+	/**
+	 * What an action is about to do and to which rows, with the button that does it.
+	 *
+	 * @param array<string,mixed> $args Keys: `title`, `description`, `items` (plain strings), `url`, `hidden`, `nonce_field_html`, `submit_label`, `variant` (default `danger`), `cancel_url`, `cancel_label`.
+	 */
+	public static function confirm_panel( array $args ): string {
+		$out = '<form class="mk-confirm" method="post" action="' . esc_url( (string) ( $args['url'] ?? '' ) ) . '">'
+			. self::hidden_inputs( $args['hidden'] ?? array() )
+			. (string) ( $args['nonce_field_html'] ?? '' );
+		if ( ! empty( $args['title'] ) ) {
+			$out .= '<h2 class="mk-confirm__title">' . esc_html( (string) $args['title'] ) . '</h2>';
+		}
+		if ( ! empty( $args['description'] ) ) {
+			$out .= '<p>' . esc_html( (string) $args['description'] ) . '</p>';
+		}
+		if ( ! empty( $args['items'] ) && is_array( $args['items'] ) ) {
+			$out .= '<ul class="mk-confirm__items">';
+			foreach ( $args['items'] as $item ) {
+				$out .= '<li>' . esc_html( (string) $item ) . '</li>';
+			}
+			$out .= '</ul>';
+		}
+		$out .= '<div class="mk-confirm__actions">' . self::submit( (string) ( $args['submit_label'] ?? '' ), (string) ( $args['variant'] ?? 'danger' ) );
+		if ( ! empty( $args['cancel_url'] ) && ! empty( $args['cancel_label'] ) ) {
+			$out .= '<a class="mk-btn mk-btn--ghost" href="' . esc_url( (string) $args['cancel_url'] ) . '">' . esc_html( (string) $args['cancel_label'] ) . '</a>';
+		}
+		return $out . '</div></form>';
+	}
+
+	/**
+	 * A submit button.
+	 *
+	 * @param string              $label   Button text.
+	 * @param string              $variant primary, secondary, danger, danger-ghost or ghost.
+	 * @param array<string,mixed> $args    Optional keys: `name`, `value`, `form`, `confirm` (question asked before sending).
+	 */
+	public static function submit( string $label, string $variant = 'secondary', array $args = array() ): string {
+		$known   = 'danger-ghost' === $variant || in_array( $variant, self::BUTTON_VARIANTS, true );
+		$variant = $known ? $variant : 'secondary';
+		$attrs   = '';
+		foreach ( array( 'name', 'value', 'form' ) as $key ) {
+			if ( isset( $args[ $key ] ) ) {
+				$attrs .= ' ' . $key . '="' . esc_attr( (string) $args[ $key ] ) . '"';
+			}
+		}
+		if ( ! empty( $args['confirm'] ) ) {
+			self::enqueue_script();
+			$attrs .= ' data-mk-confirm="' . esc_attr( (string) $args['confirm'] ) . '"';
+		}
+		return '<button type="submit" class="' . esc_attr( 'mk-btn mk-btn--' . $variant ) . '"' . $attrs . '>' . esc_html( $label ) . '</button>';
+	}
+
+	/**
+	 * A labelled form field with hint and error.
+	 *
+	 * `show_when` hides the field while another field of the same form has another value. It only
+	 * changes what is shown: the field is still sent, and without a script it is always shown.
+	 *
+	 * @param array<string,mixed> $args Keys: `type`, `name`, `id`, `label`, `value`, `options`, `hint`, `error`, `required`, `disabled`, `readonly`, `placeholder`, `attrs`, `unchecked_value` (checkbox), `show_when` (`field`, `value`), `control_html` (type custom).
+	 */
+	public static function field( array $args ): string {
+		$type  = (string) ( $args['type'] ?? 'text' );
+		$types = array( 'text', 'email', 'url', 'number', 'date', 'time', 'datetime-local', 'password', 'textarea', 'select', 'checkbox', 'checkboxes', 'radios', 'custom' );
+		$type  = in_array( $type, $types, true ) ? $type : 'text';
+		$name  = (string) ( $args['name'] ?? '' );
+		$id    = (string) ( $args['id'] ?? 'mk-' . trim( (string) preg_replace( '/[^a-zA-Z0-9_-]+/', '-', $name ), '-' ) );
+		$label = (string) ( $args['label'] ?? '' );
+		$hint  = (string) ( $args['hint'] ?? '' );
+		$error = (string) ( $args['error'] ?? '' );
+		$value = $args['value'] ?? '';
+		$group = 'checkboxes' === $type || 'radios' === $type;
+
+		$described = array();
+		if ( '' !== $hint ) {
+			$described[] = $id . '-hint';
+		}
+		if ( '' !== $error ) {
+			$described[] = $id . '-error';
+		}
+
+		$attrs = array();
+		foreach ( (array) ( $args['attrs'] ?? array() ) as $key => $attr ) {
+			$key = strtolower( (string) $key );
+			if ( in_array( $key, array( 'min', 'max', 'step', 'minlength', 'maxlength', 'pattern', 'rows', 'autocomplete', 'inputmode', 'form' ), true ) || 1 === preg_match( '/^data-[a-z0-9-]+$/', $key ) ) {
+				$attrs[ $key ] = (string) $attr;
+			}
+		}
+		foreach ( array( 'required', 'disabled', 'readonly' ) as $flag ) {
+			if ( ! empty( $args[ $flag ] ) ) {
+				$attrs[ $flag ] = true;
+			}
+		}
+		if ( $described ) {
+			$attrs['aria-describedby'] = implode( ' ', $described );
+		}
+		if ( '' !== $error ) {
+			$attrs['aria-invalid'] = 'true';
+		}
+		$options = (array) ( $args['options'] ?? array() );
+
+		if ( $group ) {
+			$chosen  = array_map( 'strval', (array) $value );
+			$control = '';
+			$n       = 0;
+			// `required` on every box of a set would demand all of them.
+			$each = 'radios' === $type ? $attrs : array_diff_key( $attrs, array( 'required' => 1 ) );
+			foreach ( $options as $option => $text ) {
+				++$n;
+				$one = array(
+					'type'  => 'radios' === $type ? 'radio' : 'checkbox',
+					'id'    => $id . '-' . $n,
+					'name'  => 'radios' === $type ? $name : $name . '[]',
+					'value' => (string) $option,
+				);
+				if ( in_array( (string) $option, $chosen, true ) ) {
+					$one['checked'] = true;
+				}
+				$control .= '<label class="mk-field__choice"><input' . self::render_attrs( $one + $each ) . '> <span>' . esc_html( (string) $text ) . '</span></label>';
+			}
+		} elseif ( 'checkbox' === $type ) {
+			$one = array(
+				'type'  => 'checkbox',
+				'id'    => $id,
+				'name'  => $name,
+				'value' => '1',
+			);
+			if ( ! empty( $value ) && 'no' !== $value ) {
+				$one['checked'] = true;
+			}
+			$control = '';
+			if ( isset( $args['unchecked_value'] ) ) {
+				$control .= self::hidden_inputs( array( $name => (string) $args['unchecked_value'] ) );
+			}
+			$control .= '<label class="mk-field__choice"><input' . self::render_attrs( $one + $attrs ) . '> <span>' . esc_html( $label ) . '</span></label>';
+		} elseif ( 'select' === $type ) {
+			$control = '<select' . self::render_attrs(
+				array(
+					'class' => 'mk-select',
+					'id'    => $id,
+					'name'  => $name,
+				) + $attrs
+			) . '>';
+			foreach ( $options as $option => $text ) {
+				$selected = is_scalar( $value ) && (string) $option === (string) $value ? ' selected' : '';
+				$control .= '<option value="' . esc_attr( (string) $option ) . '"' . $selected . '>' . esc_html( (string) $text ) . '</option>';
+			}
+			$control .= '</select>';
+		} elseif ( 'custom' === $type ) {
+			$control = (string) ( $args['control_html'] ?? '' );
+		} else {
+			$one = array(
+				'class' => 'mk-input',
+				'id'    => $id,
+				'name'  => $name,
+			);
+			if ( isset( $args['placeholder'] ) ) {
+				$one['placeholder'] = (string) $args['placeholder'];
+			}
+			$text = is_scalar( $value ) ? (string) $value : '';
+			if ( 'textarea' === $type ) {
+				$control = '<textarea' . self::render_attrs( $one + $attrs + array( 'rows' => '4' ) ) . '>' . esc_html( $text ) . '</textarea>';
+			} else {
+				$one['type'] = $type;
+				// A stored password is never printed back.
+				if ( 'password' !== $type ) {
+					$one['value'] = $text;
+				}
+				$control = '<input' . self::render_attrs( $one + $attrs ) . '>';
+			}
+		}
+
+		$wrap = array( 'class' => 'mk-field mk-field--' . $type . ( '' !== $error ? ' has-error' : '' ) );
+		if ( ! empty( $args['show_when']['field'] ) ) {
+			self::enqueue_script();
+			$wrap['data-mk-when']  = (string) $args['show_when']['field'];
+			$wrap['data-mk-value'] = (string) ( $args['show_when']['value'] ?? '' );
+		}
+
+		$inner = '';
+		if ( $group ) {
+			$inner .= '<legend class="mk-field__label">' . esc_html( $label ) . '</legend>';
+		} elseif ( 'checkbox' !== $type && '' !== $label ) {
+			$inner .= '<label class="mk-field__label" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
+		}
+		$inner .= $control;
+		if ( '' !== $hint ) {
+			$inner .= '<p class="mk-field__hint" id="' . esc_attr( $id . '-hint' ) . '">' . esc_html( $hint ) . '</p>';
+		}
+		if ( '' !== $error ) {
+			$inner .= '<p class="mk-field__error" id="' . esc_attr( $id . '-error' ) . '">' . esc_html( $error ) . '</p>';
+		}
+
+		$tag = $group ? 'fieldset' : 'div';
+		return '<' . $tag . self::render_attrs( $wrap ) . '>' . $inner . '</' . $tag . '>';
+	}
+
+	/**
+	 * A progress bar, optionally kept current from a REST route of the plugin.
+	 *
+	 * The route answers `{ value, max, text, state }` and checks permission itself. Polling needs
+	 * `state` running, an address under this site's rest_url(), a `refresh_label` and an
+	 * `offline_text`; otherwise the bar is static. It stops when the state changes, on 401/403 or after
+	 * three failures, and then `offline_text` replaces the progress text while the refresh link stays.
+	 *
+	 * @param array<string,mixed> $args Keys: `value`, `max` (0 = unknown), `label`, `text`, `state` (running, done, stopped), `refresh_url`, `refresh_label`, `offline_text`, `poll` (`url`, `interval` seconds, `reload_on_done`).
+	 */
+	public static function progress( array $args ): string {
+		$max   = max( 0, (int) ( $args['max'] ?? 0 ) );
+		$value = max( 0, (int) ( $args['value'] ?? 0 ) );
+		$state = (string) ( $args['state'] ?? 'running' );
+		$state = in_array( $state, array( 'running', 'done', 'stopped' ), true ) ? $state : 'running';
+		$label = (string) ( $args['label'] ?? '' );
+		$link  = (string) ( $args['refresh_label'] ?? '' );
+		$poll  = is_array( $args['poll'] ?? null ) ? $args['poll'] : array();
+		$url   = (string) ( $poll['url'] ?? '' );
+
+		$wrap = array(
+			'class'         => 'mk-progress is-' . $state,
+			'data-mk-state' => $state,
+		);
+		if ( 'running' === $state && '' !== $link && '' !== (string) ( $args['offline_text'] ?? '' ) && self::is_rest_url( $url ) ) {
+			self::enqueue_script();
+			$wrap['data-mk-poll']     = $url;
+			$wrap['data-mk-root']     = (string) rest_url();
+			$wrap['data-mk-nonce']    = (string) wp_create_nonce( 'wp_rest' );
+			$wrap['data-mk-interval'] = (string) max( 5, (int) ( $poll['interval'] ?? 15 ) );
+			$wrap['data-mk-offline']  = (string) $args['offline_text'];
+			if ( ! empty( $poll['reload_on_done'] ) ) {
+				$wrap['data-mk-reload'] = '1';
+			}
+		}
+
+		$bar = array( 'class' => 'mk-progress__bar' );
+		if ( $max > 0 ) {
+			$bar['max']   = (string) $max;
+			$bar['value'] = (string) min( $value, $max );
+		}
+		if ( '' !== $label ) {
+			$bar['aria-label'] = $label;
+		}
+
+		$out = '<div' . self::render_attrs( $wrap ) . '>';
+		if ( '' !== $label ) {
+			$out .= '<span class="mk-progress__label">' . esc_html( $label ) . '</span>';
+		}
+		$out .= '<progress' . self::render_attrs( $bar ) . '></progress>'
+			. '<span class="mk-progress__text" role="status">' . esc_html( (string) ( $args['text'] ?? '' ) ) . '</span>';
+		if ( '' !== $link ) {
+			$out .= '<a class="mk-progress__refresh" href="' . esc_url( (string) ( $args['refresh_url'] ?? '' ) ) . '">' . esc_html( $link ) . '</a>';
+		}
+		return $out . '</div>';
+	}
+
+	/**
+	 * The wp_kses() list for markup built by these components, which wp_kses_post() would strip of its
+	 * form controls. Use it only on HTML the plugin itself built with the kit, never to filter what a
+	 * user or customer entered. No `style` and no event handler attribute passes.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	public static function allowed_html(): array {
+		$allowed = wp_kses_allowed_html( 'post' );
+		$common  = array_fill_keys(
+			array( 'class', 'id', 'role', 'tabindex', 'hidden', 'title', 'data-*', 'aria-label', 'aria-describedby', 'aria-invalid', 'aria-current', 'aria-hidden', 'aria-controls', 'aria-selected', 'aria-disabled' ),
+			true
+		);
+		$control = array_fill_keys( array( 'name', 'value', 'form', 'disabled', 'required', 'readonly', 'autocomplete' ), true );
+		$extra   = array(
+			'form'     => array_fill_keys( array( 'action', 'method', 'name', 'autocomplete', 'novalidate' ), true ),
+			'input'    => $control + array_fill_keys( array( 'type', 'checked', 'placeholder', 'min', 'max', 'step', 'minlength', 'maxlength', 'pattern', 'inputmode' ), true ),
+			'select'   => $control + array( 'multiple' => true ),
+			'option'   => array_fill_keys( array( 'value', 'selected', 'disabled' ), true ),
+			'textarea' => $control + array_fill_keys( array( 'rows', 'cols', 'placeholder', 'minlength', 'maxlength' ), true ),
+			'button'   => $control + array( 'type' => true ),
+			'label'    => array( 'for' => true ),
+			'fieldset' => array( 'disabled' => true ),
+			'legend'   => array(),
+			'progress' => array_fill_keys( array( 'value', 'max' ), true ),
+			'li'       => array( 'draggable' => true ),
+		);
+		foreach ( $extra as $tag => $attrs ) {
+			$allowed[ $tag ] = $attrs + $common + (array) ( $allowed[ $tag ] ?? array() );
+		}
+		foreach ( $allowed as $tag => $attrs ) {
+			if ( is_array( $attrs ) ) {
+				unset( $allowed[ $tag ]['style'] );
+				foreach ( array_keys( $attrs ) as $name ) {
+					if ( 0 === strpos( (string) $name, 'on' ) ) {
+						unset( $allowed[ $tag ][ $name ] );
+					}
+				}
+			}
+		}
+		return $allowed;
+	}
+
+	/** Whether an address is a route of this site's REST API. */
+	private static function is_rest_url( string $url ): bool {
+		if ( '' === $url || ! function_exists( 'rest_url' ) ) {
+			return false;
+		}
+		$root = wp_parse_url( (string) rest_url() );
+		$test = wp_parse_url( $url );
+		if ( ! is_array( $root ) || ! is_array( $test ) || isset( $test['user'] ) || isset( $test['pass'] ) ) {
+			return false;
+		}
+		foreach ( array( 'scheme', 'host', 'port' ) as $part ) {
+			if ( strtolower( (string) ( $root[ $part ] ?? '' ) ) !== strtolower( (string) ( $test[ $part ] ?? '' ) ) ) {
+				return false;
+			}
+		}
+		$path = (string) ( $test['path'] ?? '' );
+		// No step out of the route: dot segments, encoded ones and backslashes.
+		if ( 1 === preg_match( '#(\.|%2e){2}|\\\\#i', $path ) ) {
+			return false;
+		}
+		parse_str( (string) ( $root['query'] ?? '' ), $root_query );
+		if ( isset( $root_query['rest_route'] ) ) {
+			// Plain permalinks: the route is a query argument of index.php.
+			parse_str( (string) ( $test['query'] ?? '' ), $query );
+			$route = $query['rest_route'] ?? '';
+			return ( $root['path'] ?? '' ) === $path && is_string( $route ) && strlen( $route ) > 1 && '/' === $route[0] && false === strpos( $route, '..' );
+		}
+		$base = (string) ( $root['path'] ?? '' );
+		return '' !== $base && 0 === strpos( $path, $base ) && strlen( $path ) > strlen( $base );
+	}
+
+	/** A number in the site's format. */
+	private static function number( int $number ): string {
+		return function_exists( 'number_format_i18n' ) ? (string) number_format_i18n( $number ) : (string) $number;
+	}
+
+	/**
+	 * Hidden inputs; a list value is sent as `name[]`.
+	 *
+	 * @param mixed $fields name => value.
+	 */
+	private static function hidden_inputs( $fields ): string {
+		$out = '';
+		foreach ( (array) $fields as $name => $value ) {
+			$field = is_array( $value ) ? $name . '[]' : (string) $name;
+			foreach ( (array) $value as $one ) {
+				if ( ! is_scalar( $one ) ) {
+					continue;
+				}
+				$out .= '<input type="hidden" name="' . esc_attr( $field ) . '" value="' . esc_attr( (string) $one ) . '">';
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Attributes of one element. True prints the bare name. Names come from this class only.
+	 *
+	 * @param array<string,string|bool> $attrs Name => value.
+	 */
+	private static function render_attrs( array $attrs ): string {
+		$out = '';
+		foreach ( $attrs as $name => $value ) {
+			$out .= true === $value ? ' ' . $name : ' ' . $name . '="' . esc_attr( (string) $value ) . '"';
+		}
 		return $out;
 	}
 

@@ -393,37 +393,38 @@ final class Module extends AbstractModule {
 			)
 			. '</p>';
 
-		if ( $chosen > 0 ) {
-			echo '<p class="moksafopoi-redeem-applied">'
-				. sprintf(
-					/* translators: 1: points used, 2: discount amount. */
-					esc_html__( 'Used %1$s point(s), redeemed %2$s.', 'moksa-points-for-woocommerce' ),
-					esc_html( number_format( $chosen ) ),
-					wp_kses_post( wc_price( $chosen_amount ) )
-				)
-				. '</p>';
-			echo '<button type="button" class="button moksafopoi-redeem-remove" '
-				. 'data-nonce="' . esc_attr( wp_create_nonce( self::NONCE ) ) . '">'
-				. esc_html__( 'Remove points redemption', 'moksa-points-for-woocommerce' ) . '</button>';
-		} else {
-			echo '<p class="moksafopoi-redeem-form">';
-			echo '<label for="moksafopoi-redeem-input">' . esc_html__( 'Points to use', 'moksa-points-for-woocommerce' ) . '</label> ';
-			echo '<input type="number" id="moksafopoi-redeem-input" min="' . esc_attr( (string) self::min_points() ) . '" '
-				. 'step="' . esc_attr( (string) self::step() ) . '" max="' . esc_attr( (string) $balance ) . '" '
-				. 'value="' . esc_attr( (string) self::min_points() ) . '"> ';
-			echo '<button type="button" class="button moksafopoi-redeem-apply" '
-				. 'data-nonce="' . esc_attr( wp_create_nonce( self::NONCE ) ) . '">'
-				. esc_html__( 'Apply', 'moksa-points-for-woocommerce' ) . '</button>';
-			echo '</p>';
-			echo '<p class="description">'
-				. sprintf(
-					/* translators: 1: minimum points, 2: step. */
-					esc_html__( 'Minimum %1$s point(s), in increments of %2$s point(s).', 'moksa-points-for-woocommerce' ),
-					esc_html( number_format( self::min_points() ) ),
-					esc_html( number_format( self::step() ) )
-				)
-				. '</p>';
-		}
+		// Both states are printed and one is hidden, so the block cart can switch between them without
+		// loading the page again.
+		$used = $chosen > 0;
+		echo '<p class="moksafopoi-redeem-applied"' . ( $used ? '' : ' style="display:none"' ) . '>'
+			. sprintf(
+				/* translators: 1: points used, 2: discount amount. */
+				esc_html__( 'Used %1$s point(s), redeemed %2$s.', 'moksa-points-for-woocommerce' ),
+				esc_html( number_format( $chosen ) ),
+				wp_kses_post( wc_price( $chosen_amount ) )
+			)
+			. '</p>';
+		echo '<button type="button" class="button moksafopoi-redeem-remove"' . ( $used ? '' : ' style="display:none"' ) . ' '
+			. 'data-nonce="' . esc_attr( wp_create_nonce( self::NONCE ) ) . '">'
+			. esc_html__( 'Remove points redemption', 'moksa-points-for-woocommerce' ) . '</button>';
+
+		echo '<p class="moksafopoi-redeem-form"' . ( $used ? ' style="display:none"' : '' ) . '>';
+		echo '<label for="moksafopoi-redeem-input">' . esc_html__( 'Points to use', 'moksa-points-for-woocommerce' ) . '</label> ';
+		echo '<input type="number" id="moksafopoi-redeem-input" min="' . esc_attr( (string) self::min_points() ) . '" '
+			. 'step="' . esc_attr( (string) self::step() ) . '" max="' . esc_attr( (string) $balance ) . '" '
+			. 'value="' . esc_attr( (string) self::min_points() ) . '"> ';
+		echo '<button type="button" class="button moksafopoi-redeem-apply" '
+			. 'data-nonce="' . esc_attr( wp_create_nonce( self::NONCE ) ) . '">'
+			. esc_html__( 'Apply', 'moksa-points-for-woocommerce' ) . '</button>';
+		echo '</p>';
+		echo '<p class="description moksafopoi-redeem-form"' . ( $used ? ' style="display:none"' : '' ) . '>'
+			. sprintf(
+				/* translators: 1: minimum points, 2: step. */
+				esc_html__( 'Minimum %1$s point(s), in increments of %2$s point(s).', 'moksa-points-for-woocommerce' ),
+				esc_html( number_format( self::min_points() ) ),
+				esc_html( number_format( self::step() ) )
+			)
+			. '</p>';
 		echo '</div>';
 	}
 
