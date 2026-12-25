@@ -281,7 +281,8 @@ final class SettingsScreen {
 					self::toggle( 'moksafopoi_earntriggers_enabled', __( 'Earning triggers', 'moksa-points-for-woocommerce' ), __( 'Gives points for registering, a first purchase, a daily check-in, a birthday, a membership anniversary, linking LINE and approved product reviews. Each amount is set below, and 0 means none. Note: product reviews give 20 points each until you set another amount, so set "Product review points" to 0 before switching this on if you do not want that.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_productpoints_enabled', __( 'Per-product points', 'moksa-points-for-woocommerce' ), __( 'Adds a "Points" tab to the product edit page: fixed points per item, cannot earn points, cannot be paid for with points. Values already saved on a product keep working while this is off.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_categorypoints_enabled', __( 'Per-category earning multiplier', 'moksa-points-for-woocommerce' ), __( 'Set "this category\'s points multiplier" on the product category edit page; applied line by line when earning points.', 'moksa-points-for-woocommerce' ) ),
-					self::toggle( 'moksafopoi_earncoupon_enabled', __( 'Earn points with coupons', 'moksa-points-for-woocommerce' ), __( 'Award extra points when customers use a coupon (requires the coupon plugin).', 'moksa-points-for-woocommerce' ) ),
+					self::toggle( 'moksafopoi_earncoupon_enabled', __( 'Earn points with coupons', 'moksa-points-for-woocommerce' ), __( 'Award extra points when customers use a coupon (requires the Moksa coupon plugin). Set the amount below; 0 means none.', 'moksa-points-for-woocommerce' ) ),
+					self::dep( self::number( 'moksafopoi_coupon_bonus_points', __( 'Points per coupon used', 'moksa-points-for-woocommerce' ), __( 'Points added for each coupon on a paid order (0 = none). An order with two coupons gets them twice. Refunds take them back in proportion when "Reclaim points on refund" is on.', 'moksa-points-for-woocommerce' ), 0, '0', '1' ), 'moksafopoi_earncoupon_enabled' ),
 					self::toggle( 'moksafopoi_cashback_enabled', __( 'Purchase cashback (store credit)', 'moksa-points-for-woocommerce' ), __( 'After order payment, give back a configured percentage of the amount as the customer\'s store credit (redeemable at checkout); refunds reverse automatically. See the store credit economy on the "Redeem" tab for the ratio / threshold.', 'moksa-points-for-woocommerce' ) ),
 					self::toggle( 'moksafopoi_giftcard_enabled', __( 'Gift card top-up', 'moksa-points-for-woocommerce' ), __( 'Mark a product as a "gift card" on the product edit page; after purchase, its face value is added to the customer\'s store credit (redeemable at checkout); refunds reverse automatically.', 'moksa-points-for-woocommerce' ) ),
 				),
@@ -440,7 +441,7 @@ final class SettingsScreen {
 			array(
 				'tab'    => 'display',
 				'title'  => __( 'Cart earning hint', 'moksa-points-for-woocommerce' ),
-				'desc'   => __( 'Shows in the cart totals how many points this purchase will earn. The figure is marked as "approx." because it does not yet include the spend-threshold multiplier.', 'moksa-points-for-woocommerce' ),
+				'desc'   => __( 'Shows how many points this purchase will earn, in the classic cart and in the Cart and Checkout blocks. Coupons, points and store credit used, multipliers and caps are included; extra points, such as those for using a coupon, are not. Nothing shows while "Earn points on purchase" is off. The figure is marked as "approx." because the payment method or shipping can still change before the order is paid.', 'moksa-points-for-woocommerce' ),
 				'fields' => array(
 					self::toggle( 'moksafopoi_disp_cart_enabled', __( 'Show earning in the cart', 'moksa-points-for-woocommerce' ), __( 'Show "Earn about X points from this purchase" below the cart totals.', 'moksa-points-for-woocommerce' ) ),
 					self::dep(
@@ -477,7 +478,7 @@ final class SettingsScreen {
 						self::select(
 							'moksafopoi_disp_cart_position',
 							__( 'Display position', 'moksa-points-for-woocommerce' ),
-							__( 'Where the message is placed in the cart totals area.', 'moksa-points-for-woocommerce' ),
+							__( 'Where the message is placed in the classic cart. The Cart and Checkout blocks always show it below the totals.', 'moksa-points-for-woocommerce' ),
 							'after_total',
 							array(
 								'after_total'  => __( 'Below the order total', 'moksa-points-for-woocommerce' ),

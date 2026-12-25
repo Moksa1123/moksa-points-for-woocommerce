@@ -115,6 +115,9 @@ $cp->set_regular_price( '100' );
 $cp->set_category_ids( array( (int) $low['term_id'], (int) $none['term_id'] ) );
 $cpid = (int) $cp->save();
 t_eq( 'category multiplier 0.5 applies', 0.5, CategoryPoints::product_multiplier( $cpid ) );
+add_filter( 'get_the_terms', '__return_empty_array', 99 );
+t_eq( 'categories hidden from display still count', 0.5, CategoryPoints::product_multiplier( $cpid ) );
+remove_filter( 'get_the_terms', '__return_empty_array', 99 );
 
 // --- refund share measured on goods when the refund names lines.
 $o = wc_create_order( array( 'customer_id' => $F ) );

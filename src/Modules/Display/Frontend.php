@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Moksafopoi\Modules\Display;
 
+use Moksafopoi\Modules\SpendRules\CartPoints;
 use Moksafopoi\Modules\SpendRules\EarnPreview;
 use Moksafopoi\Support\DisplayMessage;
 
@@ -21,15 +22,12 @@ defined( 'ABSPATH' ) || exit;
  * The single-product teaser is NOT here — it stays in {@see EarnPreview}, whose copy this layer
  * makes editable through `moksafopoi_disp_single_msg`; we do not re-hook it.
  *
- * Every estimate reuses the EXACT earn read-path ({@see EarnPreview::points_for_product()}) so the
- * teased figure never diverges from what the order will award. Output is escaped through
- * {@see DisplayMessage::render()} (per-value esc_html + whole-template wp_kses_post). The renderer
+ * Product cards use {@see EarnPreview::points_for_product()}; the cart hint, also shown in the Cart and
+ * Checkout blocks ({@see CartBlocks}), uses {@see CartPoints}, the calculation of the paid order. Output
+ * is escaped through {@see DisplayMessage::render()} (per-value esc_html + whole-template wp_kses_post). The renderer
  * is wired always-on (front-end only) by Plugin; the per-option gates below decide what shows.
  */
 final class Frontend {
-
-	/** Hard ceiling on cart lines we sum, so a runaway cart never spins the loop. */
-	private const MAX_CART_LINES = 200;
 
 	/**
 	 * 顯示客製化 位置 → WooCommerce hook 對應表。Each location's `moksafopoi_disp_{loc}_position`
@@ -64,6 +62,7 @@ final class Frontend {
 
 		if ( 'yes' === get_option( 'moksafopoi_disp_cart_enabled', 'no' ) ) {
 			add_action( self::hook_for( 'cart', 'after_total' ), array( self::class, 'render_cart' ) );
+			CartBlocks::init();
 		}
 
 		// My Account extra line: only meaningful when the "My points" page is on; it renders right after
@@ -122,33 +121,54 @@ final class Frontend {
 	}
 
 	/**
-	 * Cart teaser:「本次消費可得約 {points} {points_label}」appended to the cart totals. The estimate
-	 * sums every line's per-unit earn × quantity on the SAME read-path the order uses (so per-product
-	 * overrides / no-earn / category multipliers all apply); it is「約」because the order-level spend-tier
-	 * bonus cannot be known from the cart alone.
+	 * The finished cart hint「本次消費可得約 {points} {points_label}」, or '' when there is nothing to show.
+	 * Shared by the classic cart and the Cart / Checkout blocks. {@see CartPoints} works the figure out
+	 * the way the paid order does; it is「約」because the payment method, the shipping address or the
+	 * settings can still change before the order is paid. Filtered with wp_kses_post().
 	 */
-	public static function render_cart(): void {
-		$points = self::cart_points_estimate();
-		if ( $points <= 0 ) {
-			return;
-		}
-
+	public static function cart_hint(): string {
+		// Loaded together, or each one never saved costs its own query.
+		wp_prime_option_caches(
+			array(
+				'moksafopoi_disp_cart_bg_color',
+				'moksafopoi_disp_cart_border_color',
+				'moksafopoi_disp_cart_icon',
+				'moksafopoi_disp_cart_msg',
+				'moksafopoi_disp_cart_text_color',
+				'moksafopoi_disp_cart_visible_to',
+				'moksafopoi_label',
+			)
+		);
 		if ( ! DisplayMessage::is_visible( 'cart' ) ) {
-			return;
+			return '';
+		}
+		$points = CartPoints::estimate();
+		if ( $points <= 0 ) {
+			return '';
 		}
 
 		$template = (string) get_option( 'moksafopoi_disp_cart_msg', self::default_cart_msg() );
 		$html     = DisplayMessage::render( $template, $points );
+		if ( '' === $html ) {
+			return '';
+		}
+
+		return wp_kses_post(
+			'<span class="moksafopoi-disp moksafopoi-disp--cart"' . DisplayMessage::style_attr( 'cart' ) . '>'
+			. DisplayMessage::icon( 'cart' ) . $html . '</span>'
+		);
+	}
+
+	/** The cart hint as a row of the classic cart totals. */
+	public static function render_cart(): void {
+		$html = self::cart_hint();
 		if ( '' === $html ) {
 			return;
 		}
 
 		echo '<tr class="moksafopoi-disp-cart-row order-total"><th>' . esc_html__( 'Estimated earning', 'moksa-points-for-woocommerce' )
 			. '</th><td data-title="' . esc_attr__( 'Estimated earning', 'moksa-points-for-woocommerce' ) . '">'
-			. wp_kses_post(
-				'<span class="moksafopoi-disp moksafopoi-disp--cart"' . DisplayMessage::style_attr( 'cart' ) . '>'
-				. DisplayMessage::icon( 'cart' ) . $html . '</span>'
-			)
+			. wp_kses_post( $html )
 			. '</td></tr>';
 	}
 
@@ -175,35 +195,6 @@ final class Frontend {
 		}
 
 		echo wp_kses_post( '<p class="moksafopoi-disp moksafopoi-disp--account"' . DisplayMessage::style_attr( 'account' ) . '>' . DisplayMessage::icon( 'account' ) . $html . '</p>' );
-	}
-
-	/**
-	 * Whole-cart points estimate: sum of each line's per-unit earn × quantity, reusing
-	 * {@see EarnPreview::points_for_product()} (the exact earn read-path). Bounded by MAX_CART_LINES.
-	 */
-	public static function cart_points_estimate(): int {
-		if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
-			return 0;
-		}
-
-		$total = 0;
-		$seen  = 0;
-		foreach ( WC()->cart->get_cart() as $line ) {
-			if ( ++$seen > self::MAX_CART_LINES ) {
-				break;
-			}
-			$product = isset( $line['data'] ) && $line['data'] instanceof \WC_Product ? $line['data'] : null;
-			if ( null === $product ) {
-				continue;
-			}
-			$qty = isset( $line['quantity'] ) ? max( 0, (int) $line['quantity'] ) : 0;
-			if ( $qty <= 0 ) {
-				continue;
-			}
-			$total += EarnPreview::points_for_product( $product ) * $qty;
-		}
-
-		return max( 0, $total );
 	}
 
 	/** Default shop-loop template (operator may override via the option). */

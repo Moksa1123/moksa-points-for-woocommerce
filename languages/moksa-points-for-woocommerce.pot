@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-25T11:15:54+00:00\n"
-"Project-Id-Version: Moksa Points for WooCommerce 1.5.4\n"
+"POT-Creation-Date: 2026-12-25T15:34:46+00:00\n"
+"Project-Id-Version: Moksa Points for WooCommerce 1.5.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-points-for-woocommerce\n"
 "X-Domain: moksa-points-for-woocommerce\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -48,7 +48,7 @@ msgstr ""
 #: src/Modules/PointsAdmin/LedgerBrowser.php:83
 #: src/Modules/PointsAdmin/Module.php:285
 #: src/Modules/ProductPoints/Module.php:48
-#: src/Settings/SettingsScreen.php:308
+#: src/Settings/SettingsScreen.php:309
 #: src/Support/Label.php:39
 msgid "Points"
 msgstr ""
@@ -64,7 +64,7 @@ msgid "Moksa Points requires PHP %1$s+, WordPress %2$s+ and WooCommerce %3$s+ to
 msgstr ""
 
 #: src/Compatibility/Subscriptions.php:120
-#: src/Settings/SettingsScreen.php:908
+#: src/Settings/SettingsScreen.php:909
 msgid "Subscription sign-up bonus"
 msgstr ""
 
@@ -527,8 +527,8 @@ msgstr ""
 #: src/Modules/PointsAdmin/Module.php:213
 #: src/Modules/PointsAdmin/Module.php:249
 #: src/Modules/RewardAdmin/Screen.php:294
-#: src/Settings/SettingsScreen.php:1624
-#: src/Settings/SettingsScreen.php:2982
+#: src/Settings/SettingsScreen.php:1625
+#: src/Settings/SettingsScreen.php:2983
 #: src/Support/Migration/ImportScreen.php:81
 #: src/Support/SettleRetry.php:48
 msgid "You do not have permission to do this."
@@ -684,35 +684,35 @@ msgid "Updated setting \"%1$s\" to: %2$s."
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1548
-#: src/Settings/SettingsScreen.php:545
+#: src/Settings/SettingsScreen.php:546
 msgid "Points per NT$1"
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1554
-#: src/Settings/SettingsScreen.php:548
+#: src/Settings/SettingsScreen.php:549
 #: src/Support/Migration/YithSettingsMap.php:98
 msgid "Points rounding method"
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1560
-#: src/Settings/SettingsScreen.php:557
+#: src/Settings/SettingsScreen.php:558
 #: src/Support/Migration/YithSettingsMap.php:121
 msgid "No points on sale items"
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1565
-#: src/Settings/SettingsScreen.php:570
+#: src/Settings/SettingsScreen.php:571
 msgid "Earning base includes shipping"
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1570
-#: src/Settings/SettingsScreen.php:571
+#: src/Settings/SettingsScreen.php:572
 #: src/Support/Migration/YithSettingsMap.php:123
 msgid "Earning base includes tax"
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1575
-#: src/Settings/SettingsScreen.php:572
+#: src/Settings/SettingsScreen.php:573
 msgid "Per-order earning cap"
 msgstr ""
 
@@ -729,39 +729,39 @@ msgid "Reminder days before expiry"
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1594
-#: src/Settings/SettingsScreen.php:669
+#: src/Settings/SettingsScreen.php:670
 msgid "Points per NT$1 redeemed"
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1600
-#: src/Settings/SettingsScreen.php:671
+#: src/Settings/SettingsScreen.php:672
 msgid "Minimum redeemable points"
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1606
-#: src/Settings/SettingsScreen.php:672
+#: src/Settings/SettingsScreen.php:673
 msgid "Redemption increment (points)"
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1612
-#: src/Settings/SettingsScreen.php:673
+#: src/Settings/SettingsScreen.php:674
 #: src/Support/Migration/YithSettingsMap.php:144
 msgid "Maximum cart discount %"
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1619
-#: src/Settings/SettingsScreen.php:674
+#: src/Settings/SettingsScreen.php:675
 msgid "Per-order redemption cap (NT$)"
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1625
-#: src/Settings/SettingsScreen.php:675
+#: src/Settings/SettingsScreen.php:676
 #: src/Support/Migration/YithSettingsMap.php:152
 msgid "Minimum order to redeem (NT$)"
 msgstr ""
 
 #: src/Modules/Abilities/Ability.php:1632
-#: src/Settings/SettingsScreen.php:308
+#: src/Settings/SettingsScreen.php:309
 #: src/Support/Migration/YithSettingsMap.php:227
 msgid "Points unit name"
 msgstr ""
@@ -1167,7 +1167,7 @@ msgstr ""
 #: src/Modules/Campaign/Screen.php:222
 #: src/Modules/RewardAdmin/Screen.php:282
 #: src/Modules/StoreApi/ConnectorsScreen.php:304
-#: src/Settings/SettingsScreen.php:3826
+#: src/Settings/SettingsScreen.php:3827
 msgid "Cancel"
 msgstr ""
 
@@ -1437,7 +1437,7 @@ msgid "In progress"
 msgstr ""
 
 #: src/Modules/Campaign/Screen.php:130
-#: src/Settings/SettingsScreen.php:2480
+#: src/Settings/SettingsScreen.php:2481
 msgid "Enabled"
 msgstr ""
 
@@ -1607,7 +1607,7 @@ msgid "%1$s–%2$s the next day"
 msgstr ""
 
 #: src/Modules/Cashback/Module.php:35
-#: src/Settings/SettingsScreen.php:285
+#: src/Settings/SettingsScreen.php:286
 msgid "Purchase cashback (store credit)"
 msgstr ""
 
@@ -1715,7 +1715,7 @@ msgstr ""
 
 #: src/Modules/CheckoutRedeem/Module.php:485
 #: src/Modules/CheckoutRedeem/Module.php:507
-#: src/Modules/EarnTriggers/Module.php:249
+#: src/Modules/EarnTriggers/Module.php:245
 #: src/Modules/Engage/Share.php:59
 #: src/Modules/Transfer/Service.php:89
 #: src/Modules/Wallet/Module.php:323
@@ -1764,8 +1764,8 @@ msgstr ""
 #: src/Modules/CheckoutRedeem/Module.php:744
 #: src/Modules/MyAccount/Endpoint.php:403
 #: src/Modules/Redeem/Module.php:23
-#: src/Settings/SettingsScreen.php:297
-#: src/Settings/SettingsScreen.php:670
+#: src/Settings/SettingsScreen.php:298
+#: src/Settings/SettingsScreen.php:671
 msgid "Points redemption"
 msgstr ""
 
@@ -1777,18 +1777,19 @@ msgstr ""
 msgid "Checkout points redemption reversal"
 msgstr ""
 
-#: src/Modules/Display/Frontend.php:146
-#: src/Modules/Display/Frontend.php:147
+#: src/Modules/Display/CartBlocks.php:48
+#: src/Modules/Display/Frontend.php:157
+#: src/Modules/Display/Frontend.php:158
 msgid "Estimated earning"
 msgstr ""
 
-#: src/Modules/Display/Frontend.php:211
-#: src/Settings/SettingsScreen.php:400
+#: src/Modules/Display/Frontend.php:190
+#: src/Settings/SettingsScreen.php:401
 msgid "Earn {points} {points_label} on this purchase"
 msgstr ""
 
-#: src/Modules/Display/Frontend.php:216
-#: src/Settings/SettingsScreen.php:452
+#: src/Modules/Display/Frontend.php:195
+#: src/Settings/SettingsScreen.php:453
 msgid "This purchase earns about {points} {points_label}"
 msgstr ""
 
@@ -1799,7 +1800,7 @@ msgid "Add points on coupon use"
 msgstr ""
 
 #: src/Modules/EarnOnCoupon/Module.php:37
-msgid "Add points when a customer uses a coupon (listens to moforcoupon's coupon_redeemed event)"
+msgid "Add points when a customer uses a coupon (needs the Moksa coupon plugin)"
 msgstr ""
 
 #: src/Modules/EarnTriggers/Module.php:27
@@ -1828,50 +1829,50 @@ msgstr ""
 msgid "First-purchase gift"
 msgstr ""
 
-#: src/Modules/EarnTriggers/Module.php:225
+#: src/Modules/EarnTriggers/Module.php:221
 msgid "Please log in to check in daily and earn points."
 msgstr ""
 
 #. translators: %s: check-in bonus points.
-#: src/Modules/EarnTriggers/Module.php:236
+#: src/Modules/EarnTriggers/Module.php:232
 #, php-format
 msgid "Check in daily to earn %s point(s)"
 msgstr ""
 
-#: src/Modules/EarnTriggers/Module.php:240
+#: src/Modules/EarnTriggers/Module.php:236
 msgid "Already checked in today, come back tomorrow!"
 msgstr ""
 
-#: src/Modules/EarnTriggers/Module.php:252
+#: src/Modules/EarnTriggers/Module.php:248
 msgid "Daily check-in is not enabled."
 msgstr ""
 
-#: src/Modules/EarnTriggers/Module.php:255
+#: src/Modules/EarnTriggers/Module.php:251
 msgid "You have already checked in today."
 msgstr ""
 
-#: src/Modules/EarnTriggers/Module.php:263
+#: src/Modules/EarnTriggers/Module.php:259
 #: src/Modules/Engage/HowToEarn.php:80
 #: src/Modules/Quests/Quests.php:52
 #: src/Support/SourceLabels.php:52
 msgid "Daily check-in"
 msgstr ""
 
-#: src/Modules/EarnTriggers/Module.php:267
+#: src/Modules/EarnTriggers/Module.php:263
 msgid "Check-in successful! Come back tomorrow."
 msgstr ""
 
-#: src/Modules/EarnTriggers/Module.php:306
+#: src/Modules/EarnTriggers/Module.php:302
 #: src/Modules/Engage/HowToEarn.php:94
 msgid "Birthday gift"
 msgstr ""
 
-#: src/Modules/EarnTriggers/Module.php:387
+#: src/Modules/EarnTriggers/Module.php:383
 msgid "Membership anniversary gift"
 msgstr ""
 
 #: src/Modules/EmailNotices/Module.php:40
-#: src/Settings/SettingsScreen.php:300
+#: src/Settings/SettingsScreen.php:301
 msgid "Event-based notification emails"
 msgstr ""
 
@@ -2002,8 +2003,8 @@ msgid "Running now: earn %s× points on every purchase."
 msgstr ""
 
 #: src/Modules/Engage/Module.php:36
-#: src/Settings/SettingsScreen.php:378
-#: src/Settings/SettingsScreen.php:381
+#: src/Settings/SettingsScreen.php:379
+#: src/Settings/SettingsScreen.php:382
 msgid "Storefront engagement polish"
 msgstr ""
 
@@ -2020,7 +2021,7 @@ msgid "Unknown share channel."
 msgstr ""
 
 #: src/Modules/Engage/Share.php:78
-#: src/Settings/SettingsScreen.php:384
+#: src/Settings/SettingsScreen.php:385
 msgid "Sharing bonus"
 msgstr ""
 
@@ -2162,7 +2163,7 @@ msgid "How many points one unit of this product grants. Purchased points are spe
 msgstr ""
 
 #: src/Modules/GiftCard/Module.php:268
-#: src/Settings/SettingsScreen.php:286
+#: src/Settings/SettingsScreen.php:287
 #: src/Support/SourceLabels.php:78
 msgid "Gift card top-up"
 msgstr ""
@@ -2251,8 +2252,8 @@ msgid "An idempotent points / store-credit ledger (earn, deduct, redeem, expire)
 msgstr ""
 
 #: src/Modules/LineNotify/Module.php:46
-#: src/Settings/SettingsScreen.php:913
-#: src/Settings/SettingsScreen.php:916
+#: src/Settings/SettingsScreen.php:914
+#: src/Settings/SettingsScreen.php:917
 msgid "LINE notifications"
 msgstr ""
 
@@ -2525,8 +2526,8 @@ msgid "Deducted"
 msgstr ""
 
 #: src/Modules/MyAccount/Endpoint.php:842
-#: src/Settings/SettingsScreen.php:3299
-#: src/Settings/SettingsScreen.php:3319
+#: src/Settings/SettingsScreen.php:3300
+#: src/Settings/SettingsScreen.php:3320
 msgid "Change"
 msgstr ""
 
@@ -2636,9 +2637,9 @@ msgid "%s record(s) in total"
 msgstr ""
 
 #: src/Modules/PointsAdmin/LedgerBrowser.php:83
-#: src/Settings/SettingsScreen.php:3210
-#: src/Settings/SettingsScreen.php:3309
-#: src/Settings/SettingsScreen.php:3412
+#: src/Settings/SettingsScreen.php:3211
+#: src/Settings/SettingsScreen.php:3310
+#: src/Settings/SettingsScreen.php:3413
 msgid "Time (UTC)"
 msgstr ""
 
@@ -2646,14 +2647,14 @@ msgstr ""
 #: src/Modules/PointsAdmin/LedgerBrowser.php:187
 #: src/Modules/RewardAdmin/Screen.php:80
 #: src/Modules/RewardAdmin/Screen.php:193
-#: src/Settings/SettingsScreen.php:3290
-#: src/Settings/SettingsScreen.php:3309
+#: src/Settings/SettingsScreen.php:3291
+#: src/Settings/SettingsScreen.php:3310
 msgid "Type"
 msgstr ""
 
 #: src/Modules/PointsAdmin/LedgerBrowser.php:83
 #: src/Modules/PointsAdmin/LedgerBrowser.php:193
-#: src/Settings/SettingsScreen.php:3412
+#: src/Settings/SettingsScreen.php:3413
 msgid "Source"
 msgstr ""
 
@@ -2704,7 +2705,7 @@ msgid "To"
 msgstr ""
 
 #: src/Modules/PointsAdmin/LedgerBrowser.php:203
-#: src/Settings/SettingsScreen.php:2125
+#: src/Settings/SettingsScreen.php:2126
 msgid "Clear"
 msgstr ""
 
@@ -2763,7 +2764,7 @@ msgstr ""
 #: src/Modules/PointsAdmin/Module.php:44
 #: src/Modules/PointsAdmin/Module.php:91
 #: src/Modules/PointsAdmin/Module.php:131
-#: src/Settings/SettingsScreen.php:299
+#: src/Settings/SettingsScreen.php:300
 msgid "Batch / manual add or deduct points"
 msgstr ""
 
@@ -2793,7 +2794,7 @@ msgid "Issue or revoke points for an entire role, or paste a list of member IDs 
 msgstr ""
 
 #: src/Modules/PointsAdmin/Module.php:144
-#: src/Settings/SettingsScreen.php:2470
+#: src/Settings/SettingsScreen.php:2471
 msgid "Target"
 msgstr ""
 
@@ -3060,8 +3061,8 @@ msgid "Failed to create the gift order; it has been canceled."
 msgstr ""
 
 #: src/Modules/Referral/Module.php:42
-#: src/Settings/SettingsScreen.php:809
-#: src/Settings/SettingsScreen.php:812
+#: src/Settings/SettingsScreen.php:810
+#: src/Settings/SettingsScreen.php:813
 msgid "Refer a friend to earn points"
 msgstr ""
 
@@ -3120,7 +3121,7 @@ msgid "When a friend registers through this link you earn %1$d point(s), paid af
 msgstr ""
 
 #: src/Modules/Referral/SignupReward.php:244
-#: src/Settings/SettingsScreen.php:843
+#: src/Settings/SettingsScreen.php:844
 #: src/Support/SourceLabels.php:62
 msgid "Referral sign-up reward"
 msgstr ""
@@ -3174,7 +3175,7 @@ msgid "Claw back points earned on purchase"
 msgstr ""
 
 #: src/Modules/RestApi/Module.php:41
-#: src/Settings/SettingsScreen.php:944
+#: src/Settings/SettingsScreen.php:945
 msgid "Customer REST API"
 msgstr ""
 
@@ -3423,30 +3424,30 @@ msgid "View my %s »"
 msgstr ""
 
 #: src/Modules/SpendRules/EarnPreview.php:109
-#: src/Settings/SettingsScreen.php:336
+#: src/Settings/SettingsScreen.php:337
 msgid "Earn about {points} {points_label} on purchase"
 msgstr ""
 
-#: src/Modules/SpendRules/Module.php:34
-#: src/Modules/SpendRules/Module.php:303
+#: src/Modules/SpendRules/Module.php:31
+#: src/Modules/SpendRules/Module.php:212
 #: src/Settings/SettingsScreen.php:164
 #: src/Support/SourceLabels.php:43
 msgid "Earn points on purchase"
 msgstr ""
 
-#: src/Modules/SpendRules/Module.php:42
+#: src/Modules/SpendRules/Module.php:39
 msgid "Add points based on the amount spent after order payment (default 1 point / NT$1, applies the membership multiplier)."
 msgstr ""
 
 #. translators: %s: number of points earned on the order.
-#: src/Modules/SpendRules/Module.php:317
+#: src/Modules/SpendRules/Module.php:226
 #, php-format
 msgid "Earned %s points on this purchase."
 msgstr ""
 
 #: src/Modules/StoreApi/ConnectorsScreen.php:70
 #: src/Modules/StoreApi/ConnectorsScreen.php:90
-#: src/Settings/SettingsScreen.php:1325
+#: src/Settings/SettingsScreen.php:1326
 msgid "Connectors"
 msgstr ""
 
@@ -3566,13 +3567,13 @@ msgid "Last call"
 msgstr ""
 
 #: src/Modules/StoreApi/ConnectorsScreen.php:207
-#: src/Settings/SettingsScreen.php:3820
+#: src/Settings/SettingsScreen.php:3821
 msgid "On"
 msgstr ""
 
 #: src/Modules/StoreApi/ConnectorsScreen.php:207
-#: src/Settings/SettingsScreen.php:750
-#: src/Settings/SettingsScreen.php:3821
+#: src/Settings/SettingsScreen.php:751
+#: src/Settings/SettingsScreen.php:3822
 msgid "Off"
 msgstr ""
 
@@ -3581,13 +3582,13 @@ msgid "No key"
 msgstr ""
 
 #: src/Modules/StoreApi/ConnectorsScreen.php:227
-#: src/Settings/SettingsScreen.php:3290
+#: src/Settings/SettingsScreen.php:3291
 msgid "Time"
 msgstr ""
 
 #: src/Modules/StoreApi/ConnectorsScreen.php:228
-#: src/Settings/SettingsScreen.php:3290
-#: src/Settings/SettingsScreen.php:3309
+#: src/Settings/SettingsScreen.php:3291
+#: src/Settings/SettingsScreen.php:3310
 msgid "Account"
 msgstr ""
 
@@ -3601,8 +3602,8 @@ msgid "Request"
 msgstr ""
 
 #: src/Modules/StoreApi/ConnectorsScreen.php:230
-#: src/Settings/SettingsScreen.php:3290
-#: src/Settings/SettingsScreen.php:3309
+#: src/Settings/SettingsScreen.php:3291
+#: src/Settings/SettingsScreen.php:3310
 msgid "Result"
 msgstr ""
 
@@ -3773,7 +3774,7 @@ msgid "Unknown action."
 msgstr ""
 
 #: src/Modules/StoreApi/Module.php:80
-#: src/Settings/SettingsScreen.php:945
+#: src/Settings/SettingsScreen.php:946
 msgid "Store system API (ERP / POS)"
 msgstr ""
 
@@ -3982,7 +3983,7 @@ msgid "Use your store credit balance to reduce the amount at checkout (clamped b
 msgstr ""
 
 #: src/Modules/Wallet/Module.php:210
-#: src/Settings/SettingsScreen.php:879
+#: src/Settings/SettingsScreen.php:880
 msgid "Store credit redemption"
 msgstr ""
 
@@ -4087,8 +4088,8 @@ msgid "Tier changed"
 msgstr ""
 
 #: src/Modules/Webhooks/Module.php:65
-#: src/Settings/SettingsScreen.php:926
-#: src/Settings/SettingsScreen.php:929
+#: src/Settings/SettingsScreen.php:927
+#: src/Settings/SettingsScreen.php:930
 msgid "Outbound webhooks"
 msgstr ""
 
@@ -4102,7 +4103,7 @@ msgstr ""
 
 #: src/Plugin.php:97
 #: src/Settings/Pages.php:26
-#: src/Settings/SettingsScreen.php:3412
+#: src/Settings/SettingsScreen.php:3413
 msgid "Settings"
 msgstr ""
 
@@ -4478,2005 +4479,2013 @@ msgid "Earn points with coupons"
 msgstr ""
 
 #: src/Settings/SettingsScreen.php:284
-msgid "Award extra points when customers use a coupon (requires the coupon plugin)."
+msgid "Award extra points when customers use a coupon (requires the Moksa coupon plugin). Set the amount below; 0 means none."
 msgstr ""
 
 #: src/Settings/SettingsScreen.php:285
-msgid "After order payment, give back a configured percentage of the amount as the customer's store credit (redeemable at checkout); refunds reverse automatically. See the store credit economy on the \"Redeem\" tab for the ratio / threshold."
+msgid "Points per coupon used"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php:285
+msgid "Points added for each coupon on a paid order (0 = none). An order with two coupons gets them twice. Refunds take them back in proportion when \"Reclaim points on refund\" is on."
 msgstr ""
 
 #: src/Settings/SettingsScreen.php:286
+msgid "After order payment, give back a configured percentage of the amount as the customer's store credit (redeemable at checkout); refunds reverse automatically. See the store credit economy on the \"Redeem\" tab for the ratio / threshold."
+msgstr ""
+
+#: src/Settings/SettingsScreen.php:287
 msgid "Mark a product as a \"gift card\" on the product edit page; after purchase, its face value is added to the customer's store credit (redeemable at checkout); refunds reverse automatically."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:292
+#: src/Settings/SettingsScreen.php:293
 msgid "Spend"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:293
+#: src/Settings/SettingsScreen.php:294
 msgid "Turns on the ways customers can spend points and store credit. This section also holds the refund, redemption catalog, manual adjustment and notification email switches."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:295
+#: src/Settings/SettingsScreen.php:296
 msgid "Checkout redemption with wallet"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:295
+#: src/Settings/SettingsScreen.php:296
 msgid "Redeem using your store credit balance at checkout (takes over checkout redemption; deducted after payment)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:296
+#: src/Settings/SettingsScreen.php:297
 msgid "Reclaim points on refund"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:296
+#: src/Settings/SettingsScreen.php:297
 msgid "When an order is cancelled or refunded, takes back the points awarded for that purchase. When the customer has already spent them the balance goes below zero, and points earned later make up for it first. Store credit redemption and gift cards / cashback are reversed by their own features."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:297
+#: src/Settings/SettingsScreen.php:298
 msgid "Redeem points for coupons / products / cart discount."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:298
+#: src/Settings/SettingsScreen.php:299
 msgid "Redemption catalog management"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:298
+#: src/Settings/SettingsScreen.php:299
 msgid "Add / edit / delete / list or delist redeemable items in the admin (used by \"Points redemption\")."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:299
+#: src/Settings/SettingsScreen.php:300
 msgid "Lets staff add or deduct points in the admin, in bulk or for one member. Batch issue / revoke works by role or list, support staff can search for a single member to adjust by hand, and the member edit page gets a quick add / deduct box."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:300
+#: src/Settings/SettingsScreen.php:301
 msgid "Earn / redeem events trigger custom notification emails (recipient / threshold / throttling). Configure the content on the \"Notification emails\" tab."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:305
+#: src/Settings/SettingsScreen.php:306
 msgid "Points branding"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:306
+#: src/Settings/SettingsScreen.php:307
 msgid "Renames the points unit everywhere customers and staff see it. Once changed, the My Account area, points store, leaderboard, badge progress, and admin dashboard all display the new unit."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:308
+#: src/Settings/SettingsScreen.php:309
 msgid "The points unit shown to customers (default \"points\"; can be changed to \"coins / miles / P\", etc.)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:308
+#: src/Settings/SettingsScreen.php:309
 msgid "For example: coins"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:313
+#: src/Settings/SettingsScreen.php:314
 msgid "Product page earning preview"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:314
+#: src/Settings/SettingsScreen.php:315
 msgid "Shows customers how many points a product earns before they add it to the cart. The message (\"Earn about X points on purchase\") appears on individual product pages. Requires \"Earn points on purchase\" to be enabled first."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:316
+#: src/Settings/SettingsScreen.php:317
 msgid "Show earning preview"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:316
+#: src/Settings/SettingsScreen.php:317
 msgid "Show the estimated points earnable on the product page (based on the product price × rate, applying per-product and per-category settings)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:320
+#: src/Settings/SettingsScreen.php:321
 msgid "Preview display position"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:321
+#: src/Settings/SettingsScreen.php:322
 msgid "Where to place the preview on the product page."
-msgstr ""
-
-#: src/Settings/SettingsScreen.php:324
-#: src/Settings/SettingsScreen.php:367
-msgid "Above the add-to-cart button"
 msgstr ""
 
 #: src/Settings/SettingsScreen.php:325
 #: src/Settings/SettingsScreen.php:368
+msgid "Above the add-to-cart button"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php:326
+#: src/Settings/SettingsScreen.php:369
 msgid "Bottom of the product summary"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:333
+#: src/Settings/SettingsScreen.php:334
 msgid "Product page message template"
 msgstr ""
 
 #. translators: do not translate the {tokens}.
-#: src/Settings/SettingsScreen.php:335
+#: src/Settings/SettingsScreen.php:336
 msgid "Copy for the product page earning preview. Available variables: {points} (points), {points_label} (unit name), {value} (redeemable amount). Basic HTML is allowed."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:340
-#: src/Settings/SettingsScreen.php:404
-#: src/Settings/SettingsScreen.php:456
-#: src/Settings/SettingsScreen.php:504
+#: src/Settings/SettingsScreen.php:341
+#: src/Settings/SettingsScreen.php:405
+#: src/Settings/SettingsScreen.php:457
+#: src/Settings/SettingsScreen.php:505
 msgid "Text color"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:340
+#: src/Settings/SettingsScreen.php:341
 msgid "Text color of the product page message (default black #000000)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:341
-#: src/Settings/SettingsScreen.php:405
-#: src/Settings/SettingsScreen.php:457
-#: src/Settings/SettingsScreen.php:505
+#: src/Settings/SettingsScreen.php:342
+#: src/Settings/SettingsScreen.php:406
+#: src/Settings/SettingsScreen.php:458
+#: src/Settings/SettingsScreen.php:506
 msgid "Background color"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:341
+#: src/Settings/SettingsScreen.php:342
 msgid "Background color of the product page message (leave blank = transparent)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:341
-#: src/Settings/SettingsScreen.php:405
-#: src/Settings/SettingsScreen.php:457
-#: src/Settings/SettingsScreen.php:505
+#: src/Settings/SettingsScreen.php:342
+#: src/Settings/SettingsScreen.php:406
+#: src/Settings/SettingsScreen.php:458
+#: src/Settings/SettingsScreen.php:506
 msgid "Leave blank = transparent"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:342
-#: src/Settings/SettingsScreen.php:406
-#: src/Settings/SettingsScreen.php:458
-#: src/Settings/SettingsScreen.php:506
+#: src/Settings/SettingsScreen.php:343
+#: src/Settings/SettingsScreen.php:407
+#: src/Settings/SettingsScreen.php:459
+#: src/Settings/SettingsScreen.php:507
 msgid "Border color"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:342
-#: src/Settings/SettingsScreen.php:406
-#: src/Settings/SettingsScreen.php:458
-#: src/Settings/SettingsScreen.php:506
+#: src/Settings/SettingsScreen.php:343
+#: src/Settings/SettingsScreen.php:407
+#: src/Settings/SettingsScreen.php:459
+#: src/Settings/SettingsScreen.php:507
 msgid "Message border color (leave blank = no border). Setting a border or background automatically adds padding and turns it into a label style."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:342
-#: src/Settings/SettingsScreen.php:406
-#: src/Settings/SettingsScreen.php:458
-#: src/Settings/SettingsScreen.php:506
+#: src/Settings/SettingsScreen.php:343
+#: src/Settings/SettingsScreen.php:407
+#: src/Settings/SettingsScreen.php:459
+#: src/Settings/SettingsScreen.php:507
 msgid "Leave blank = no border"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:343
-#: src/Settings/SettingsScreen.php:407
-#: src/Settings/SettingsScreen.php:459
-#: src/Settings/SettingsScreen.php:507
+#: src/Settings/SettingsScreen.php:344
+#: src/Settings/SettingsScreen.php:408
+#: src/Settings/SettingsScreen.php:460
+#: src/Settings/SettingsScreen.php:508
 msgid "Leading icon"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:343
-#: src/Settings/SettingsScreen.php:407
-#: src/Settings/SettingsScreen.php:459
-#: src/Settings/SettingsScreen.php:507
+#: src/Settings/SettingsScreen.php:344
+#: src/Settings/SettingsScreen.php:408
+#: src/Settings/SettingsScreen.php:460
+#: src/Settings/SettingsScreen.php:508
 msgid "A small icon shown at the start of the message (you can paste an emoji, e.g. 🎁 ⭐ 💰; up to 8 characters)."
-msgstr ""
-
-#: src/Settings/SettingsScreen.php:347
-#: src/Settings/SettingsScreen.php:411
-#: src/Settings/SettingsScreen.php:463
-#: src/Settings/SettingsScreen.php:510
-msgid "Audience"
 msgstr ""
 
 #: src/Settings/SettingsScreen.php:348
 #: src/Settings/SettingsScreen.php:412
 #: src/Settings/SettingsScreen.php:464
 #: src/Settings/SettingsScreen.php:511
-msgid "Who this message is shown to. \"Members only / non-members only\" requires the membership plugin; when it is not installed, they are treated as logged in / logged out respectively."
+msgid "Audience"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:351
-#: src/Settings/SettingsScreen.php:415
-#: src/Settings/SettingsScreen.php:467
-#: src/Settings/SettingsScreen.php:514
-msgid "Everyone"
+#: src/Settings/SettingsScreen.php:349
+#: src/Settings/SettingsScreen.php:413
+#: src/Settings/SettingsScreen.php:465
+#: src/Settings/SettingsScreen.php:512
+msgid "Who this message is shown to. \"Members only / non-members only\" requires the membership plugin; when it is not installed, they are treated as logged in / logged out respectively."
 msgstr ""
 
 #: src/Settings/SettingsScreen.php:352
 #: src/Settings/SettingsScreen.php:416
 #: src/Settings/SettingsScreen.php:468
 #: src/Settings/SettingsScreen.php:515
-msgid "Logged-in users only"
+msgid "Everyone"
 msgstr ""
 
 #: src/Settings/SettingsScreen.php:353
 #: src/Settings/SettingsScreen.php:417
 #: src/Settings/SettingsScreen.php:469
 #: src/Settings/SettingsScreen.php:516
-msgid "Guests only (not logged in)"
+msgid "Logged-in users only"
 msgstr ""
 
 #: src/Settings/SettingsScreen.php:354
 #: src/Settings/SettingsScreen.php:418
 #: src/Settings/SettingsScreen.php:470
 #: src/Settings/SettingsScreen.php:517
-msgid "Members only"
+msgid "Guests only (not logged in)"
 msgstr ""
 
 #: src/Settings/SettingsScreen.php:355
 #: src/Settings/SettingsScreen.php:419
 #: src/Settings/SettingsScreen.php:471
 #: src/Settings/SettingsScreen.php:518
+msgid "Members only"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php:356
+#: src/Settings/SettingsScreen.php:420
+#: src/Settings/SettingsScreen.php:472
+#: src/Settings/SettingsScreen.php:519
 msgid "Non-members only"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:363
-#: src/Settings/SettingsScreen.php:427
-#: src/Settings/SettingsScreen.php:479
-#: src/Settings/SettingsScreen.php:523
+#: src/Settings/SettingsScreen.php:364
+#: src/Settings/SettingsScreen.php:428
+#: src/Settings/SettingsScreen.php:480
+#: src/Settings/SettingsScreen.php:524
 msgid "Display position"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:364
+#: src/Settings/SettingsScreen.php:365
 msgid "Where the message is placed on the product page (overrides the \"Preview display position\" above)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:369
+#: src/Settings/SettingsScreen.php:370
 msgid "After the product meta"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:379
+#: src/Settings/SettingsScreen.php:380
 msgid "Adds a \"how to earn points\" guide, an earned-points toast after checkout, and a shareable achievement card to encourage members to earn. Display only — none of these write to the ledger, and every figure is read from the features you already switched on."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:381
+#: src/Settings/SettingsScreen.php:382
 msgid "Master switch for the three surfaces below."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:382
+#: src/Settings/SettingsScreen.php:383
 msgid "\"How to earn points\" guide"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:382
+#: src/Settings/SettingsScreen.php:383
 msgid "Shows a \"How to earn points\" guide on \"My points\", built automatically from the earning features you switched on. To show it on another page, use the shortcode [moksafopoi_how_to_earn]."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:383
+#: src/Settings/SettingsScreen.php:384
 msgid "Earned-points toast"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:383
+#: src/Settings/SettingsScreen.php:384
 msgid "On the order-received page, show the points this order actually booked (read from the ledger; nothing is shown when no points were awarded)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:384
+#: src/Settings/SettingsScreen.php:385
 msgid "One-off points the first time a member shares on each channel (0 = sharing earns nothing). Sharing cannot be verified from the store, so the bonus is deliberately once per channel for life."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:385
+#: src/Settings/SettingsScreen.php:386
 msgid "Shareable achievement card"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:385
+#: src/Settings/SettingsScreen.php:386
 msgid "Let members share their own points / badges to LINE or Facebook, or copy the link. Uses their referral link when the referral feature is on."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:390
+#: src/Settings/SettingsScreen.php:391
 msgid "Shop listing earning hint"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:391
+#: src/Settings/SettingsScreen.php:392
 msgid "Shows the estimated points earnable on purchase below each product card in the shop and category listings. Per-product and per-category settings are applied; products that earn no points show nothing."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:393
+#: src/Settings/SettingsScreen.php:394
 msgid "Show earning in the shop listing"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:393
+#: src/Settings/SettingsScreen.php:394
 msgid "Show \"Earn X points on purchase\" below the product listing card."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:397
+#: src/Settings/SettingsScreen.php:398
 msgid "Listing message template"
 msgstr ""
 
 #. translators: do not translate the {tokens}.
-#: src/Settings/SettingsScreen.php:399
+#: src/Settings/SettingsScreen.php:400
 msgid "Copy for the listing card. Available variables: {points}, {points_label}, {value}. Basic HTML is allowed."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:404
+#: src/Settings/SettingsScreen.php:405
 msgid "Text color of the listing message (default black #000000)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:405
+#: src/Settings/SettingsScreen.php:406
 msgid "Background color of the listing message (leave blank = transparent)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:428
+#: src/Settings/SettingsScreen.php:429
 msgid "Where the message is placed on each product card."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:431
+#: src/Settings/SettingsScreen.php:432
 msgid "Below the product title"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:432
+#: src/Settings/SettingsScreen.php:433
 msgid "Above the product title"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:433
+#: src/Settings/SettingsScreen.php:434
 msgid "After the price"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:442
+#: src/Settings/SettingsScreen.php:443
 msgid "Cart earning hint"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:443
-msgid "Shows in the cart totals how many points this purchase will earn. The figure is marked as \"approx.\" because it does not yet include the spend-threshold multiplier."
+#: src/Settings/SettingsScreen.php:444
+msgid "Shows how many points this purchase will earn, in the classic cart and in the Cart and Checkout blocks. Coupons, points and store credit used, multipliers and caps are included; extra points, such as those for using a coupon, are not. Nothing shows while \"Earn points on purchase\" is off. The figure is marked as \"approx.\" because the payment method or shipping can still change before the order is paid."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:445
+#: src/Settings/SettingsScreen.php:446
 msgid "Show earning in the cart"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:445
+#: src/Settings/SettingsScreen.php:446
 msgid "Show \"Earn about X points from this purchase\" below the cart totals."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:449
+#: src/Settings/SettingsScreen.php:450
 msgid "Cart message template"
 msgstr ""
 
 #. translators: do not translate the {tokens}.
-#: src/Settings/SettingsScreen.php:451
+#: src/Settings/SettingsScreen.php:452
 msgid "Copy for the cart. Available variables: {points}, {points_label}, {value}. Basic HTML is allowed."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:456
+#: src/Settings/SettingsScreen.php:457
 msgid "Text color of the cart message (default black #000000)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:457
+#: src/Settings/SettingsScreen.php:458
 msgid "Background color of the cart message (leave blank = transparent)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:480
-msgid "Where the message is placed in the cart totals area."
-msgstr ""
-
-#: src/Settings/SettingsScreen.php:483
-msgid "Below the order total"
+#: src/Settings/SettingsScreen.php:481
+msgid "Where the message is placed in the classic cart. The Cart and Checkout blocks always show it below the totals."
 msgstr ""
 
 #: src/Settings/SettingsScreen.php:484
-msgid "Above the order total"
+msgid "Below the order total"
 msgstr ""
 
 #: src/Settings/SettingsScreen.php:485
+msgid "Above the order total"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php:486
 msgid "After the cart table"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:494
+#: src/Settings/SettingsScreen.php:495
 msgid "My Account message"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:495
+#: src/Settings/SettingsScreen.php:496
 msgid "Adds your own message below the \"My points\" balance card; leave it blank to hide it. {points} is replaced with the member's current balance."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:499
+#: src/Settings/SettingsScreen.php:500
 msgid "My Account message template"
 msgstr ""
 
 #. translators: do not translate the {tokens}.
-#: src/Settings/SettingsScreen.php:501
+#: src/Settings/SettingsScreen.php:502
 msgid "Additional copy for the My points page. Available variables: {points} (current balance), {points_label}, {value}. Basic HTML is allowed. Leave blank to hide."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:504
+#: src/Settings/SettingsScreen.php:505
 msgid "Text color of the My Account message (default black #000000)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:505
+#: src/Settings/SettingsScreen.php:506
 msgid "Background color of the My Account message (leave blank = transparent)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:524
+#: src/Settings/SettingsScreen.php:525
 msgid "Where the message is placed on the \"My points\" page."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:527
+#: src/Settings/SettingsScreen.php:528
 msgid "Below the balance card"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:535
-#: src/Settings/SettingsScreen.php:539
+#: src/Settings/SettingsScreen.php:536
+#: src/Settings/SettingsScreen.php:540
 #: src/Support/Migration/YithSource.php:193
 msgid "Earning rate"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:536
+#: src/Settings/SettingsScreen.php:537
 msgid "The calculation granularity for earning points on purchase: how many points per unit spent, the rounding method, sale-price exclusion, per-order cap, and whether the earning base includes shipping / tax."
 msgstr ""
 
 #. translators: %1$s: number box (points awarded per NT$1 of the purchase base).
-#: src/Settings/SettingsScreen.php:541
+#: src/Settings/SettingsScreen.php:542
 #, php-format
 msgid "%1$s points for every NT$1 spent"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:543
-#: src/Settings/SettingsScreen.php:545
+#: src/Settings/SettingsScreen.php:544
+#: src/Settings/SettingsScreen.php:546
 msgid "How many points to award per 1 unit of the purchase base (decimals allowed, e.g. 0.5)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:549
+#: src/Settings/SettingsScreen.php:550
 msgid "How fractional points are rounded. Default is round down (safest for the store)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:552
+#: src/Settings/SettingsScreen.php:553
 msgid "Round down"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:553
+#: src/Settings/SettingsScreen.php:554
 msgid "Round half up"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:554
+#: src/Settings/SettingsScreen.php:555
 msgid "Round up"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:557
+#: src/Settings/SettingsScreen.php:558
 msgid "When checked, products currently on sale are excluded from the earning base."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:558
+#: src/Settings/SettingsScreen.php:559
 msgid "Earn on the amount actually paid"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:558
+#: src/Settings/SettingsScreen.php:559
 msgid "When checked, points or store credit used at checkout are taken off the earning base, so a customer does not earn points on the part paid with points."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:561
+#: src/Settings/SettingsScreen.php:562
 #: src/Support/Migration/YithSettingsMap.php:112
 msgid "When an order earns its points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:562
+#: src/Settings/SettingsScreen.php:563
 msgid "Processing: as soon as the order is paid (a refund later takes the points back). Completed: only once you mark the order completed."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:565
+#: src/Settings/SettingsScreen.php:566
 msgid "Processing or completed"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:566
+#: src/Settings/SettingsScreen.php:567
 msgid "Completed only"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:569
+#: src/Settings/SettingsScreen.php:570
 msgid "Use points already stored on the order"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:569
+#: src/Settings/SettingsScreen.php:570
 msgid "Order meta keys (comma separated) that already hold the points an order earns, e.g. orders created by an ERP or POS, or by a previous points plugin. When an order has one of these keys, it earns exactly that value and is not recalculated. Leave empty to always calculate."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:570
+#: src/Settings/SettingsScreen.php:571
 msgid "When checked, shipping is also included in the earning base (excluded by default; only the product amount counts)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:571
+#: src/Settings/SettingsScreen.php:572
 msgid "When checked, tax is also included in the earning base (excluded by default; only the product amount counts)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:572
+#: src/Settings/SettingsScreen.php:573
 msgid "Maximum points awarded per order (0 = no limit)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:573
+#: src/Settings/SettingsScreen.php:574
 msgid "External-source orders"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:573
+#: src/Settings/SettingsScreen.php:574
 msgid "Orders that mirror a sale made in another system (POS, ERP, marketplace), one rule per line: meta_key=value, meta_key (any value), or created_via:value. Use only meta your other system writes — never meta a customer can set (order attribution, billing or shipping fields are ignored). A cancellation still takes back earned points. Leave empty if you have none."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:574
+#: src/Settings/SettingsScreen.php:575
 msgid "External-source orders earn points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:574
+#: src/Settings/SettingsScreen.php:575
 msgid "Uncheck if the other system awards points for these sales itself."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:578
+#: src/Settings/SettingsScreen.php:579
 msgid "External-source orders: claw back earned points on"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:579
+#: src/Settings/SettingsScreen.php:580
 msgid "Which refunds take back the points such an order earned. \"Real refunds only\" skips the automatic full refund WooCommerce adds when someone just changes the order status to Refunded."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:582
+#: src/Settings/SettingsScreen.php:583
 msgid "Real refunds only (refund box or API), not a status change"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:583
+#: src/Settings/SettingsScreen.php:584
 msgid "Every refund, including a status change to Refunded"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:584
+#: src/Settings/SettingsScreen.php:585
 msgid "Never"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:589
+#: src/Settings/SettingsScreen.php:590
 msgid "External-source orders: give back spent points on refund"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:589
+#: src/Settings/SettingsScreen.php:590
 msgid "Off by default: the other system usually returns the points a customer spent there."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:595
+#: src/Settings/SettingsScreen.php:596
 msgid "Role multiplier / spend-threshold multiplier"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:596
+#: src/Settings/SettingsScreen.php:597
 msgid "Advanced earning multipliers. Final multiplier = membership tier (filter) × role multiplier × spend-threshold multiplier; category multipliers are applied row by row. Each multiplier is capped at 10×."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:598
+#: src/Settings/SettingsScreen.php:599
 msgid "Role earning multiplier"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:598
+#: src/Settings/SettingsScreen.php:599
 msgid "Set an earning multiplier for each user role (default 1). Each customer's \"highest role multiplier\" is multiplied into their total earning."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:599
+#: src/Settings/SettingsScreen.php:600
 msgid "Spend-threshold multiplier tiers"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:599
+#: src/Settings/SettingsScreen.php:600
 msgid "When the order's earnable base amount reaches the threshold, the entire earning is multiplied by the corresponding multiplier. Enter 0 to disable that tier."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:605
+#: src/Settings/SettingsScreen.php:606
 msgid "Buy a whole product with points only"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:606
+#: src/Settings/SettingsScreen.php:607
 msgid "Lets members get a whole product for points alone, using a \"Redeem the whole product for X points\" button on the product page. This creates an NT$0 order. Set the points price for each product on the \"General\" tab of the product editor. Point deduction uses a per-user lock to prevent concurrent double-spending, and points are automatically refunded on failure."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:608
+#: src/Settings/SettingsScreen.php:609
 msgid "Enable buy with points only"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:608
+#: src/Settings/SettingsScreen.php:609
 msgid "For products with a points price set, members can redeem the whole item directly with points on the product page (NT$0 order)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:614
+#: src/Settings/SettingsScreen.php:615
 msgid "Points transfer (between members)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:615
+#: src/Settings/SettingsScreen.php:616
 msgid "Lets members send points to other members. Each transfer is booked once even when a member clicks twice, and the points sent always equal the points received. To show the transfer form, place the shortcode [moksafopoi_transfer] on My Account or any page."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:617
+#: src/Settings/SettingsScreen.php:618
 msgid "Enable points transfer"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:617
+#: src/Settings/SettingsScreen.php:618
 msgid "Members can send points to each other. To show the transfer form, use the shortcode [moksafopoi_transfer]."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:619
+#: src/Settings/SettingsScreen.php:620
 msgid "Points per transfer"
 msgstr ""
 
 #. translators: 1: number box (minimum points), 2: number box (maximum points).
-#: src/Settings/SettingsScreen.php:621
+#: src/Settings/SettingsScreen.php:622
 #, php-format
 msgid "From %1$s to %2$s points per transfer"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:623
+#: src/Settings/SettingsScreen.php:624
 msgid "Minimum points for a single transfer (default 1); maximum 0 = no limit."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:626
+#: src/Settings/SettingsScreen.php:627
 msgid "Minimum points per transfer"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:626
+#: src/Settings/SettingsScreen.php:627
 msgid "Minimum points for a single transfer (default 1)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:627
+#: src/Settings/SettingsScreen.php:628
 msgid "Maximum points per transfer"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:627
+#: src/Settings/SettingsScreen.php:628
 msgid "Maximum points for a single transfer (0 = no limit)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:628
+#: src/Settings/SettingsScreen.php:629
 msgid "Daily transfer count limit per person"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:628
+#: src/Settings/SettingsScreen.php:629
 msgid "How many transfers a single member can send per day (0 = no limit)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:634
+#: src/Settings/SettingsScreen.php:635
 msgid "Points redemption rate"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:635
+#: src/Settings/SettingsScreen.php:636
 msgid "Sets what points are worth at checkout: how many points redeem 1 unit of currency, plus the minimum, step and cap for each redemption."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:638
+#: src/Settings/SettingsScreen.php:639
 #: src/Support/Migration/YithSource.php:194
 msgid "Redemption rate"
 msgstr ""
 
 #. translators: %1$s: number box (points needed for NT$1 off).
-#: src/Settings/SettingsScreen.php:640
+#: src/Settings/SettingsScreen.php:641
 #, php-format
 msgid "%1$s points = NT$1 off"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:642
-#: src/Settings/SettingsScreen.php:669
+#: src/Settings/SettingsScreen.php:643
+#: src/Settings/SettingsScreen.php:670
 msgid "How many points are needed to redeem 1 unit of currency (default 100 points = NT$1)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:646
+#: src/Settings/SettingsScreen.php:647
 msgid "Minimum and step"
 msgstr ""
 
 #. translators: 1: number box (minimum points), 2: number box (points per step).
-#: src/Settings/SettingsScreen.php:648
+#: src/Settings/SettingsScreen.php:649
 #, php-format
 msgid "At least %1$s points, in steps of %2$s points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:650
+#: src/Settings/SettingsScreen.php:651
 msgid "Below the minimum, redemption cannot be used; each redemption applies points in whole steps (default 100 and 100)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:654
+#: src/Settings/SettingsScreen.php:655
 msgid "Discount cap"
 msgstr ""
 
 #. translators: 1: number box (percentage of the subtotal), 2: number box (amount per order).
-#: src/Settings/SettingsScreen.php:656
+#: src/Settings/SettingsScreen.php:657
 #, php-format
 msgid "At most %1$s percent of the subtotal and NT$%2$s per order"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:658
+#: src/Settings/SettingsScreen.php:659
 msgid "The share of the redeemable subtotal points can offset (default 100), and the most per order (0 = no limit)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:662
+#: src/Settings/SettingsScreen.php:663
 msgid "Minimum order"
 msgstr ""
 
 #. translators: %1$s: number box (product subtotal needed before points can be used).
-#: src/Settings/SettingsScreen.php:664
+#: src/Settings/SettingsScreen.php:665
 #, php-format
 msgid "Points can be used once products reach NT$%1$s"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:666
+#: src/Settings/SettingsScreen.php:667
 msgid "Product subtotal including tax, before coupons; shipping is not counted (0 = no minimum)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:670
+#: src/Settings/SettingsScreen.php:671
 msgid "Name of the points discount line"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:670
+#: src/Settings/SettingsScreen.php:671
 msgid "Shown on the cart, order and invoice. Leave empty for the default (\"Points redemption\", translated). Set a fixed name if reports or an ERP match on it; {points} is replaced by the number of points used."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:671
+#: src/Settings/SettingsScreen.php:672
 msgid "Below this number of points, redemption cannot be used (default 100)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:672
+#: src/Settings/SettingsScreen.php:673
 msgid "How many points each redemption applies per unit (default 100)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:673
+#: src/Settings/SettingsScreen.php:674
 msgid "Maximum percentage of the redeemable subtotal that points can offset (default 100)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:674
+#: src/Settings/SettingsScreen.php:675
 msgid "Maximum amount that points can offset per order (0 = no limit)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:675
+#: src/Settings/SettingsScreen.php:676
 msgid "Product subtotal including tax, before coupons, that the cart must reach before points can be used (0 = no minimum)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:681
+#: src/Settings/SettingsScreen.php:682
 msgid "Redemption condition restrictions"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:682
+#: src/Settings/SettingsScreen.php:683
 msgid "Limits which products and which members can pay with points, and whether points can be combined with coupons. Leave a field empty for no limit."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:684
+#: src/Settings/SettingsScreen.php:685
 msgid "Limit redeemable categories"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:684
+#: src/Settings/SettingsScreen.php:685
 msgid "Only amounts from these product categories (including subcategories) can be paid with points. Multiple selection allowed; leave empty to make all products eligible."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:685
+#: src/Settings/SettingsScreen.php:686
 msgid "Minimum membership tier for redemption"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:685
+#: src/Settings/SettingsScreen.php:686
 msgid "Only members at this tier and above can pay with points. Enter the membership tier code, for example gold. This restriction is automatically ignored when no member plugin is installed."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:686
+#: src/Settings/SettingsScreen.php:687
 msgid "Disable points redemption when a coupon is present"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:686
+#: src/Settings/SettingsScreen.php:687
 msgid "When a coupon is already applied to the cart, points redemption is not allowed (coupon or points, not both)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:692
+#: src/Settings/SettingsScreen.php:693
 msgid "One-time earning bonuses (signup / first purchase)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:693
+#: src/Settings/SettingsScreen.php:694
 msgid "Reward members once for registering and once for their first purchase. Off by default (0). Requires the \"Earning triggers\" module to be enabled."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:695
+#: src/Settings/SettingsScreen.php:696
 #: src/Support/Migration/YithSettingsMap.php:189
 msgid "Registration bonus points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:695
+#: src/Settings/SettingsScreen.php:696
 msgid "Points awarded once when a member registers (0 = off)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:696
+#: src/Settings/SettingsScreen.php:697
 msgid "First-purchase bonus points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:696
+#: src/Settings/SettingsScreen.php:697
 msgid "Points awarded once when a member completes their first purchase (0 = off)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:702
+#: src/Settings/SettingsScreen.php:703
 msgid "Completed profile bonus"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:703
+#: src/Settings/SettingsScreen.php:704
 msgid "Points given once per member, ever, the first time every field ticked below is filled in. Emptying the fields later takes nothing back, and filling them again pays nothing more."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:705
+#: src/Settings/SettingsScreen.php:706
 #: src/Support/Migration/YithSettingsMap.php:191
 #: src/Support/Migration/YithSource.php:202
 msgid "Completed profile points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:705
+#: src/Settings/SettingsScreen.php:706
 msgid "0 = off."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:706
+#: src/Settings/SettingsScreen.php:707
 msgid "Requires: first name"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:706
+#: src/Settings/SettingsScreen.php:707
 msgid "Account first name or billing first name."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:707
+#: src/Settings/SettingsScreen.php:708
 msgid "Requires: last name"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:707
+#: src/Settings/SettingsScreen.php:708
 msgid "Account last name or billing last name."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:708
+#: src/Settings/SettingsScreen.php:709
 msgid "Requires: phone"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:708
+#: src/Settings/SettingsScreen.php:709
 msgid "Billing phone, with at least 8 digits."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:709
+#: src/Settings/SettingsScreen.php:710
 msgid "Requires: billing address"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:709
+#: src/Settings/SettingsScreen.php:710
 msgid "Street, city and postcode of the billing address."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:710
+#: src/Settings/SettingsScreen.php:711
 msgid "Requires: birthday"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:710
+#: src/Settings/SettingsScreen.php:711
 msgid "Needs the birthday field below switched on (or a member plugin that collects birthdays)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:711
+#: src/Settings/SettingsScreen.php:712
 msgid "Only after a completed order"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:711
+#: src/Settings/SettingsScreen.php:712
 msgid "On by default: the bonus waits until the member has at least one completed order, so opening accounts just to collect it is not worth it. If that order is later cancelled or refunded and no other completed order is left, the bonus is taken back."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:717
+#: src/Settings/SettingsScreen.php:718
 msgid "Check-in / birthday earning (repeatable trigger)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:718
+#: src/Settings/SettingsScreen.php:719
 msgid "Points for a daily check-in (once a day) and a birthday gift (once a year). Birthdays come from the member plugin or from the birthday field below. To show the check-in button, place the shortcode [moksafopoi_checkin] on a member page."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:720
+#: src/Settings/SettingsScreen.php:721
 msgid "Daily check-in points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:720
+#: src/Settings/SettingsScreen.php:721
 msgid "Points a member earns for each daily check-in (0 = off)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:721
+#: src/Settings/SettingsScreen.php:722
 #: src/Support/Migration/YithSettingsMap.php:190
 msgid "Birthday gift points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:721
+#: src/Settings/SettingsScreen.php:722
 msgid "Points automatically given on a member's birthday, once per year (0 = off). Birthdays come from the user meta key below, or from a member plugin when the key is empty."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:722
+#: src/Settings/SettingsScreen.php:723
 msgid "Birthday user meta key"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:722
+#: src/Settings/SettingsScreen.php:723
 msgid "The user meta key that holds each member's birthday, for example one filled by a checkout field or a previous points plugin. Leave empty to use a member plugin. After changing it, the birthday list is rebuilt in the background."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:725
+#: src/Settings/SettingsScreen.php:726
 #: src/Support/Migration/YithSource.php:200
 msgid "Birthday format"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:726
+#: src/Settings/SettingsScreen.php:727
 msgid "How the date is written in that meta key."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:729
+#: src/Settings/SettingsScreen.php:730
 msgid "Year-month-day (2000-12-31 or 2000/12/31)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:730
+#: src/Settings/SettingsScreen.php:731
 msgid "Month-day-year (12/31/2000)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:731
+#: src/Settings/SettingsScreen.php:732
 msgid "Day-month-year (31/12/2000)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:736
+#: src/Settings/SettingsScreen.php:737
 msgid "When to give the birthday gift"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:737
+#: src/Settings/SettingsScreen.php:738
 msgid "On the birthday itself, or on the first day of the birthday month."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:740
+#: src/Settings/SettingsScreen.php:741
 msgid "On the birthday"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:741
+#: src/Settings/SettingsScreen.php:742
 msgid "On the first day of the birthday month"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:746
+#: src/Settings/SettingsScreen.php:747
 msgid "Birthday field for members"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:747
+#: src/Settings/SettingsScreen.php:748
 msgid "Let members enter their date of birth. It is saved in the birthday user meta key above (when that is empty, this plugin's own key is used and filled in above). Hidden when Moksa Member already collects birthdays."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:751
+#: src/Settings/SettingsScreen.php:752
 msgid "My Account → Account details"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:752
+#: src/Settings/SettingsScreen.php:753
 msgid "My Account and checkout"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:757
+#: src/Settings/SettingsScreen.php:758
 msgid "Changing the birthday"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:758
+#: src/Settings/SettingsScreen.php:759
 msgid "Staff can always correct it on the user's profile screen. A member who changes an already-filled birthday gets no birthday gift for the rest of that year, and a newly entered birthday earns the gift only from 30 days after it was entered."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:761
+#: src/Settings/SettingsScreen.php:762
 msgid "Cannot be changed once filled in"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:762
+#: src/Settings/SettingsScreen.php:763
 msgid "Members can change it any time"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:765
+#: src/Settings/SettingsScreen.php:766
 msgid "Birthday required on My Account"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:765
+#: src/Settings/SettingsScreen.php:766
 msgid "Members must fill it in to save their account details. It is never required at checkout."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:766
+#: src/Settings/SettingsScreen.php:767
 msgid "Points for linking LINE"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:766
+#: src/Settings/SettingsScreen.php:767
 msgid "Given once per member, ever, when they link their LINE account through Moksa for LINE (version 1.2.0 or later). Linking again later or switching LINE accounts pays nothing more (0 = off)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:767
+#: src/Settings/SettingsScreen.php:768
 msgid "Membership anniversary gift points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:767
+#: src/Settings/SettingsScreen.php:768
 msgid "Points automatically given on a member's registration anniversary, once per year (0 = off; based only on the registration date, no birthday data needed)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:768
+#: src/Settings/SettingsScreen.php:769
 #: src/Support/Migration/YithSettingsMap.php:211
 msgid "Product review points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:768
+#: src/Settings/SettingsScreen.php:769
 msgid "Points a member can earn for each approved product review (default 20; 0 = off)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:769
+#: src/Settings/SettingsScreen.php:770
 msgid "Points-eligible reviews per product (count)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:769
+#: src/Settings/SettingsScreen.php:770
 msgid "The maximum number of reviews for which the same member can be rewarded for the same product, preventing review farming for points (0 = no limit)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:775
+#: src/Settings/SettingsScreen.php:776
 msgid "Total earning cap (anti-abuse safeguard)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:776
+#: src/Settings/SettingsScreen.php:777
 msgid "Limit how many points each member can earn in total from all sources combined within a period, preventing campaign stacking from being abused. This is a \"total\" cap, a different dimension from the \"per-order cap\" or \"how many times per day per action\". Off by default. Purchase-based earning and system sources (transfer in / point purchase / import / scheduled / manual) are always automatically excluded and not subject to this cap."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:780
+#: src/Settings/SettingsScreen.php:781
 msgid "Cap period"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:781
+#: src/Settings/SettingsScreen.php:782
 msgid "Which period is used to calculate the total earning cap. Off = not applied."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:784
+#: src/Settings/SettingsScreen.php:785
 msgid "Off (no limit)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:785
-#: src/Settings/SettingsScreen.php:831
+#: src/Settings/SettingsScreen.php:786
+#: src/Settings/SettingsScreen.php:832
 msgid "Daily"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:786
-msgid "Weekly (starting Monday)"
-msgstr ""
-
 #: src/Settings/SettingsScreen.php:787
-#: src/Settings/SettingsScreen.php:833
-msgid "Monthly"
+msgid "Weekly (starting Monday)"
 msgstr ""
 
 #: src/Settings/SettingsScreen.php:788
 #: src/Settings/SettingsScreen.php:834
-msgid "Yearly"
+msgid "Monthly"
 msgstr ""
 
 #: src/Settings/SettingsScreen.php:789
+#: src/Settings/SettingsScreen.php:835
+msgid "Yearly"
+msgstr ""
+
+#: src/Settings/SettingsScreen.php:790
 msgid "Cumulative (lifetime)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:792
+#: src/Settings/SettingsScreen.php:793
 msgid "Cap earnable per period (points)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:792
+#: src/Settings/SettingsScreen.php:793
 msgid "The maximum points that can be earned from all (non-excluded) sources combined within that period (0 = no limit). The excess is automatically trimmed and not recorded."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:793
+#: src/Settings/SettingsScreen.php:794
 msgid "Excluded sources"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:793
+#: src/Settings/SettingsScreen.php:794
 msgid "Earning sources not counted toward the cap (one per line or comma-separated). By default, purchase-based earning spend_rule is excluded so high-spending members are not mistakenly blocked. You can enter: spend_rule, coupon_redeemed, signup, review, first_order, checkin, birthday."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:799
+#: src/Settings/SettingsScreen.php:800
 msgid "Earning exclusion list (staff / wholesale / test accounts)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:800
+#: src/Settings/SettingsScreen.php:801
 msgid "Roles or accounts on this list will never earn any points (all earning sources are not recorded); spending points, store credit, and manual support adjustments are unaffected. Leaving both fields empty = exclude no one."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:802
+#: src/Settings/SettingsScreen.php:803
 msgid "Excluded roles"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:802
+#: src/Settings/SettingsScreen.php:803
 msgid "Role slugs, one per line or comma-separated, for example: administrator, shop_manager, wholesale_customer."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:803
+#: src/Settings/SettingsScreen.php:804
 msgid "Excluded accounts"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:803
+#: src/Settings/SettingsScreen.php:804
 msgid "Member ID / email / username, one per line or comma-separated. Items that cannot be found are automatically ignored."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:810
+#: src/Settings/SettingsScreen.php:811
 msgid "Members share a personal link; when a friend signs up and completes a first purchase, both earn points (once per friend, with a cap you can set per period). To show the member's link, use the shortcode [moksafopoi_referral]."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:812
+#: src/Settings/SettingsScreen.php:813
 msgid "Members refer friends with a personal link; both earn points after the friend completes a first purchase. To show the link, use the shortcode [moksafopoi_referral]."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:813
+#: src/Settings/SettingsScreen.php:814
 #: src/Support/Migration/YithSettingsMap.php:192
 msgid "Referrer reward points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:813
+#: src/Settings/SettingsScreen.php:814
 msgid "Points the referrer can earn when the friend completes their first purchase (0 = none)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:814
+#: src/Settings/SettingsScreen.php:815
 msgid "Referred friend reward points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:814
+#: src/Settings/SettingsScreen.php:815
 msgid "Extra points the referred friend can earn when completing their first purchase (0 = none)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:815
+#: src/Settings/SettingsScreen.php:816
 msgid "Qualifying order threshold (NT$)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:815
+#: src/Settings/SettingsScreen.php:816
 msgid "The friend's order product subtotal must reach this amount to count as a qualifying referral (0 = no limit)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:817
+#: src/Settings/SettingsScreen.php:818
 msgid "Referral cap"
 msgstr ""
 
 #. translators: 1: number box (most rewarded referrals), 2: period list (daily, weekly…).
-#: src/Settings/SettingsScreen.php:819
+#: src/Settings/SettingsScreen.php:820
 #, php-format
 msgid "At most %1$s rewarded referrals per referrer, %2$s"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:821
-#: src/Settings/SettingsScreen.php:824
+#: src/Settings/SettingsScreen.php:822
+#: src/Settings/SettingsScreen.php:825
 msgid "The maximum number of referrals for which the same referrer can be rewarded within each period (0 = no limit)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:824
+#: src/Settings/SettingsScreen.php:825
 msgid "Referral cap per period (count)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:827
+#: src/Settings/SettingsScreen.php:828
 msgid "Referral cap period"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:828
+#: src/Settings/SettingsScreen.php:829
 msgid "Calculated together with the count cap above."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:832
+#: src/Settings/SettingsScreen.php:833
 msgid "Weekly"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:835
+#: src/Settings/SettingsScreen.php:836
 msgid "No time limit"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:844
+#: src/Settings/SettingsScreen.php:845
 msgid "Extra points for the referrer when a friend registers through their link. It is recorded as pending at registration and paid only after the friend's first order is completed (delivered) and the return period has passed without a refund. Self-referrals are refused: the same network address, browser, mailbox, throwaway mailboxes, or the same phone, e-mail or address on the first order. Friends who registered before this was first switched on do not count. Needs the \"Refer a friend\" module; its first-purchase reward above is separate."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:846
+#: src/Settings/SettingsScreen.php:847
 msgid "Referrer points per registered friend"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:846
+#: src/Settings/SettingsScreen.php:847
 msgid "0 = off. The friend gets the normal registration bonus, nothing extra."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:847
+#: src/Settings/SettingsScreen.php:848
 msgid "Return period (days)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:847
+#: src/Settings/SettingsScreen.php:848
 msgid "Counted from the day the friend's first order is marked completed (delivered), not from the order date. 7 matches the 7-day cooling-off period for online purchases in Taiwan (0–60)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:848
+#: src/Settings/SettingsScreen.php:849
 msgid "Most rewards per referrer per month"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:848
+#: src/Settings/SettingsScreen.php:849
 msgid "Rewards over the limit move to the next month, up to three times (0 = no limit)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:849
+#: src/Settings/SettingsScreen.php:850
 msgid "More blocked mailbox domains"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:849
+#: src/Settings/SettingsScreen.php:850
 msgid "One per line, added to the built-in list of throwaway mailbox domains."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:855
+#: src/Settings/SettingsScreen.php:856
 msgid "Store credit economy (purchase cashback / redemption)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:856
+#: src/Settings/SettingsScreen.php:857
 msgid "Sets how much store credit customers get back on purchases, and how much of a cart store credit can pay for. Requires the \"Cashback\" / \"Wallet checkout redemption\" module to be enabled."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:859
+#: src/Settings/SettingsScreen.php:860
 msgid "Cashback"
 msgstr ""
 
 #. translators: 1: number box (percentage), 2: list (product subtotal / order total).
-#: src/Settings/SettingsScreen.php:861
+#: src/Settings/SettingsScreen.php:862
 #, php-format
 msgid "Give back %1$s percent of the %2$s as store credit"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:863
-#: src/Settings/SettingsScreen.php:866
+#: src/Settings/SettingsScreen.php:864
+#: src/Settings/SettingsScreen.php:867
 msgid "What percentage of the order amount is returned as store credit (0 = no cashback)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:866
+#: src/Settings/SettingsScreen.php:867
 msgid "Cashback %"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:869
+#: src/Settings/SettingsScreen.php:870
 msgid "Cashback calculation base"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:870
+#: src/Settings/SettingsScreen.php:871
 msgid "Calculate cashback based on the product subtotal (excluding tax) or the order total."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:873
+#: src/Settings/SettingsScreen.php:874
 msgid "Product subtotal (excluding tax)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:874
+#: src/Settings/SettingsScreen.php:875
 msgid "Order total"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:877
+#: src/Settings/SettingsScreen.php:878
 msgid "Cashback threshold (NT$)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:877
+#: src/Settings/SettingsScreen.php:878
 msgid "Cashback applies only when the order base reaches this amount (0 = no limit)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:878
+#: src/Settings/SettingsScreen.php:879
 msgid "Cashback cap per order (NT$)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:878
+#: src/Settings/SettingsScreen.php:879
 msgid "The maximum store credit returned for a single order (0 = no limit)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:879
+#: src/Settings/SettingsScreen.php:880
 msgid "Name of the store credit discount line"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:879
+#: src/Settings/SettingsScreen.php:880
 msgid "Shown on the cart, order and invoice. Leave empty for the default (\"Store credit redemption\", translated). Set a fixed name if reports or an ERP match on it; {amount} is replaced by the amount used."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:880
+#: src/Settings/SettingsScreen.php:881
 msgid "Store credit max cart offset %"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:880
+#: src/Settings/SettingsScreen.php:881
 msgid "The maximum percentage of the redeemable subtotal that store credit can offset at checkout (default 100)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:885
+#: src/Settings/SettingsScreen.php:886
 msgid "Multi-currency rates"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:886
+#: src/Settings/SettingsScreen.php:887
 msgid "Sets separate earning and redemption rates for each currency, needed only when your store sells in more than one currency (WPML / Aelia / FOX / WOOCS). Order totals arrive in the customer's currency, so a rate calibrated for your base currency would award wildly different amounts for the same real spend. Leave a row blank to convert the base rate with your currency plugin's own exchange rate."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:888
+#: src/Settings/SettingsScreen.php:889
 msgid "Per-currency rates"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:888
+#: src/Settings/SettingsScreen.php:889
 msgid "Points earned per 1 unit, and points needed to redeem 1 unit, for each currency you sell in."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:894
+#: src/Settings/SettingsScreen.php:895
 msgid "Per-payment-method bonus"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:895
+#: src/Settings/SettingsScreen.php:896
 msgid "Give extra points for paying with a particular method. Payment methods do not cost the store the same, and points are the cheapest way to steer customers towards the cheaper one. 1 = no change; the bonus stacks with the other multipliers under the same 10x ceiling."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:897
+#: src/Settings/SettingsScreen.php:898
 msgid "Payment method multipliers"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:897
+#: src/Settings/SettingsScreen.php:898
 msgid "One row per payment method installed on this store."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:903
+#: src/Settings/SettingsScreen.php:904
 msgid "WooCommerce Subscriptions"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:904
+#: src/Settings/SettingsScreen.php:905
 msgid "Only applies when the WooCommerce Subscriptions extension is installed. Renewal orders already earn like any other paid order; these settings decide whether that is what you want. A renewal never counts as a first purchase."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:906
+#: src/Settings/SettingsScreen.php:907
 msgid "Renewals earn points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:906
+#: src/Settings/SettingsScreen.php:907
 msgid "On by default. Turn off to give no points at all on subscription renewals."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:907
+#: src/Settings/SettingsScreen.php:908
 msgid "Renewal multiplier"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:907
+#: src/Settings/SettingsScreen.php:908
 msgid "Multiply earning on renewal orders (1 = same as a normal order, max 10). Staying subscribed is exactly the behaviour worth rewarding."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:908
+#: src/Settings/SettingsScreen.php:909
 msgid "One-off points when a subscription first becomes active (0 = off). Paid once per subscription."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:914
+#: src/Settings/SettingsScreen.php:915
 msgid "Sends members a LINE message when they earn or redeem points, or when points are about to expire, through the LINE Messaging API. LINE Notify was shut down in 2025 and is not used. Members link their LINE account in the membership plugin; anyone who has not linked is simply skipped. Messages are queued, so LINE can never slow down checkout."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:916
+#: src/Settings/SettingsScreen.php:917
 msgid "Enable the LINE sender. Nothing is sent until a channel access token and at least one event are set."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:917
+#: src/Settings/SettingsScreen.php:918
 msgid "Channel access token"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:917
+#: src/Settings/SettingsScreen.php:918
 msgid "The long-lived channel access token of your LINE Messaging API channel."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:918
+#: src/Settings/SettingsScreen.php:919
 msgid "User-meta key holding the LINE ID"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:918
+#: src/Settings/SettingsScreen.php:919
 msgid "Where a member's LINE userId is stored. Leave blank for the membership plugin default (_moformember_line_user_id)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:919
-#: src/Settings/SettingsScreen.php:933
+#: src/Settings/SettingsScreen.php:920
+#: src/Settings/SettingsScreen.php:934
 msgid "Send: points earned"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:919
+#: src/Settings/SettingsScreen.php:920
 msgid "Message the member when points are credited."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:920
-#: src/Settings/SettingsScreen.php:934
+#: src/Settings/SettingsScreen.php:921
+#: src/Settings/SettingsScreen.php:935
 msgid "Send: points redeemed"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:920
+#: src/Settings/SettingsScreen.php:921
 msgid "Message the member when points are spent."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:921
-#: src/Settings/SettingsScreen.php:935
+#: src/Settings/SettingsScreen.php:922
+#: src/Settings/SettingsScreen.php:936
 msgid "Send: points expiring soon"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:921
+#: src/Settings/SettingsScreen.php:922
 msgid "Message the member alongside the expiry reminder e-mail (same idempotent batch, so no duplicates)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:927
+#: src/Settings/SettingsScreen.php:928
 msgid "Sends points events to your email marketing, CRM or automation platform, such as Klaviyo, Brevo, n8n, Zapier or a LINE bot. Deliveries are queued, so a slow endpoint never delays checkout, and each one is signed so the receiver can verify it. Internal / loopback addresses are refused."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:929
+#: src/Settings/SettingsScreen.php:930
 msgid "Enable the webhook sender. Nothing is sent until an endpoint URL and at least one event are set below."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:930
+#: src/Settings/SettingsScreen.php:931
 msgid "Endpoint URL"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:930
+#: src/Settings/SettingsScreen.php:931
 msgid "The https:// URL each event is POSTed to as JSON."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:931
+#: src/Settings/SettingsScreen.php:932
 msgid "Signing secret"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:931
+#: src/Settings/SettingsScreen.php:932
 msgid "Required: nothing is sent until it is set (use at least 32 random characters). Each delivery carries X-Moksafopoi-Signature-V2: t=TIME,v1=HMAC-SHA256(\"TIME.BODY\", secret) — reject old times and repeated X-Moksafopoi-Event-Id values — and, for older receivers, X-Moksafopoi-Signature: sha256=HMAC(body, secret). Failed deliveries are retried after 1, 5 and 30 minutes."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:932
+#: src/Settings/SettingsScreen.php:933
 msgid "Include the member e-mail"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:932
+#: src/Settings/SettingsScreen.php:933
 msgid "Off by default: the payload identifies members by user ID only. Turn on when your ESP needs the e-mail address to match a contact."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:933
+#: src/Settings/SettingsScreen.php:934
 msgid "POST an event whenever points are credited."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:934
+#: src/Settings/SettingsScreen.php:935
 msgid "POST an event whenever points are spent."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:935
+#: src/Settings/SettingsScreen.php:936
 msgid "POST an event alongside the expiry reminder e-mail (same idempotent batch, so no duplicates)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:936
+#: src/Settings/SettingsScreen.php:937
 msgid "Send: quest completed"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:936
+#: src/Settings/SettingsScreen.php:937
 msgid "POST an event when a member finishes a quest."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:941
+#: src/Settings/SettingsScreen.php:942
 msgid "AI and external access (MCP)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:942
+#: src/Settings/SettingsScreen.php:943
 msgid "Opens points features to AI assistants, headless storefronts and store systems. Ability registration is off until you switch it on, and every ability is capability-checked, so an assistant can never do more than you could by hand. The external MCP server is off until you switch it on."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:944
+#: src/Settings/SettingsScreen.php:945
 msgid "Read-only endpoints for a headless storefront or app: points/v1/me and points/v1/me/history. They always serve the logged-in customer only — there is no user_id parameter, so one member can never read another."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:945
+#: src/Settings/SettingsScreen.php:946
 msgid "Lets your ERP or POS read any member's balance and add or deduct points, server to server. Off by default. Reading: points/v1/users/{id}, and a moksa_points field in the WooCommerce customer API; adding or deducting: POST points/v1/users/{id}/adjust. Every call needs a reference (case-sensitive), and the same reference is never booked twice; a deduction larger than the balance is refused. Each outside system calls with its own API key, made under Settings › Connectors; a WooCommerce API key can read the moksa_points field only."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:946
+#: src/Settings/SettingsScreen.php:947
 msgid "Store system API: allowed addresses"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:946
+#: src/Settings/SettingsScreen.php:947
 msgid "Accept store system calls only from these IP addresses (comma separated); any other address is refused. Optional: leave empty to allow any address. Behind a proxy or CDN the address seen here may be the proxy's."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:947
+#: src/Settings/SettingsScreen.php:948
 msgid "Points AI abilities (Abilities)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:947
+#: src/Settings/SettingsScreen.php:948
 msgid "Register points features as WordPress AI abilities (Abilities) for use by AI assistants."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:948
+#: src/Settings/SettingsScreen.php:949
 msgid "MCP module"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:948
+#: src/Settings/SettingsScreen.php:949
 msgid "Load the MCP server module (still requires the \"External MCP server\" toggle below to actually open access)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:949
+#: src/Settings/SettingsScreen.php:950
 msgid "External MCP server"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:949
+#: src/Settings/SettingsScreen.php:950
 msgid "Open points abilities to external AI tools (MCP). Read-only tools only, unless you tick changes below. Off by default."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:955
+#: src/Settings/SettingsScreen.php:956
 msgid "Changes AI tools may make over MCP"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:956
+#: src/Settings/SettingsScreen.php:957
 msgid "None are ticked by default. Each change is first proposed with a summary, and only carried out when the AI tool confirms it with a one-time token (valid for 10 minutes, usable once). Each one also needs its own permission on the account the AI tool signs in with. Changing settings is never offered over MCP."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:958
+#: src/Settings/SettingsScreen.php:959
 msgid "Changes carried out per hour (per account)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:958
+#: src/Settings/SettingsScreen.php:959
 msgid "Cap on how many changes one account may carry out over MCP per hour (0 = no limit). When several Moksa plugins set a cap, the strictest one applies. Every call, allowed or refused, is recorded in the MCP call log on the Tools page."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:1278
+#: src/Settings/SettingsScreen.php:1279
 msgid "Save settings"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:1291
+#: src/Settings/SettingsScreen.php:1292
 msgid "Search settings"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:1292
+#: src/Settings/SettingsScreen.php:1293
 msgid "No settings match your search."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:1414
+#: src/Settings/SettingsScreen.php:1415
 msgid "Settings were not saved: these changes were not accepted. Nothing was changed."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:1422
+#: src/Settings/SettingsScreen.php:1423
 msgid "Settings were not saved: a value was not accepted. Nothing was changed."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:1424
-#: src/Settings/SettingsScreen.php:3810
+#: src/Settings/SettingsScreen.php:1425
+#: src/Settings/SettingsScreen.php:3811
 msgid "Settings saved."
 msgstr ""
 
 #. translators: 1: applied count, 2: skipped count.
-#: src/Settings/SettingsScreen.php:1432
+#: src/Settings/SettingsScreen.php:1433
 #, php-format
 msgid "Imported %1$d setting(s) (skipped %2$d)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:1436
+#: src/Settings/SettingsScreen.php:1437
 msgid "Settings import failed: the file is invalid or the format does not match."
 msgstr ""
 
 #. translators: 1: number of switched-on settings in this section, 2: number of switches in it.
-#: src/Settings/SettingsScreen.php:1526
+#: src/Settings/SettingsScreen.php:1527
 #, php-format
 msgid "%1$d of %2$d on"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:1530
+#: src/Settings/SettingsScreen.php:1531
 msgid "Default settings"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:1532
+#: src/Settings/SettingsScreen.php:1533
 #, php-format
 msgid "%d setting changed"
 msgid_plural "%d settings changed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Settings/SettingsScreen.php:1591
+#: src/Settings/SettingsScreen.php:1592
 msgid "Read more"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:1606
-#: src/Settings/SettingsScreen.php:1609
+#: src/Settings/SettingsScreen.php:1607
+#: src/Settings/SettingsScreen.php:1610
 msgid "Email preview"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:1608
+#: src/Settings/SettingsScreen.php:1609
 msgid "Below is a sample appearance of the \"Points expiry reminder\" email (using sample data). After saving, this preview applies the latest header background color and text."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:1836
+#: src/Settings/SettingsScreen.php:1837
 msgid "The current value is not one of the allowed values; please choose again."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2123
+#: src/Settings/SettingsScreen.php:2124
 msgid "Set — leave empty to keep it"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2123
+#: src/Settings/SettingsScreen.php:2124
 msgid "Not set"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2172
+#: src/Settings/SettingsScreen.php:2173
 msgid "Select categories (multiple allowed)…"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2262
+#: src/Settings/SettingsScreen.php:2263
 msgid "Add a role"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2264
+#: src/Settings/SettingsScreen.php:2265
 msgid "Add a threshold"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2266
+#: src/Settings/SettingsScreen.php:2267
 msgid "Add a tier"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2268
+#: src/Settings/SettingsScreen.php:2269
 msgid "Add a badge"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2270
+#: src/Settings/SettingsScreen.php:2271
 msgid "Add a quest"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2272
+#: src/Settings/SettingsScreen.php:2273
 msgid "Add a payment method"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2274
+#: src/Settings/SettingsScreen.php:2275
 msgid "Add a currency"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2334
-#: src/Settings/SettingsScreen.php:2777
+#: src/Settings/SettingsScreen.php:2335
+#: src/Settings/SettingsScreen.php:2778
 msgid "Remove"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2349
+#: src/Settings/SettingsScreen.php:2350
 msgid "Multiplier"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2353
-#: src/Settings/SettingsScreen.php:2485
-#: src/Settings/SettingsScreen.php:2505
+#: src/Settings/SettingsScreen.php:2354
+#: src/Settings/SettingsScreen.php:2486
+#: src/Settings/SettingsScreen.php:2506
 msgid "— Choose —"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2361
+#: src/Settings/SettingsScreen.php:2362
 msgid "Role"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2372
+#: src/Settings/SettingsScreen.php:2373
 msgid "Amount reached (NT$)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2387
+#: src/Settings/SettingsScreen.php:2388
 msgid "Tier name"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2394
-#: src/Settings/SettingsScreen.php:2427
+#: src/Settings/SettingsScreen.php:2395
+#: src/Settings/SettingsScreen.php:2428
 msgid "Lifetime points needed"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2400
+#: src/Settings/SettingsScreen.php:2401
 msgid "Bonus the first time a member reaches it"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2407
+#: src/Settings/SettingsScreen.php:2408
 msgid "Icon"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2411
+#: src/Settings/SettingsScreen.php:2412
 msgid "Colour"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2420
+#: src/Settings/SettingsScreen.php:2421
 msgid "Badge name"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2432
+#: src/Settings/SettingsScreen.php:2433
 msgid "Emoji"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2440
+#: src/Settings/SettingsScreen.php:2441
 msgid "Picture"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2458
+#: src/Settings/SettingsScreen.php:2459
 msgid "Quest name"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2464
+#: src/Settings/SettingsScreen.php:2465
 msgid "What is counted"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2476
+#: src/Settings/SettingsScreen.php:2477
 msgid "Reward points"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2499
+#: src/Settings/SettingsScreen.php:2500
 msgid "Payment method"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2513
+#: src/Settings/SettingsScreen.php:2514
 msgid "Currency"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2519
+#: src/Settings/SettingsScreen.php:2520
 msgid "Points earned per 1 unit"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2520
-#: src/Settings/SettingsScreen.php:2527
+#: src/Settings/SettingsScreen.php:2521
+#: src/Settings/SettingsScreen.php:2528
 msgid "auto"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2526
+#: src/Settings/SettingsScreen.php:2527
 msgid "Points to redeem 1 unit"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:2776
-#: src/Settings/SettingsScreen.php:3957
+#: src/Settings/SettingsScreen.php:2777
+#: src/Settings/SettingsScreen.php:3958
 msgid "Choose image"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3059
+#: src/Settings/SettingsScreen.php:3060
 msgid "Please choose a CSV file to upload."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3094
+#: src/Settings/SettingsScreen.php:3095
 msgid "Compact old ledger entries"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3097
+#: src/Settings/SettingsScreen.php:3098
 msgid "Only the preview is available for now. Running it will be opened once it has been corrected."
 msgstr ""
 
 #. translators: %s: the minimum age in days of the entries that are counted.
-#: src/Settings/SettingsScreen.php:3103
+#: src/Settings/SettingsScreen.php:3104
 #, php-format
 msgid "The preview counts how many old entries could be replaced by one opening-balance row per member. Entries newer than %s days are not counted. No entry is changed or deleted."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3112
+#: src/Settings/SettingsScreen.php:3113
 msgid "Compact entries older than (days)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3118
+#: src/Settings/SettingsScreen.php:3119
 #: src/Support/Migration/ImportScreen.php:493
 #: src/Support/Migration/ImportScreen.php:580
 msgid "Preview"
 msgstr ""
 
 #. translators: 1: members affected; 2: entries compacted; 3: the cutoff datetime.
-#: src/Settings/SettingsScreen.php:3134
+#: src/Settings/SettingsScreen.php:3135
 #, php-format
 msgid "%1$s members, %2$s entries older than %3$s."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3140
-#: src/Settings/SettingsScreen.php:3359
+#: src/Settings/SettingsScreen.php:3141
+#: src/Settings/SettingsScreen.php:3360
 msgid "Preview only — nothing was written."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3154
+#: src/Settings/SettingsScreen.php:3155
 msgid "Import points / store credit (CSV)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3157
+#: src/Settings/SettingsScreen.php:3158
 msgid "Seed existing balances when moving from another plugin or a spreadsheet. The first row must be a header; the \"user\" column accepts a user ID, e-mail or username, and the optional columns are points, credit, note and expires_at (YYYY-MM-DD)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3161
+#: src/Settings/SettingsScreen.php:3162
 msgid "Every row is booked once per batch code, so re-uploading the same file with the same batch code adds nothing a second time. Always run the preview first — it reports exactly what would happen and writes nothing."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3169
+#: src/Settings/SettingsScreen.php:3170
 msgid "Show the last import report"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3173
+#: src/Settings/SettingsScreen.php:3174
 msgid "Batch code"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3174
+#: src/Settings/SettingsScreen.php:3175
 msgid "A short code identifying this import, e.g. migration-2026. Reusing a code makes the import idempotent; a NEW code books the rows again."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3181
+#: src/Settings/SettingsScreen.php:3182
 msgid "Preview only (write nothing)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3183
+#: src/Settings/SettingsScreen.php:3184
 msgid "Upload CSV"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3198
+#: src/Settings/SettingsScreen.php:3199
 msgid "Webhook deliveries"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3199
+#: src/Settings/SettingsScreen.php:3200
 msgid "Show recent deliveries"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3207
+#: src/Settings/SettingsScreen.php:3208
 msgid "Nothing delivered yet."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3210
+#: src/Settings/SettingsScreen.php:3211
 msgid "Event"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3210
+#: src/Settings/SettingsScreen.php:3211
 msgid "Response"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3234
+#: src/Settings/SettingsScreen.php:3235
 msgid "MCP endpoint:"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3236
+#: src/Settings/SettingsScreen.php:3237
 msgid "(the older address"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3238
+#: src/Settings/SettingsScreen.php:3239
 msgid "still works and lists points tools only)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3240
+#: src/Settings/SettingsScreen.php:3241
 msgid "Create the application password for AI tools on a dedicated account with only the permissions it needs. If your AI tool is set to approve tool calls automatically, ticking a change here lets the AI confirm it by itself — the site cannot tell the difference."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3244
+#: src/Settings/SettingsScreen.php:3245
 msgid "The single \"allow external MCP to execute changes\" switch has been replaced by this list. Nothing has been ticked for you: tick the changes you want AI tools to make, then save."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3250
+#: src/Settings/SettingsScreen.php:3251
 msgid "No change tools are available (requires WordPress 6.9 or later and the Abilities module)."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3254
+#: src/Settings/SettingsScreen.php:3255
 msgid "Only administrators can change these."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3275
+#: src/Settings/SettingsScreen.php:3276
 msgid "External AI (MCP) call log"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3276
+#: src/Settings/SettingsScreen.php:3277
 msgid "Only a fingerprint of what was sent is kept, never the content."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3277
+#: src/Settings/SettingsScreen.php:3278
 msgid "Show recent calls"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3287
+#: src/Settings/SettingsScreen.php:3288
 msgid "No external tool calls yet."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3290
-#: src/Settings/SettingsScreen.php:3309
+#: src/Settings/SettingsScreen.php:3291
+#: src/Settings/SettingsScreen.php:3310
 msgid "Tool"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3299
-#: src/Settings/SettingsScreen.php:3319
+#: src/Settings/SettingsScreen.php:3300
+#: src/Settings/SettingsScreen.php:3320
 msgid "Read"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3307
+#: src/Settings/SettingsScreen.php:3308
 msgid "Earlier calls to the points-only endpoint:"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3331
+#: src/Settings/SettingsScreen.php:3332
 msgid "No import report. A report is kept for 5 minutes after an upload."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3338
+#: src/Settings/SettingsScreen.php:3339
 msgid "The import failed."
 msgstr ""
 
 #. translators: 1: rows read; 2: rows applied; 3: rows skipped as already imported; 4: rows rejected.
-#: src/Settings/SettingsScreen.php:3345
+#: src/Settings/SettingsScreen.php:3346
 #, php-format
 msgid "Read %1$s rows: %2$s to apply, %3$s already imported, %4$s rejected."
 msgstr ""
 
 #. translators: 1: total points; 2: total store credit.
-#: src/Settings/SettingsScreen.php:3353
+#: src/Settings/SettingsScreen.php:3354
 #, php-format
 msgid "Totals: %1$s points and %2$s store credit."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3358
+#: src/Settings/SettingsScreen.php:3359
 msgid "Import complete."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3382
+#: src/Settings/SettingsScreen.php:3383
 msgid "Export settings"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3383
+#: src/Settings/SettingsScreen.php:3384
 msgid "Download all current points settings as a JSON file, for backup or moving to another site."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3384
+#: src/Settings/SettingsScreen.php:3385
 msgid "Download settings JSON"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3388
+#: src/Settings/SettingsScreen.php:3389
 msgid "Import settings"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3389
+#: src/Settings/SettingsScreen.php:3390
 msgid "Upload a previously exported JSON file to restore settings. Only settings this plugin recognizes are applied; unknown items are automatically skipped; every change is recorded in the change log below."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3391
+#: src/Settings/SettingsScreen.php:3392
 msgid "Are you sure you want to overwrite the current settings with the uploaded file?"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3391
+#: src/Settings/SettingsScreen.php:3392
 msgid "Upload and apply"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3400
+#: src/Settings/SettingsScreen.php:3401
 msgid "Settings change log"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3401
+#: src/Settings/SettingsScreen.php:3402
 msgid "Show recent changes"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3409
+#: src/Settings/SettingsScreen.php:3410
 msgid "There is no change log yet."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3412
+#: src/Settings/SettingsScreen.php:3413
 msgid "User"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3412
+#: src/Settings/SettingsScreen.php:3413
 msgid "Old value → new value"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3811
+#: src/Settings/SettingsScreen.php:3812
 msgid "Settings saved. Reload the page to see every change."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3812
+#: src/Settings/SettingsScreen.php:3813
 msgid "Reload"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3813
+#: src/Settings/SettingsScreen.php:3814
 msgid "1 unsaved change"
 msgstr ""
 
 #. translators: %d: number of changed settings that are not saved yet (2 or more).
-#: src/Settings/SettingsScreen.php:3815
+#: src/Settings/SettingsScreen.php:3816
 #, php-format
 msgid "%d unsaved changes"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3816
+#: src/Settings/SettingsScreen.php:3817
 msgid "Some values were not accepted. Check the highlighted settings; nothing was saved."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3817
+#: src/Settings/SettingsScreen.php:3818
 msgid "These settings were changed by someone else"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3818
+#: src/Settings/SettingsScreen.php:3819
 msgid "They were saved after you opened this page. Nothing has been saved yet."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3819
+#: src/Settings/SettingsScreen.php:3820
 msgid "now saved as:"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3822
+#: src/Settings/SettingsScreen.php:3823
 msgid "(empty)"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3823
+#: src/Settings/SettingsScreen.php:3824
 msgid "replaced by someone else"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3824
+#: src/Settings/SettingsScreen.php:3825
 msgid "Keep my changes"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3825
+#: src/Settings/SettingsScreen.php:3826
 msgid "Use the saved values"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3827
+#: src/Settings/SettingsScreen.php:3828
 msgid "Your login has expired. Log in again, then save; your changes are still on this page."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3828
+#: src/Settings/SettingsScreen.php:3829
 msgid "Could not save. Check your connection and try again."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3829
+#: src/Settings/SettingsScreen.php:3830
 msgid "Try again"
 msgstr ""
 
 #. translators: %s: time of day the settings were saved, e.g. 12:03.
-#: src/Settings/SettingsScreen.php:3831
+#: src/Settings/SettingsScreen.php:3832
 #, php-format
 msgid "Saved · %s"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3832
+#: src/Settings/SettingsScreen.php:3833
 msgid "Loading…"
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3833
+#: src/Settings/SettingsScreen.php:3834
 msgid "Could not load this section."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3835
+#: src/Settings/SettingsScreen.php:3836
 msgid "This setting cannot be empty."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3836
+#: src/Settings/SettingsScreen.php:3837
 msgid "Choose one of the listed options."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3837
+#: src/Settings/SettingsScreen.php:3838
 msgid "The value is out of the allowed range."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3838
+#: src/Settings/SettingsScreen.php:3839
 msgid "The value is too long."
 msgstr ""
 
-#: src/Settings/SettingsScreen.php:3839
+#: src/Settings/SettingsScreen.php:3840
 msgid "The value is not in a valid format."
 msgstr ""
 

@@ -1692,12 +1692,6 @@ msgstr "這筆消費約可得 {points} {points_label}"
 msgid "Add points on coupon use"
 msgstr "使用優惠券加送點數"
 
-#: src/Modules/EarnOnCoupon/Module.php:37
-msgid ""
-"Add points when a customer uses a coupon (listens to moforcoupon's "
-"coupon_redeemed event)"
-msgstr "顧客使用優惠券時加送點數（監聽 moforcoupon 的 coupon_redeemed 事件）"
-
 #: src/Modules/EarnTriggers/Module.php:27
 msgid "Earning triggers (registration / review / first-purchase gift)"
 msgstr "賺點觸發（註冊／評論／首購禮）"
@@ -4027,11 +4021,6 @@ msgstr "在商品分類編輯頁設定「此分類點數倍數」；賺點時逐
 msgid "Earn points with coupons"
 msgstr "使用優惠券賺點"
 
-#: src/Settings/SettingsScreen.php:255
-msgid ""
-"Award extra points when customers use a coupon (requires the coupon plugin)."
-msgstr "顧客使用優惠券時加送點數（需要優惠券外掛）。"
-
 #: src/Settings/SettingsScreen.php:256
 msgid ""
 "After order payment, give back a configured percentage of the amount as the "
@@ -4390,13 +4379,6 @@ msgstr "價格之後"
 msgid "Cart earning hint"
 msgstr "購物車賺點提示"
 
-#: src/Settings/SettingsScreen.php:394
-msgid ""
-"Shows in the cart totals how many points this purchase will earn. The figure"
-" is marked as \"approx.\" because it does not yet include the spend-"
-"threshold multiplier."
-msgstr "在購物車總計區顯示這筆消費可得的點數。數字標示為「約」，因為尚未計入消費門檻倍數。"
-
 #: src/Settings/SettingsScreen.php:396
 msgid "Show earning in the cart"
 msgstr "在購物車顯示賺點"
@@ -4423,10 +4405,6 @@ msgstr "購物車訊息的文字顏色（預設黑色 #000000）。"
 #: src/Settings/SettingsScreen.php:405
 msgid "Background color of the cart message (leave blank = transparent)."
 msgstr "購物車訊息的背景顏色（留空＝透明）。"
-
-#: src/Settings/SettingsScreen.php:424
-msgid "Where the message is placed in the cart totals area."
-msgstr "訊息在購物車總計區的位置。"
 
 #: src/Settings/SettingsScreen.php:427
 msgid "Below the order total"
@@ -7826,3 +7804,27 @@ msgstr "目前只能預覽，執行功能修正後再開放。"
 #, php-format
 msgid "The preview counts how many old entries could be replaced by one opening-balance row per member. Entries newer than %s days are not counted. No entry is changed or deleted."
 msgstr "預覽會算出有多少舊紀錄可以合併成每位會員一筆期初餘額。%s 天內的紀錄不列入。不會修改或刪除任何紀錄。"
+
+#: src/Modules/EarnOnCoupon/Module.php:37
+msgid "Add points when a customer uses a coupon (needs the Moksa coupon plugin)"
+msgstr "顧客使用優惠券時加送點數（需要 Moksa 優惠券外掛）"
+
+#: src/Settings/SettingsScreen.php:284
+msgid "Award extra points when customers use a coupon (requires the Moksa coupon plugin). Set the amount below; 0 means none."
+msgstr "顧客使用優惠券時加送點數（需要 Moksa 優惠券外掛）。點數在下方設定，0 表示不加。"
+
+#: src/Settings/SettingsScreen.php:285
+msgid "Points added for each coupon on a paid order (0 = none). An order with two coupons gets them twice. Refunds take them back in proportion when \"Reclaim points on refund\" is on."
+msgstr "訂單付款後，每張優惠券加送的點數（0＝不加）。同一張訂單用兩張券會加兩次。「退款時扣回點數」開啟時，退款會按比例扣回。"
+
+#: src/Settings/SettingsScreen.php:285
+msgid "Points per coupon used"
+msgstr "每次用券加幾點"
+
+#: src/Settings/SettingsScreen.php:444
+msgid "Shows how many points this purchase will earn, in the classic cart and in the Cart and Checkout blocks. Coupons, points and store credit used, multipliers and caps are included; extra points, such as those for using a coupon, are not. Nothing shows while \"Earn points on purchase\" is off. The figure is marked as \"approx.\" because the payment method or shipping can still change before the order is paid."
+msgstr "顯示這筆消費可得的點數，傳統購物車、區塊購物車和區塊結帳都會出現。已計入優惠券、點數與儲值金折抵、倍數和上限；用券加點等額外贈點不計入。「購物賺點」關閉時不顯示。數字標示為「約」，因為付款前仍可能更換付款方式或運送方式。"
+
+#: src/Settings/SettingsScreen.php:481
+msgid "Where the message is placed in the classic cart. The Cart and Checkout blocks always show it below the totals."
+msgstr "訊息在傳統購物車的位置。區塊購物車和區塊結帳固定顯示在總計下方。"

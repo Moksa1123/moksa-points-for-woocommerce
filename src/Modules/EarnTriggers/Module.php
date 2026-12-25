@@ -202,13 +202,9 @@ final class Module extends AbstractModule {
 		if ( $bonus <= 0 || ! is_user_logged_in() ) {
 			return;
 		}
-		wp_enqueue_script(
-			'moksafopoi-checkin',
-			false,
-			array(),
-			MOKSAFOPOI_VERSION,
-			array( 'in_footer' => true )
-		);
+		// No file of its own: the handle has to be registered before the inline script can be added to it.
+		wp_register_script( 'moksafopoi-checkin', false, array(), MOKSAFOPOI_VERSION, array( 'in_footer' => true ) );
+		wp_enqueue_script( 'moksafopoi-checkin' );
 		wp_add_inline_script(
 			'moksafopoi-checkin',
 			'(function(){document.addEventListener("click",function(e){var b=e.target.closest(".moksafopoi-checkin-btn");if(!b)return;b.disabled=true;var fd=new FormData();fd.append("action","moksafopoi_checkin");fd.append("nonce",b.getAttribute("data-nonce"));fetch(b.getAttribute("data-ajaxurl"),{method:"POST",credentials:"same-origin",body:fd}).then(function(r){return r.json();}).then(function(res){if(res&&res.success){document.getElementById("moksafopoi-checkin").innerHTML=res.data.html;}else{window.alert((res&&res.data&&res.data.message)||"Error");b.disabled=false;}}).catch(function(){b.disabled=false;});});})();'

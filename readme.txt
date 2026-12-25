@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 8.2
 WC requires at least: 10.7
 WC tested up to: 10.9
-Stable tag: 1.5.4
+Stable tag: 1.5.5
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -38,7 +38,7 @@ Points is modular — enable only what you need from the plugin's own "Moksa Poi
 
 = Display, engagement and admin =
 
-* **Live earn preview** — show "you will earn N points" on the cart and product pages.
+* **Live earn preview** — show "you will earn N points" on product pages and in the cart, classic or block, and in the Checkout block.
 * **My Points page** — a WooCommerce My Account tab with the balance, tier, quests, how-to-earn guide, rewards mall, history and redeem codes.
 * **Tier ladder** — show a member's current tier and the distance to the next one ("2,400 points to Gold"). Tiers are reached on lifetime points earned, so spending never demotes anyone; when a membership plugin is installed its tiers are used instead.
 * **Quests** — missions such as "complete 3 orders" or "leave a review" that pay out once when finished, with progress shown to the member.
@@ -127,6 +127,13 @@ To change a key, make a new one on the connector: the normal way keeps the curre
 No. Accounts that call the API with an application password (shop managers, or accounts with the "Points API" role or its capabilities) keep working as before while "Earlier access rules" is on. It is on for every site that updates; a new install starts with it off. Updating does not change any account, role or capability. To move over: add a connector, give its API key to the outside system, check on the Connectors screen that no calls arrive the earlier way any more, then switch "Earlier access rules" off.
 
 == Changelog ==
+
+= 1.5.5 =
+* New: the cart earning hint also shows in the Cart and Checkout blocks and follows quantities, coupons, points and store credit used. If the hint is already on in your shop, it appears there after the update.
+* Change: the hint now uses the same calculation as the paid order, in the classic cart too. With a coupon, points or store credit applied it shows fewer points than before. The points customers really get have not changed.
+* Change: the hint no longer shows while "Earn points on purchase" is off, because the purchase earns nothing then.
+* Fix: pressing the daily check-in button did nothing; it gives the points now.
+* Fix: "Earn points with coupons" works with the current Moksa coupon plugin, and the amount per coupon has its own setting. It is 0 until you set it, so nothing is given by itself. A shop that already set `moksafopoi_coupon_bonus_points` in code or uses the filter of that name starts giving those points after the update.
 
 = 1.5.4 =
 * Fix: refunds take back the right share of the points when an order is refunded in several steps that mix refunds by item and refunds by amount only. Refunding the whole order always takes back exactly the points it earned. As before, when the products in one order earn differently (no points, fixed points or another rate), a partial refund takes points back in proportion to the amount refunded.
@@ -299,6 +306,9 @@ No. Accounts that call the API with an application password (shop managers, or a
 * Fully internationalised; translations are served from translate.wordpress.org.
 
 == Upgrade Notice ==
+
+= 1.5.5 =
+The cart earning hint now also shows in the Cart and Checkout blocks and matches the points really given; with a coupon it shows fewer than before. Fixes the check-in button and points for coupons.
 
 = 1.5.4 =
 Fixes the number of points taken back when an order is refunded in several steps or before its points are given. Compacting old ledger entries shows a preview only. Nothing is switched on or off.

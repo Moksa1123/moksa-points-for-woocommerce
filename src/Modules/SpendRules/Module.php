@@ -6,9 +6,6 @@ namespace Moksafopoi\Modules\SpendRules;
 
 use Moksafopoi\Modules\AbstractModule;
 use Moksafopoi\Modules\Ledger\Ledger;
-use Moksafopoi\Support\CategoryPoints;
-use Moksafopoi\Support\Multipliers;
-use Moksafopoi\Support\ProductPoints;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -78,24 +75,10 @@ final class Module extends AbstractModule {
 
 		// Currency-aware: a multi-currency shop hands us an order total in the CUSTOMER's currency,
 		// so the rate has to be the one for that currency, not the base one.
-		$rate          = \Moksafopoi\Support\Rates::earn_rate( $order );
-		$exclude_sale  = 'yes' === get_option( 'moksafopoi_earn_exclude_sale', 'no' );
-		// Earn-base composition (default OFF → goods-only, the current behaviour). When enabled, the
-		// order's shipping / tax totals join the earn base at the site rate (no category multiplier,
-		// since shipping & tax belong to no product category).
-		$include_ship  = 'yes' === get_option( 'moksafopoi_earn_include_shipping', 'no' );
-		$include_tax   = 'yes' === get_option( 'moksafopoi_earn_include_tax', 'no' );
+		$rate      = \Moksafopoi\Support\Rates::earn_rate( $order );
 		// Tier multiplier (e.g. moformember VIP ×1.5). Kept as the canonical sibling-facing filter.
-		$tier_mult     = (float) apply_filters( 'moksafopoi_earn_multiplier', 1.0, $user_id, $order );
+		$tier_mult = (float) apply_filters( 'moksafopoi_earn_multiplier', 1.0, $user_id, $order );
 
-		// Walk line items so per-product overrides (fixed per-item points, no-earn, sale exclusion)
-		// and per-CATEGORY multipliers apply. $line_points = points already multiplied by the line's
-		// category multiplier (so a 2× category earns double on that line). We read $item->get_total()
-		// (already net of any coupon discount), so we never earn on the pre-discount price.
-		//
-		// We also accumulate $earn_base (the un-multiplied rate-base + override points) purely to
-		// decide the spend-tier (滿額加倍) bonus below — the bonus is judged on the raw earn base,
-		// before any multiplier inflates it.
 		if ( ! \Moksafopoi\Support\ExternalOrders::earns( $order ) ) {
 			return; // An external-source order whose points the other system handles.
 		}
@@ -130,10 +113,7 @@ final class Module extends AbstractModule {
 			return;
 		}
 
-		$line_points = 0.0;
-		$earn_base   = 0.0;
-		$gross_base  = 0.0;
-		$net_factor  = self::net_of_fees_factor( $order );
+		$net_factor = self::net_of_fees_factor( $order );
 
 		// Goods refunded before the points are paid (a shop that pays on completion) earn nothing. The
 		// share already refunded is kept on the order so later refunds claw back only their own part.
@@ -143,6 +123,9 @@ final class Module extends AbstractModule {
 			$left = \Moksafopoi\Support\RefundShare::left( $order );
 		}
 
+		// $item->get_total() is already net of any coupon discount, so points follow what the customer
+		// actually paid; per-product and per-category rules are applied line by line in EarnMath.
+		$lines = array();
 		foreach ( $order->get_items() as $item_id => $item ) {
 			if ( ! $item instanceof \WC_Order_Item_Product ) {
 				continue;
@@ -151,101 +134,27 @@ final class Module extends AbstractModule {
 			if ( ! $product instanceof \WC_Product ) {
 				continue;
 			}
-			$product_id = (int) $item->get_product_id();
-
-			if ( ProductPoints::no_earn( $product_id ) ) {
-				continue; // Excluded product — its spend never counts.
-			}
-			if ( $exclude_sale && $product->is_on_sale() ) {
-				continue; // Sale items excluded by the global switch.
-			}
-
-			// After line-level coupon discounts, then this line's share of any order-level negative fee
-			// (points / store-credit redemption), so points follow what the customer actually paid.
-			$line_paid   = max( 0.0, (float) $item->get_total() );
+			$line_paid = max( 0.0, (float) $item->get_total() );
 			if ( null !== $left ) {
 				$line_paid = round( $left['lines'][ (int) $item_id ] ?? 0.0, 6 ); // What refunds left of it.
 			}
-			$line_total  = $line_paid * $net_factor;
-			$gross_base += $line_total;
-
-			$cat_mult = CategoryPoints::product_multiplier( $product_id );
-
-			$override = ProductPoints::earn_override( $product_id );
-			if ( null !== $override ) {
-				$base         = round( (float) $override * self::quantity_left( $order, $item, (int) $item_id, $line_paid, null !== $left ? $left['spread'] : 1.0 ), 6 );
-				$earn_base   += $base;
-				$line_points += $base * $cat_mult; // Fixed per-item award, scaled by the category.
-				continue;
-			}
-
-			$base         = $line_total * $rate;
-			$earn_base   += $base;
-			$line_points += $base * $cat_mult;
+			$lines[] = array(
+				'product'    => $product,
+				'product_id' => (int) $item->get_product_id(),
+				'paid'       => $line_paid,
+				'quantity'   => self::quantity_left( $order, $item, (int) $item_id, $line_paid, null !== $left ? $left['spread'] : 1.0 ),
+			);
 		}
 
-		// Optionally fold shipping and/or tax into the earn base at the plain site rate (category
-		// multiplier = 1.0 — they belong to no product). Both default OFF, preserving goods-only earn.
-		if ( $include_ship ) {
-			$ship_total  = (float) $order->get_shipping_total(); // Net of any shipping discount, ex-tax.
-			if ( null !== $left ) {
-				$ship_total = round( $ship_total * $left['shipping'], 6 );
-			}
-			$ship_base   = max( 0.0, $ship_total ) * $rate;
-			$earn_base  += $ship_base;
-			$line_points += $ship_base;
-			$gross_base += max( 0.0, $ship_total );
-		}
-		if ( $include_tax ) {
-			$tax_total   = (float) $order->get_total_tax(); // All tax on the order (goods + shipping).
-			if ( null !== $left ) {
-				$tax_total = round( $tax_total * $left['tax'], 6 );
-			}
-			$tax_base    = max( 0.0, $tax_total ) * $rate;
-			$earn_base  += $tax_base;
-			$line_points += $tax_base;
-			$gross_base += max( 0.0, $tax_total );
+		$shipping = (float) $order->get_shipping_total(); // Net of any shipping discount, ex-tax.
+		$tax      = (float) $order->get_total_tax(); // All tax on the order (goods + shipping).
+		if ( null !== $left ) {
+			$shipping = round( $shipping * $left['shipping'], 6 );
+			$tax      = round( $tax * $left['tax'], 6 );
 		}
 
-		$earn_base   = max( 0.0, $earn_base );
-		$line_points = max( 0.0, $line_points );
-
-		// Order-level multipliers (NOT per-line): the member's highest role multiplier and the
-		// spend-tier (滿額加倍) bonus judged on the raw earn base. Final stacking order is explicit:
-		//   final multiplier = tier(filter) × role × spend-bonus   (category was applied per line).
-		// Every factor is individually clamped (≤10) in its resolver, so the product can never explode.
-		$role_mult   = Multipliers::role_multiplier( $user_id );
-		$bonus_mult  = Multipliers::spend_bonus( $earn_base );
-		$multiplier  = $tier_mult * $role_mult * $bonus_mult;
-
-		$raw    = $line_points * $multiplier;
-		$points = self::round_points( $raw );
-
-		// Single-order earn cap (0 = unlimited).
-		$max = (int) get_option( 'moksafopoi_earn_max_per_order', 0 );
-		if ( $max > 0 && $points > $max ) {
-			$points = $max;
-		}
-
-		self::book(
-			$order,
-			$user_id,
-			$points,
-			array(
-				'earn_base'    => $earn_base,
-				'gross_base'   => $gross_base,
-				'line_points'  => $line_points,
-				'rate'         => $rate,
-				'tier_mult'    => $tier_mult,
-				'role_mult'    => $role_mult,
-				'bonus_mult'   => $bonus_mult,
-				'multiplier'   => $multiplier,
-				'capped_at'    => $max,
-				'include_ship' => $include_ship,
-				'include_tax'  => $include_tax,
-				'net_factor'   => $net_factor,
-			)
-		);
+		$earned = EarnMath::points( $lines, $shipping, $tax, $net_factor, $rate, $tier_mult, $user_id );
+		self::book( $order, $user_id, $earned['points'], $earned['meta'] );
 	}
 
 	/**
@@ -361,36 +270,19 @@ final class Module extends AbstractModule {
 		return null;
 	}
 
-	/**
-	 * Share of the goods total the customer actually paid once order-level negative fees are taken off.
-	 *
-	 * Points and store-credit redemption are booked as negative fee lines, not coupons, so the line
-	 * totals do not include them. Without this a 1000 order paid 800 + 200 in points earned on 1000.
-	 * The fee is spread over every product line in proportion (excluded products included, so an
-	 * excluded item absorbs its own share). On by default; `moksafopoi_earn_net_of_fees = no` restores
-	 * the old behaviour.
-	 */
+	/** Share of the order's goods total the customer actually paid, see {@see EarnMath::net_factor()}. */
 	public static function net_of_fees_factor( \WC_Order $order ): float {
-		if ( 'no' === get_option( 'moksafopoi_earn_net_of_fees', 'yes' ) ) {
-			return 1.0;
-		}
 		$goods = 0.0;
 		foreach ( $order->get_items() as $item ) {
 			if ( $item instanceof \WC_Order_Item_Product ) {
 				$goods += (float) $item->get_total();
 			}
 		}
-		$off = 0.0;
+		$fees = array();
 		foreach ( $order->get_fees() as $fee ) {
-			$total = (float) $fee->get_total();
-			if ( $total < 0 ) {
-				$off += -$total;
-			}
+			$fees[] = (float) $fee->get_total();
 		}
-		if ( $goods <= 0 || $off <= 0 ) {
-			return 1.0;
-		}
-		return max( 0.0, 1 - $off / $goods );
+		return EarnMath::net_factor( $goods, $fees );
 	}
 
 	/**

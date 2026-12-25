@@ -11,11 +11,11 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * 用券加點 — award bonus points when a customer redeems a coupon, by listening to
- * moforcoupon's always-on `moforcoupon_coupon_redeemed` event (the verified platform
+ * the coupon plugin's always-on `moksafocou_coupon_redeemed` event (the verified platform
  * integration: per coupon, per order, idempotent, fired on payment). This is the
- * cross-plugin loop — moforcoupon owns the coupon, moksafopoi owns the value.
+ * cross-plugin loop — the coupon plugin owns the coupon, moksafopoi owns the value.
  *
- * Degrades gracefully: if moforcoupon is absent the event never fires and this module is
+ * Degrades gracefully: if the coupon plugin is absent the event never fires and this module is
  * simply dormant. Separate ledger source from the spend-rule base, so a coupon order can
  * legitimately earn both the base spend points AND a coupon-use bonus without colliding.
  */
@@ -34,7 +34,7 @@ final class Module extends AbstractModule {
 	}
 
 	public function tagline(): string {
-		return __( 'Add points when a customer uses a coupon (listens to moforcoupon\'s coupon_redeemed event)', 'moksa-points-for-woocommerce' );
+		return __( 'Add points when a customer uses a coupon (needs the Moksa coupon plugin)', 'moksa-points-for-woocommerce' );
 	}
 
 	/** @return array<int,string> */
@@ -43,8 +43,8 @@ final class Module extends AbstractModule {
 	}
 
 	public function boot(): void {
-		// moforcoupon fires: ($code, WC_Order $order, int $user_id, float $discount, string $campaign).
-		add_action( 'moforcoupon_coupon_redeemed', array( self::class, 'on_redeemed' ), 10, 5 );
+		// Fired once per coupon when the order is paid: ($code, WC_Order $order, int $user_id, float $discount, string $campaign).
+		add_action( 'moksafocou_coupon_redeemed', array( self::class, 'on_redeemed' ), 10, 5 );
 	}
 
 	/**

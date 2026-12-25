@@ -50,16 +50,19 @@ final class CategoryPoints {
 	 * `product_cat` the product belongs to (variations inherit from the parent). Defaults to 1.0
 	 * when the product has no category or no category sets an override.
 	 *
-	 * @param int $product_id WC product (or variation) id.
+	 * @param int                 $product_id WC product (or variation) id.
+	 * @param array<int,int>|null $term_ids   The product's category ids when the caller has already loaded them.
 	 */
-	public static function product_multiplier( int $product_id ): float {
+	public static function product_multiplier( int $product_id, ?array $term_ids = null ): float {
 		$product = $product_id > 0 ? wc_get_product( $product_id ) : null;
 		if ( ! $product instanceof \WC_Product ) {
 			return 1.0;
 		}
-		$parent  = (int) $product->get_parent_id();
-		$lookup  = $parent > 0 ? $parent : $product_id;
-		$term_ids = wp_get_post_terms( $lookup, 'product_cat', array( 'fields' => 'ids' ) );
+		if ( null === $term_ids ) {
+			$parent   = (int) $product->get_parent_id();
+			$lookup   = $parent > 0 ? $parent : $product_id;
+			$term_ids = wp_get_post_terms( $lookup, 'product_cat', array( 'fields' => 'ids' ) );
+		}
 		if ( is_wp_error( $term_ids ) || ! is_array( $term_ids ) || array() === $term_ids ) {
 			return 1.0;
 		}

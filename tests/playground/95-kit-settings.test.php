@@ -225,6 +225,11 @@ $classic = static function ( array $post ) {
 	$_REQUEST = array();
 	return $GLOBALS['kit_redirected'];
 };
+// A classic save turns off every switch it does not post, so the switches are put back at the end.
+$kit_switches = array();
+foreach ( array_keys( ( new \Moksafopoi\ModuleRegistry() )->all() ) as $key ) {
+	$kit_switches[ 'moksafopoi_' . $key . '_enabled' ] = get_option( 'moksafopoi_' . $key . '_enabled', null );
+}
 update_option( 'moksafopoi_campaign_enabled', 'yes' );
 update_option( 'moksafopoi_disp_loop_enabled', 'yes' );
 update_option( 'moksafopoi_role_multipliers', wp_json_encode( array( 'customer' => 3.0 ) ) );
@@ -451,3 +456,7 @@ delete_option( 'moksafopoi_line_token' );
 delete_option( 'moksafopoi_line_token_rev' );
 delete_option( 'moksafopoi_webhook_secret_rev' );
 update_option( 'moksafopoi_label', '' );
+foreach ( $kit_switches as $id => $value ) {
+	null === $value ? delete_option( $id ) : update_option( $id, $value );
+}
+t_eq( 'switches are back as they were', $kit_switches, array_combine( array_keys( $kit_switches ), array_map( static fn( $id ) => get_option( $id, null ), array_keys( $kit_switches ) ) ) );
